@@ -1,9 +1,6 @@
 # Environment files and secrets
 .env
 .env.*
-!.env.example
-!.env.sample
-!.env.template
 *.pem
 *.key
 *.p12
@@ -64,3 +61,8 @@ Thumbs.db
 .vscode/
 *.swp
 *.swo
+.vercel
+.env*
+!.env.example
+!.env.sample
+!.env.template
