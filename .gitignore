@@ -1,0 +1,66 @@
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+*.jks
+secrets/
+credentials/
+credentials*.json
+*service-account*.json
+
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Build output and frameworks
+.next/
+.nuxt/
+.output/
+dist/
+build/
+out/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local platform state and generated database files
+.vercel/
+.supabase/
+supabase/.temp/
+*.sqlite
+*.sqlite3
+*.db
+
+# Logs, caches, and temporary files
+*.log
+logs/
+.cache/
+.tmp/
+tmp/
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
