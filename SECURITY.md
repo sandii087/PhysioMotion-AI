@@ -95,9 +95,10 @@ _Last updated: 2026-12-18_
   parses only JSON command blocks with an allowlisted action
   (`set_mode`, `select_structure`, `highlight_muscles`, `set_view`,
   `toggle_planes`, `toggle_labels`, `load_motion`, `play_motion`,
-  `pause_motion`, `clear_motion`, `set_progress`, `focus_joint`,
-  `set_compare`, `set_visibility`, `reset_view`, etc.), enum values, numeric
-  bounds, joint preset IDs, motion slugs and existing structure IDs. Highlights
+  `pause_motion`, `clear_motion`, `set_progress`, `set_playback_speed`,
+  `focus_joint`, `set_compare`, `set_visibility`, `reset_view`, etc.), enum
+  values, numeric bounds (playback speed 0.1–3), joint preset IDs, motion
+  slugs and existing structure IDs. Highlights
   accept only curated muscle IDs (1–8); unknown actions/IDs and loose types are
   rejected (`lib/anatomy-tools.ts`). Commands only update client viewer state
   through the pure reducer; they cannot execute code, access storage, make

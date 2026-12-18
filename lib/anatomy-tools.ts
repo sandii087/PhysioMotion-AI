@@ -21,6 +21,7 @@ export type ViewerTool =
   | { action: "play_motion" }
   | { action: "pause_motion" }
   | { action: "set_progress"; progress: number }
+  | { action: "set_playback_speed"; speed: number }
   | { action: "set_compare"; enabled: boolean }
   | { action: "focus_joint"; jointId: JointPresetId }
   | { action: "set_visibility"; structureId: string; visible: boolean }
@@ -125,6 +126,12 @@ export function parseViewerTool(input: unknown): ViewerToolResult {
     case "clear_motion":
     case "reset_view":
       return { ok: true, value: { action } };
+    case "set_playback_speed": {
+      if (typeof input.speed !== "number" || !Number.isFinite(input.speed) || input.speed < 0.1 || input.speed > 3) {
+        return { ok: false, error: "speed must be a number from 0.1 to 3." };
+      }
+      return { ok: true, value: { action, speed: input.speed } };
+    }
     case "set_progress": {
       if (typeof input.progress !== "number" || !Number.isFinite(input.progress)) {
         return { ok: false, error: "progress must be a number from 0 to 1." };
@@ -199,6 +206,7 @@ const ACTION_LABELS: Record<ViewerTool["action"], string> = {
   play_motion: "Play movement",
   pause_motion: "Pause movement",
   set_progress: "Scrub movement timeline",
+  set_playback_speed: "Change playback speed",
   set_compare: "Toggle comparison",
   focus_joint: "Focus joint region",
   set_visibility: "Change visibility",

@@ -242,6 +242,11 @@ function applyTool(state: AnatomyViewerState, tool: ViewerTool): AnatomyViewerSt
     case "reset_view":
       next = viewerReducer(state, { type: "RESET_VIEW" });
       break;
+    case "set_playback_speed":
+      // Playback speed is a viewer playback control; no viewer state
+      // changes for this tool.
+      next = state;
+      break;
   }
   void tool;
   return { ...next, status: statusForTool(tool, next) };

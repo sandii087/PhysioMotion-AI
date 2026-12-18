@@ -34,6 +34,11 @@ describe("validated AI viewer tools", () => {
       expect(load.value.progress).toBe(1);
     }
     expect(parseViewerTool({ action: "set_view", view: "posterior" }).ok).toBe(true);
+    const speed = parseViewerTool({ action: "set_playback_speed", speed: 1.5 });
+    expect(speed.ok && speed.value.action).toBe("set_playback_speed");
+    if (speed.ok && speed.value.action === "set_playback_speed") {
+      expect(speed.value.speed).toBe(1.5);
+    }
     expect(parseViewerTool({ action: "focus_joint", jointId: "knee-right" }).ok).toBe(true);
     expect(parseViewerTool({ action: "toggle_planes", enabled: true }).ok).toBe(true);
   });
@@ -53,6 +58,9 @@ describe("validated AI viewer tools", () => {
     expect(parseViewerTool({ action: "set_progress", progress: Number.NaN }).ok).toBe(false);
     expect(parseViewerTool({ action: "set_compare", enabled: "true" }).ok).toBe(false);
     expect(parseViewerTool({ action: "set_view", view: "top" }).ok).toBe(false);
+    expect(parseViewerTool({ action: "set_playback_speed", speed: 0 }).ok).toBe(false);
+    expect(parseViewerTool({ action: "set_playback_speed", speed: 4 }).ok).toBe(false);
+    expect(parseViewerTool({ action: "set_playback_speed", speed: "fast" }).ok).toBe(false);
   });
 
   it("extracts valid commands from assistant text and removes malformed blocks", () => {
