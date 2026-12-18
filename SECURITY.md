@@ -7,7 +7,7 @@ _Last updated: 2026-12-18_
 ### Secrets and configuration
 
 - `.env.local` is git-ignored, untracked, and has mode `0600`; `.env.example` contains placeholder names only.
-- Actual values of `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `RIVAL_AGENT_URL`, `RIVAL_API_KEY`, and `GEMINI_API_KEY` were scanned against 82 tracked files, `.next/static`, and 11 production JS/CSS assets: **0 matches**.
+- Actual values of all five configured environment variables (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `RIVAL_AGENT_URL`, `RIVAL_API_KEY`, `GEMINI_API_KEY`) were scanned against 83 tracked files, `.next/static`, and 11 production JS/CSS assets: **0 matches**. The exact Rival agent endpoint path is not committed.
 - `GEMINI_API_KEY`, `RIVAL_API_KEY`, and `RIVAL_AGENT_URL` are server-only environment variables (no `NEXT_PUBLIC_` prefix) and set in Vercel for Development, Preview, and Production. `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are designed for browser/SSR use; database access is constrained by grants/RLS.
 - AI adapters, prompt builder, and Supabase server helpers use `server-only`.
 - Rival endpoint is restricted to HTTPS host `cortexone-api.rival.io`; no arbitrary URL fetching from user input.

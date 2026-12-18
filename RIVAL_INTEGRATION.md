@@ -8,7 +8,7 @@ The server-only Rival adapter is implemented in `lib/ai/rival.ts` and wired to `
 
 ## Verified contract
 
-- **Endpoint:** `RIVAL_AGENT_URL` (HTTPS only; adapter allows only host `cortexone-api.rival.io`), configured as `https://cortexone-api.rival.io/api/v1/a2a/agents/physiomotion-ai-physiotherapy-learning-assistant`.
+- **Endpoint:** `RIVAL_AGENT_URL` (HTTPS only; adapter allows only host `cortexone-api.rival.io`). The exact agent endpoint path is kept in server-side environment configuration and is not committed to the repository.
 - **Protocol:** legacy A2A v0.3 JSON-RPC 2.0 over `POST` with header `A2A-Version: 0.3`, `Authorization: Bearer <RIVAL_API_KEY>`, method `message/send` (not v1.0 `SendMessage`, which previously failed with JSON-RPC `-32700`).
 - **Request shape:** `params.message` (`kind: "message"`, `messageId`, `role: "user"`, text part containing system instructions + recent learner/assistant transcript) and `params.configuration` (`acceptedOutputModes: ["text/plain"]`, `blocking: true`).
 - **Response extraction:** primary reply from `result.artifacts[].parts[].text`; fallbacks `result.message.parts`, latest agent entry in `result.history`, and `result.status.message.parts`. `result.status.state === "failed"` maps to a provider error. Replies are truncated to 12,000 characters.

@@ -64,7 +64,7 @@ Verified against <https://physiomotion-ai-nine.vercel.app> after the Vercel Prod
 | `POST /api/ai/chat` (unauthenticated) | 401 `{"error":"Sign in to use the AI study partner."}` |
 | `POST /api/learning-events` (unauthenticated) | 401 `{"error":"Sign in to record learning activity."}` |
 
-Secret scan: 82 tracked files, `.next/static`, and 11 production JS/CSS assets checked for actual secret values of four non-empty variables (`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `RIVAL_AGENT_URL`, `RIVAL_API_KEY`, `GEMINI_API_KEY`): 0 matches. `.env.local` untracked, ignored, mode `0600`.
+Secret scan: 83 tracked files, `.next/static`, and 11 production JS/CSS assets checked for the actual values of all five configured environment variables (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `RIVAL_AGENT_URL`, `RIVAL_API_KEY`, `GEMINI_API_KEY`): 0 matches. `.env.local` untracked, ignored, mode `0600`.
 
 ## Hosted Supabase checks (read-only)
 

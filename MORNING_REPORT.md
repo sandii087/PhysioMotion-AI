@@ -91,7 +91,7 @@ Coverage gaps: no browser test of a signed-in session, no end-to-end AI chat req
 ## Security verification
 
 - `.env.local` exists with mode `0600`, is git-ignored, and is not tracked (`git ls-files .env.local` is empty). `.env.example` contains placeholders only.
-- Secret scan (without printing values): actual values of `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `RIVAL_AGENT_URL`, `RIVAL_API_KEY`, `GEMINI_API_KEY` were searched across 82 tracked files, the local Next.js client bundle, and 11 static JS/CSS assets fetched from the production site: **no leaks found**.
+- Secret scan (without printing values): actual values of all five configured environment variables (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `RIVAL_AGENT_URL`, `RIVAL_API_KEY`, `GEMINI_API_KEY`) were searched across 83 tracked files, the local Next.js client bundle, and 11 static JS/CSS assets fetched from the production site: **no leaks found**. The exact Rival agent endpoint path is not committed.
 - Server-only modules (`server-only`) guard AI adapters and Supabase server helpers. `GEMINI_API_KEY`, `RIVAL_API_KEY`, and `RIVAL_AGENT_URL` are non-`NEXT_PUBLIC_` Vercel environment variables set for Development, Preview, and Production.
 - `/api/ai/chat` and `/api/learning-events` verify the Supabase session via `auth.getUser()` before doing work and return `401` for unauthenticated requests; both have per-user in-memory rate limits (12/min chat, 60/min events) and input size/type validation.
 - Server Actions derive the user from the session server-side and scope updates/deletes by `user_id`; RLS and least-privilege grants remain the database boundary.
