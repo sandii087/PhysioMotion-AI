@@ -158,7 +158,7 @@ New local checks (all passing):
 |---|---|
 | `npx tsc --noEmit` | Pass |
 | `npx eslint .` | Pass |
-| `npx vitest run` | 71 tests / 14 files passed (was 40/8) |
+| `npx vitest run` | 72 tests / 14 files passed (was 40/8) |
 | `node scripts/validate-migrations.mjs` | Pass — 4 migrations, 31 RLS-protected tables |
 | `node scripts/verify-razorpay.mjs` | Structural checks pass; plan API lookup blocked (malformed `RAZORPAY_KEY_ID`) |
 | Secret exposure scan (source + built client assets) | 0 matches for configured env values (re-run after next build) |
@@ -188,7 +188,7 @@ Known limitations (not verified):
 | `node scripts/verify-razorpay.mjs` | **51/51 checks passed** — env separation (PAYMENTS_ENABLED=false, test-mode key id, no live key), plan list (6 plans visible, no duplicates), and all six plans against the official schema: `interval=1`, `period` monthly/yearly, `item.amount` in integer cents (999/9900/1999/19900/9900/99900), `item.currency=USD`, configured id match |
 | `npx tsc --noEmit` | Pass |
 | `npx eslint .` | Pass |
-| `npx vitest run` | 71 tests / 14 files passed (was 40/8) |
+| `npx vitest run` | 72 tests / 14 files passed (was 40/8) |
 | `node scripts/validate-migrations.mjs` | Pass — 4 migrations, 31 RLS-protected tables |
 | `npx next build` | Pass — includes `/api/payments/create-subscription`, `/api/payments/webhook`, `/api/payments/status` |
 
@@ -202,3 +202,12 @@ Payment security corrections covered by tests:
 - `PAYMENTS_ENABLED=false` still required for real payments; Test Mode requires `RAZORPAY_ALLOW_TEST_MODE=true`.
 
 Still not verified (owner actions): webhook delivery via dashboard test events, `RAZORPAY_WEBHOOK_SECRET` setup, and Supabase-backed dedupe/entitlement persistence.
+
+## Pricing page checkpoint (2026-12-18)
+
+- New `/pricing` page renders configured Razorpay plans with USD prices
+  via `formatUsd` (integer cents only internally; raw cent values are never
+  displayed as dollar prices).
+- Verified by unit test that display prices match the master prompt USD
+  prices (9.99, 99.00, 19.99, 199.00, 99.00, 999.00).
+- Live payments remain disabled (`PAYMENTS_ENABLED=false`).

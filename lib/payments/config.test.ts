@@ -81,3 +81,22 @@ describe("isTestModeKey", () => {
     expect(isTestModeKey(null)).toBe(false);
   });
 });
+
+describe("display prices match the master prompt USD prices", () => {
+  it("formats every configured plan in US dollars", () => {
+    const config = loadPaymentConfig(baseEnv);
+    const expected: Record<string, string> = {
+      premium_monthly: "9.99",
+      premium_annual: "99.00",
+      professional_monthly: "19.99",
+      professional_annual: "199.00",
+      institutional_monthly: "99.00",
+      institutional_annual: "999.00",
+    };
+    for (const key of Object.keys(expected)) {
+      const plan = config.plans[key as keyof typeof config.plans];
+      expect(plan).toBeDefined();
+      expect(formatUsd(plan!.cents)).toBe(expected[key]);
+    }
+  });
+});
