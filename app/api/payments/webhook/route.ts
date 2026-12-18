@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
 import {
   extractEventId,
   extractEventName,
@@ -17,18 +18,45 @@ function jsonError(message: string, status: number) {
   return NextResponse.json({ error: message }, { status, headers: { "cache-control": "no-store", "x-content-type-options": "nosniff" } });
 }
 
+function getObject(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
+}
+
 function extractSubscriptionId(body: Record<string, unknown>): string | null {
-  const payload = body.payload && typeof body.payload === "object" ? (body.payload as Record<string, unknown>) : body;
-  if (typeof payload.subscription === "object" && payload.subscription !== null) {
-    const sub = (payload.subscription as Record<string, unknown>).id;
-    if (typeof sub === "string") return sub;
-  }
-  if (typeof payload.subscription_id === "string") return payload.subscription_id;
-  if (payload.payment && typeof payload.payment === "object") {
-    const pay = (payload.payment as Record<string, unknown>);
-    if (typeof pay.subscription_id === "string") return pay.subscription_id;
-  }
-  return null;
+  const payload = getObject(body.payload) ?? body;
+  const sub = getObject(payload.subscription);
+  const subEntity = getObject(sub?.entity);
+  const id = (subEntity?.id ?? sub?.id ?? payload.subscription_id) as unknown;
+  if (typeof id === "string" && id) return id;
+  const payment = getObject(getObject(payload.payment)?.entity) ?? getObject(payload.payment);
+  const paySub = payment?.subscription_id;
+  return typeof paySub === "string" && paySub ? paySub : null;
+}
+
+function extractPayment(payload: Record<string, unknown> | null): Record<string, unknown> | null {
+  if (!payload) return null;
+  const payment = getObject(payload.payment);
+  const entity = getObject(payment?.entity);
+  return entity ?? payment;
+}
+
+function extractPlanId(payload: Record<string, unknown> | null): string | null {
+  if (!payload) return null;
+  const sub = getObject(payload.subscription);
+  const entity = getObject(sub?.entity) ?? sub;
+  const planId = entity?.plan_id;
+  return typeof planId === "string" ? planId : null;
+}
+
+function toCents(amount: unknown): number | null {
+  return typeof amount === "number" && Number.isFinite(amount) ? amount : null;
+}
+
+function getServiceClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) return null;
+  return createClient(url, key, { auth: { persistSession: false } });
 }
 
 export async function POST(request: NextRequest) {
@@ -53,15 +81,52 @@ export async function POST(request: NextRequest) {
   } catch {
     return jsonError("Send a valid JSON event body.", 400);
   }
-  if (!body || typeof body !== "object" || Array.isArray(body)) return jsonError("Send a valid JSON event body.", 400);
+  const record = getObject(body);
+  if (!record) return jsonError("Send a valid JSON event body.", 400);
 
-  const eventName = extractEventName(body);
+  const eventName = extractEventName(record);
   if (!eventName) return jsonError("Webhook event has no event name.", 400);
-  const eventId = extractEventId(body);
+  const eventId = extractEventId(record);
   if (!eventId) return jsonError("Webhook event has no event id.", 400);
 
-  // Persistent deduplication: duplicate event ids are acknowledged as
-  // duplicates and never reprocessed, whatever the delivery timing.
+  const payload = getObject(record.payload) ?? record;
+  const subscriptionId = extractSubscriptionId(record);
+  const payment = extractPayment(payload);
+  const paymentId = typeof payment?.id === "string" ? payment.id : null;
+  const paymentStatus = typeof payment?.status === "string" ? payment.status : null;
+  const amountCents = toCents(payment?.amount);
+  const currency = typeof payment?.currency === "string" ? payment.currency : "USD";
+  const planId = extractPlanId(payload);
+  const environment = config.paymentsEnabled ? "live" : "test";
+
+  // Atomic durable path when service-role DB is configured.
+  const service = getServiceClient();
+  if (service) {
+    const { data, error } = await service.rpc("process_payment_webhook_event", {
+      p_provider_event_id: eventId,
+      p_event_name: eventName,
+      p_environment: environment,
+      p_payload: record,
+      p_subscription_id: subscriptionId,
+      p_payment_id: paymentId,
+      p_payment_status: paymentStatus,
+      p_plan_id: planId,
+      p_amount_cents: amountCents,
+      p_currency: currency,
+      p_user_id: null,
+    });
+    if (error) {
+      // Fallback-safe failure: do not acknowledge as processed.
+      return jsonError("Webhook processing failed.", 500);
+    }
+    const result = (data ?? {}) as Record<string, unknown>;
+    if (result.status === "duplicate") {
+      return NextResponse.json({ status: "duplicate", event: eventName, id: eventId });
+    }
+    return NextResponse.json({ status: "ok", event: eventName, id: eventId, action: result.action ?? "recorded" });
+  }
+
+  // Non-durable fallback (only allowed when PAYMENTS_ENABLED is false by store guard).
   let store: Awaited<ReturnType<typeof getWebhookEventStore>>;
   try {
     store = await getWebhookEventStore();
@@ -71,20 +136,15 @@ export async function POST(request: NextRequest) {
   if (await store.hasEventId(eventId)) {
     return NextResponse.json({ status: "duplicate", event: eventName, id: eventId });
   }
-
-  const subscriptionId = extractSubscriptionId(body as Record<string, unknown>);
   if (subscriptionId) {
-    const record = body as Record<string, unknown>;
-    const payload = record.payload && typeof record.payload === "object" ? record.payload as Record<string, unknown> : record;
     await applyEventToRegistry(eventName, subscriptionId, payload);
   }
-
-  const storedBody = body as Record<string, unknown>;
   await store.insertEvent({
     provider_event_id: eventId,
     event_name: eventName,
-    payload: storedBody,
+    payload: record,
     received_at: new Date().toISOString(),
+    environment,
   });
 
   return NextResponse.json({ status: "ok", event: eventName, id: eventId });

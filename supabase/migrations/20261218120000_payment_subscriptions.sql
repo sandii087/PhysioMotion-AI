@@ -132,3 +132,126 @@ grant select, insert, update, delete on public.payment_plans to service_role;
 grant select, insert, update, delete on public.user_subscriptions to service_role;
 grant select, insert, update, delete on public.payment_transactions to service_role;
 grant select, insert, update, delete on public.webhook_events to service_role;
+
+-- Atomic webhook processing: dedupe + transaction record + subscription state change
+-- in a single transaction. Returns {status: 'ok'|'duplicate'|'ignored', ...}.
+create or replace function public.process_payment_webhook_event(
+  p_provider_event_id text,
+  p_event_name text,
+  p_environment text,
+  p_payload jsonb,
+  p_subscription_id text default null,
+  p_payment_id text default null,
+  p_payment_status text default null,
+  p_plan_id text default null,
+  p_amount_cents integer default null,
+  p_currency text default 'USD',
+  p_user_id uuid default null
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_sub public.user_subscriptions%rowtype;
+  v_plan_env text;
+  v_inserted boolean := false;
+begin
+  if p_provider_event_id is null or length(trim(p_provider_event_id)) = 0 then
+    raise exception 'provider_event_id required';
+  end if;
+  if p_environment not in ('test', 'live') then
+    raise exception 'invalid environment';
+  end if;
+
+  insert into public.webhook_events (provider_event_id, event_name, environment, payload, processed_at)
+  values (p_provider_event_id, p_event_name, p_environment, coalesce(p_payload, '{}'::jsonb), now())
+  on conflict (provider_event_id) do nothing
+  returning true into v_inserted;
+
+  if not coalesce(v_inserted, false) then
+    return jsonb_build_object('status', 'duplicate', 'event_id', p_provider_event_id);
+  end if;
+
+  if p_subscription_id is not null then
+    select * into v_sub
+    from public.user_subscriptions
+    where razorpay_subscription_id = p_subscription_id
+    for update;
+
+    if found then
+      -- Never allow environment cross-over.
+      if v_sub.environment <> p_environment then
+        raise exception 'environment mismatch for subscription';
+      end if;
+
+      select environment into v_plan_env from public.payment_plans where id = v_sub.plan_id;
+      if v_plan_env is not null and v_plan_env <> p_environment then
+        raise exception 'plan environment mismatch';
+      end if;
+
+      -- Record transaction when payment id is present (idempotent).
+      if p_payment_id is not null and length(trim(p_payment_id)) > 0 then
+        insert into public.payment_transactions (
+          razorpay_payment_id, razorpay_subscription_id, user_id, plan_id,
+          amount_usd, currency, status, environment, event
+        ) values (
+          p_payment_id,
+          p_subscription_id,
+          coalesce(p_user_id, v_sub.user_id),
+          coalesce(p_plan_id, v_sub.plan_id),
+          coalesce((p_amount_cents::numeric / 100.0), 0),
+          coalesce(p_currency, 'USD'),
+          case when p_payment_status = 'captured' then 'captured'
+               when p_payment_status = 'failed' then 'failed'
+               when p_payment_status = 'authorized' then 'authorized'
+               when p_payment_status = 'refunded' then 'refunded'
+               else 'pending' end,
+          p_environment,
+          case when p_event_name in (
+            'subscription.authenticated','subscription.activated','subscription.charged','subscription.pending',
+            'subscription.halted','subscription.cancelled','subscription.completed','subscription.updated',
+            'subscription.paused','subscription.resumed','payment.authorized','payment.captured','payment.failed',
+            'payment.refunded','payment.dispute.created','payment.dispute.lost','payment.dispute.won','payment.dispute.closed'
+          ) then p_event_name else 'subscription.updated' end
+        )
+        on conflict (razorpay_payment_id) do nothing;
+      end if;
+
+      -- Activation only on verified captured payment evidence and matching plan/amount/currency/env.
+      if p_event_name in ('subscription.activated', 'subscription.charged', 'payment.captured') then
+        if p_payment_status = 'captured'
+           and coalesce(p_currency, 'USD') = 'USD'
+           and p_plan_id is not null and p_plan_id = v_sub.plan_id
+           and p_amount_cents is not null
+           and exists (
+             select 1 from public.payment_plans pl
+             where pl.id = v_sub.plan_id
+               and (pl.amount_usd * 100)::integer = p_amount_cents
+               and pl.environment = p_environment
+           )
+        then
+          update public.user_subscriptions
+          set status = 'active', updated_at = now()
+          where razorpay_subscription_id = p_subscription_id
+            and status <> 'active';
+          return jsonb_build_object('status', 'ok', 'action', 'activated', 'event_id', p_provider_event_id);
+        end if;
+        return jsonb_build_object('status', 'ok', 'action', 'ignored_unverified', 'event_id', p_provider_event_id);
+      elsif p_event_name = 'subscription.cancelled' then
+        update public.user_subscriptions
+        set status = 'cancelled', updated_at = now()
+        where razorpay_subscription_id = p_subscription_id
+          and status <> 'cancelled';
+        return jsonb_build_object('status', 'ok', 'action', 'cancelled', 'event_id', p_provider_event_id);
+      end if;
+    end if;
+  end if;
+
+  return jsonb_build_object('status', 'ok', 'action', 'recorded', 'event_id', p_provider_event_id);
+end;
+$$;
+
+revoke all on function public.process_payment_webhook_event(text,text,text,jsonb,text,text,text,text,integer,text,uuid) from public, anon, authenticated;
+grant execute on function public.process_payment_webhook_event(text,text,text,jsonb,text,text,text,text,integer,text,uuid) to service_role;

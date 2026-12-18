@@ -14,6 +14,7 @@ export interface SubscriptionRecord {
   cents: number;
   status: "pending" | "active" | "cancelled";
   createdAt: string;
+  environment?: "test" | "live";
 }
 
 export interface SubscriptionStore {
@@ -72,8 +73,9 @@ export async function getSubscriptionStore(): Promise<SubscriptionStore> {
       userId: String(row.user_id),
       planId,
       cents,
-      status: (row.status as SubscriptionRecord["status"]) ?? "active",
+      status: (row.status as SubscriptionRecord["status"]) ?? "pending",
       createdAt: String(row.created_at),
+      environment: (row.environment as "test" | "live" | undefined) ?? "test",
     };
   }
 
@@ -99,7 +101,7 @@ export async function getSubscriptionStore(): Promise<SubscriptionStore> {
     async getById(id: string): Promise<SubscriptionRecord | null> {
       const { data } = await client
         .from("user_subscriptions")
-        .select("razorpay_subscription_id, user_id, plan_id, status, created_at")
+        .select("razorpay_subscription_id, user_id, plan_id, status, created_at, environment")
         .eq("razorpay_subscription_id", id)
         .maybeSingle();
       return data ? loadRecord(data as Record<string, unknown>) : null;
@@ -107,7 +109,7 @@ export async function getSubscriptionStore(): Promise<SubscriptionStore> {
     async getForUser(userId: string): Promise<SubscriptionRecord | null> {
       const { data } = await client
         .from("user_subscriptions")
-        .select("razorpay_subscription_id, user_id, plan_id, status, created_at")
+        .select("razorpay_subscription_id, user_id, plan_id, status, created_at, environment")
         .eq("user_id", userId)
         .order("updated_at", { ascending: false })
         .limit(1)

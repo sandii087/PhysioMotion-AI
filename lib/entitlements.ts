@@ -90,10 +90,14 @@ export async function getEntitlements(user: SessionUser | null | undefined): Pro
   const subscription = await getSubscriptionForUser(user.id).catch(() => null);
   const paymentsEnabled = process.env.PAYMENTS_ENABLED === "true";
   const testModeAllowed = process.env.RAZORPAY_ALLOW_TEST_MODE === "true";
-  // Real production entitlements only when PAYMENTS_ENABLED=true.
-  // Test-mode activations may unlock only for explicitly allowlisted test users.
+  const envOk = paymentsEnabled
+    ? subscription?.environment === "live"
+    : subscription?.environment === "test";
+  // Real production entitlements only when PAYMENTS_ENABLED=true and record is live.
+  // Test-mode activations may unlock only for explicitly allowlisted test users and test records.
   const activePaid =
     subscription?.status === "active" &&
+    envOk &&
     (paymentsEnabled || (testModeAllowed && isAuthorizedTestPayer(user)));
   const { tier, planKey } = activePaid ? tierForPlanId(subscription?.planId) : { tier: "free" as const, planKey: null };
   return {
