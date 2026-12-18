@@ -106,6 +106,32 @@ export async function getPlan(config: PaymentConfig, planId: string): Promise<Re
   return data as Record<string, unknown>;
 }
 
+import { createHmac, timingSafeEqual } from "node:crypto";
+
+function safeEqualHex(expectedHex: string, received: string): boolean {
+  try {
+    const a = Buffer.from(expectedHex, "hex");
+    const b = Buffer.from(received.trim(), "hex");
+    if (a.length === 0 || a.length !== b.length) return false;
+    return timingSafeEqual(a, b);
+  } catch {
+    return false;
+  }
+}
+
+// Razorpay subscription checkout signature (official):
+// generated_signature = hmac_sha256(razorpay_payment_id + "|" + razorpay_subscription_id, key_secret)
+export function verifySubscriptionCheckoutSignature(params: {
+  paymentId: string;
+  subscriptionId: string;
+  signature: string;
+  keySecret: string;
+}): boolean {
+  const payload = `${params.paymentId}|${params.subscriptionId}`;
+  const expected = createHmac("sha256", params.keySecret).update(payload).digest("hex");
+  return safeEqualHex(expected, params.signature);
+}
+
 export async function getPayment(
   config: PaymentConfig,
   paymentId: string,

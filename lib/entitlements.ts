@@ -19,14 +19,6 @@ const TIER_LIMITS: Record<PlanTier, number> = {
   institutional: 60,
 };
 
-function normalizeList(value: string | undefined): string[] {
-  if (!value) return [];
-  return value
-    .split(",")
-    .map((part) => part.trim().toLowerCase())
-    .filter(Boolean);
-}
-
 export function isOwnerUser(user: Pick<SessionUser, "id" | "email" | "role"> | null | undefined): boolean {
   if (!user) return false;
   const ownerEmails = normalizeList(process.env.OWNER_EMAILS);
@@ -72,13 +64,37 @@ function defTier(key: PlanKey): PlanTier {
   return "institutional";
 }
 
+function normalizeList(value: string | undefined): string[] {
+  if (!value) return [];
+  return value
+    .split(",")
+    .map((part) => part.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+export function isAuthorizedTestPayer(user: Pick<SessionUser, "id" | "email"> | null | undefined): boolean {
+  if (!user) return false;
+  const emails = normalizeList(process.env.PAYMENT_TEST_ALLOWED_EMAILS);
+  const ids = normalizeList(process.env.PAYMENT_TEST_ALLOWED_USER_IDS);
+  if (emails.length === 0 && ids.length === 0) return false; // explicit allowlist required
+  if (user.email && emails.includes(user.email.toLowerCase())) return true;
+  if (user.id && ids.includes(user.id.toLowerCase())) return true;
+  return false;
+}
+
 export async function getEntitlements(user: SessionUser | null | undefined): Promise<Entitlements> {
   const owner = isOwnerUser(user);
   if (!user) {
     return { tier: "free", planKey: null, isActivePaid: false, isOwner: false, aiChatLimitPerMinute: TIER_LIMITS.free };
   }
   const subscription = await getSubscriptionForUser(user.id).catch(() => null);
-  const activePaid = subscription?.status === "active";
+  const paymentsEnabled = process.env.PAYMENTS_ENABLED === "true";
+  const testModeAllowed = process.env.RAZORPAY_ALLOW_TEST_MODE === "true";
+  // Real production entitlements only when PAYMENTS_ENABLED=true.
+  // Test-mode activations may unlock only for explicitly allowlisted test users.
+  const activePaid =
+    subscription?.status === "active" &&
+    (paymentsEnabled || (testModeAllowed && isAuthorizedTestPayer(user)));
   const { tier, planKey } = activePaid ? tierForPlanId(subscription?.planId) : { tier: "free" as const, planKey: null };
   return {
     tier,

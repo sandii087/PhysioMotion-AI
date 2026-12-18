@@ -1,9 +1,9 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { isPaymentProcessingEnabled, loadPaymentConfig } from "@/lib/payments/config";
-import { getPayment, getSubscription } from "@/lib/payments/razorpay";
+import { getPayment, getSubscription, verifySubscriptionCheckoutSignature } from "@/lib/payments/razorpay";
 import { activateSubscriptionRecord, getSubscriptionById } from "@/lib/payments/subscriptions";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isAuthorizedTestPayer } from "@/lib/entitlements";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,23 +12,7 @@ function jsonError(message: string, status: number) {
   return NextResponse.json({ error: message }, { status, headers: { "cache-control": "no-store" } });
 }
 
-function safeEqualHex(expectedHex: string, received: string): boolean {
-  try {
-    const a = Buffer.from(expectedHex, "hex");
-    const b = Buffer.from(received.trim(), "hex");
-    if (a.length === 0 || a.length !== b.length) return false;
-    return timingSafeEqual(a, b);
-  } catch {
-    return false;
-  }
-}
 
-// Razorpay subscription checkout signature: hmac_sha256(subscription_id + "|" + payment_id, key_secret)
-function verifySubscriptionCheckoutSignature(subscriptionId: string, paymentId: string, signature: string, secret: string): boolean {
-  const payload = `${subscriptionId}|${paymentId}`;
-  const expected = createHmac("sha256", secret).update(payload).digest("hex");
-  return safeEqualHex(expected, signature);
-}
 
 export async function POST(request: NextRequest) {
   const config = loadPaymentConfig();
@@ -38,6 +22,9 @@ export async function POST(request: NextRequest) {
   const supabase = await createSupabaseServerClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return jsonError("Sign in required.", 401);
+  if (config.testMode && !config.paymentsEnabled && !isAuthorizedTestPayer({ id: user.id, email: user.email ?? null })) {
+    return jsonError("Test checkout is restricted to authorized test users on this deployment.", 403);
+  }
 
   let body: unknown;
   try { body = await request.json(); } catch { return jsonError("Invalid JSON.", 400); }
@@ -52,7 +39,12 @@ export async function POST(request: NextRequest) {
   if (!record) return jsonError("Subscription record not found.", 404);
   if (record.userId !== user.id) return jsonError("Not authorized.", 403);
 
-  if (!verifySubscriptionCheckoutSignature(subscriptionId, paymentId, signature, config.razorpayKeySecret)) {
+  if (!verifySubscriptionCheckoutSignature({
+    paymentId,
+    subscriptionId,
+    signature,
+    keySecret: config.razorpayKeySecret,
+  })) {
     return jsonError("Invalid checkout signature.", 400);
   }
 

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { isOwnerUser, tierForPlanId } from "@/lib/entitlements";
+import { isAuthorizedTestPayer, isOwnerUser, tierForPlanId } from "@/lib/entitlements";
 
 describe("isOwnerUser", () => {
   afterEach(() => {
@@ -26,6 +26,23 @@ describe("isOwnerUser", () => {
   it("allows administrator role", () => {
     expect(isOwnerUser({ id: "u1", email: "x@y.com", role: "administrator" })).toBe(true);
     expect(isOwnerUser({ id: "u1", email: "x@y.com", role: "student" })).toBe(false);
+  });
+});
+
+describe("isAuthorizedTestPayer", () => {
+  afterEach(() => {
+    delete process.env.PAYMENT_TEST_ALLOWED_EMAILS;
+    delete process.env.PAYMENT_TEST_ALLOWED_USER_IDS;
+  });
+
+  it("returns false when no allowlist configured", () => {
+    expect(isAuthorizedTestPayer({ id: "u1", email: "a@b.com" })).toBe(false);
+  });
+
+  it("matches allowed email/id", () => {
+    process.env.PAYMENT_TEST_ALLOWED_EMAILS = "test@example.com";
+    expect(isAuthorizedTestPayer({ id: "u1", email: "test@example.com" })).toBe(true);
+    expect(isAuthorizedTestPayer({ id: "u1", email: "other@example.com" })).toBe(false);
   });
 });
 

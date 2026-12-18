@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createSubscription, getSubscription } from "@/lib/payments/razorpay";
+import { createHmac } from "node:crypto";
+import { createSubscription, getSubscription, verifySubscriptionCheckoutSignature } from "@/lib/payments/razorpay";
 import type { PaymentConfig } from "@/lib/payments/config";
 
 const config: PaymentConfig = {
@@ -45,5 +46,35 @@ describe("getSubscription", () => {
     const fetchImpl = async () => jsonResponse(200, { id: "sub_1", status: "active" });
     const result = await getSubscription(config, "sub_1", { fetchImpl });
     expect(result.id).toBe("sub_1");
+  });
+});
+
+describe("verifySubscriptionCheckoutSignature", () => {
+  const keySecret = "test_secret";
+  const paymentId = "pay_test123";
+  const subscriptionId = "sub_test456";
+
+  it("accepts the official order: payment_id|subscription_id", () => {
+    const signature = createHmac("sha256", keySecret)
+      .update(`${paymentId}|${subscriptionId}`)
+      .digest("hex");
+    expect(
+      verifySubscriptionCheckoutSignature({ paymentId, subscriptionId, signature, keySecret }),
+    ).toBe(true);
+  });
+
+  it("rejects the reversed order: subscription_id|payment_id", () => {
+    const reversed = createHmac("sha256", keySecret)
+      .update(`${subscriptionId}|${paymentId}`)
+      .digest("hex");
+    expect(
+      verifySubscriptionCheckoutSignature({ paymentId, subscriptionId, signature: reversed, keySecret }),
+    ).toBe(false);
+  });
+
+  it("rejects invalid signature", () => {
+    expect(
+      verifySubscriptionCheckoutSignature({ paymentId, subscriptionId, signature: "deadbeef", keySecret }),
+    ).toBe(false);
   });
 });

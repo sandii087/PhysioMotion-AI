@@ -3,6 +3,7 @@ import { formatUsd, isPaymentProcessingEnabled, loadPaymentConfig, type PlanKey 
 import { createSubscription, getPlan } from "@/lib/payments/razorpay";
 import { registerSubscription } from "@/lib/payments/subscriptions";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isAuthorizedTestPayer } from "@/lib/entitlements";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -41,6 +42,11 @@ export async function POST(request: NextRequest) {
   } = await supabase.auth.getUser();
   if (authError || !user) {
     return jsonError("Sign in to use Razorpay checkout.", 401);
+  }
+
+  // Test mode is restricted to explicitly authorized test users.
+  if (config.testMode && !config.paymentsEnabled && !isAuthorizedTestPayer({ id: user.id, email: user.email ?? null })) {
+    return jsonError("Test checkout is restricted to authorized test users on this deployment.", 403);
   }
 
   let raw: unknown;
