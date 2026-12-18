@@ -1,0 +1,107 @@
+// Minimal Razorpay REST client (official API, fetch-based; no SDK dependency).
+// Credentials are server-side only and never exposed to the frontend.
+
+import type { PaymentConfig } from "./config";
+
+export interface RazorpaySubscription {
+  id: string;
+  status?: string;
+  plan_id?: string;
+  [key: string]: unknown;
+}
+
+export interface CreateSubscriptionParams {
+  planId: string;
+  customer: { name?: string; email?: string };
+  description?: string;
+  startDate?: string;
+  metadata?: Record<string, string>;
+}
+
+export interface RazorpayClientOptions {
+  fetchImpl?: typeof fetch;
+}
+
+function authHeader(keyId: string, keySecret: string): string {
+  return "Basic " + Buffer.from(`${keyId}:${keySecret}`).toString("base64");
+}
+
+async function razorpayFetch(
+  path: string,
+  options: {
+    method?: string;
+    body?: unknown;
+    config: PaymentConfig;
+    fetchImpl?: typeof fetch;
+  },
+): Promise<{ status: number; data: unknown }> {
+  const { method = "GET", body, config, fetchImpl } = options;
+  if (!config.razorpayKeyId || !config.razorpayKeySecret) {
+    throw new Error("Razorpay credentials are not configured");
+  }
+  const doFetch = fetchImpl ?? fetch;
+  const init: RequestInit = {
+    method,
+    headers: {
+      Authorization: authHeader(config.razorpayKeyId, config.razorpayKeySecret),
+      "Content-Type": "application/json",
+    },
+  };
+  if (body !== undefined) {
+    init.body = JSON.stringify(body);
+  }
+  const res = await doFetch(`https://api.razorpay.com/v1/${path}`, init);
+  let data: unknown = null;
+  try {
+    data = await res.json();
+  } catch {
+    data = null;
+  }
+  return { status: res.status, data };
+}
+
+export async function createSubscription(
+  config: PaymentConfig,
+  params: CreateSubscriptionParams,
+  options?: RazorpayClientOptions,
+): Promise<{ status: number; data: RazorpaySubscription & Record<string, unknown> }> {
+  const { status, data } = await razorpayFetch("subscriptions", {
+    method: "POST",
+    body: {
+      plan_id: params.planId,
+      customer: params.customer,
+      ...(params.description ? { description: params.description } : {}),
+      ...(params.startDate ? { start_date: params.startDate } : {}),
+      ...(params.metadata ? { metadata: params.metadata } : {}),
+    },
+    config,
+    fetchImpl: options?.fetchImpl,
+  });
+  if (status >= 400 || !data || typeof data !== "object") {
+    throw new Error(`Razorpay subscription creation failed (HTTP ${status})`);
+  }
+  return { status, data: data as RazorpaySubscription & Record<string, unknown> };
+}
+
+export async function getSubscription(
+  config: PaymentConfig,
+  subscriptionId: string,
+  options?: RazorpayClientOptions,
+): Promise<RazorpaySubscription & Record<string, unknown>> {
+  const { status, data } = await razorpayFetch(`subscriptions/${encodeURIComponent(subscriptionId)}`, {
+    config,
+    fetchImpl: options?.fetchImpl,
+  });
+  if (status >= 400 || !data || typeof data !== "object") {
+    throw new Error(`Razorpay subscription lookup failed (HTTP ${status})`);
+  }
+  return data as RazorpaySubscription & Record<string, unknown>;
+}
+
+export async function getPlan(config: PaymentConfig, planId: string): Promise<Record<string, unknown>> {
+  const { status, data } = await razorpayFetch(`plans/${encodeURIComponent(planId)}`, { config });
+  if (status >= 400 || !data || typeof data !== "object") {
+    throw new Error(`Razorpay plan lookup failed (HTTP ${status})`);
+  }
+  return data as Record<string, unknown>;
+}

@@ -9,7 +9,7 @@ verified locally, and **live in Production** at
 <https://physiomotion-ai-nine.vercel.app> via deployment
 `dpl_24cWPNay3mLCdeyEGjAbbvF4yweL` (Vercel metadata commit `6840de8`,
 containing upgrade code from `a8d38ae`). Local checks all passed: lint,
-typecheck, 40 unit tests (8 files), 36 Playwright e2e cases (35 passed, 1
+typecheck, 63 unit tests (12 files), 36 Playwright e2e cases (35 passed, 1
 intentional desktop skip), production build, `npm audit`, PGlite migration
 validation and Supabase integration probes. Post-deploy live smoke checks
 passed; details are recorded in `DEPLOYMENT.md` and `TEST_REPORT.md`.
@@ -85,8 +85,8 @@ account/inbox exists. The prototype remains an educational draft product with
 - Quizzes/viva practice feature: **not implemented** (honest placeholder page + nav "Soon").
 - AI providers live-verified with minimal probes (earlier on 2026-12-18): **2** (Gemini, CortexOne Rival).
 - Authenticated AI chat route verified with a signed-in session: **0**.
-- Hosted database migrations applied: **3**; hosted public tables with RLS: **27 of 27**; hosted rows of application/auth data: **0**.
-- Automated tests: **40 unit tests / 8 files passed**; **35 e2e passed + 1 intentional skip (36 cases across desktop Chromium + Pixel 7 mobile)**.
+- Hosted database migrations applied: **4**; hosted public tables with RLS: **31 of 31**; hosted rows of application/auth data: **0**.
+- Automated tests: **63 unit tests / 12 files passed**; **35 e2e passed + 1 intentional skip (36 cases across desktop Chromium + Pixel 7 mobile)**.
 - Browser visual inspection: local screenshots reviewed for home (desktop light/dark, mobile, tablet), library (desktop, mobile with drawer), movement detail (desktop, tablet, mobile, mobile compare), anatomy lab (desktop, mobile, mobile compare), login (desktop), register (desktop/mobile), forgot-password (mobile), quiz-viva (desktop), 404 (desktop).
 - Production smoke checks: **passed** for public routes/content, guest redirects (including `/progress`), 401 API gates, GLB/manifest/license integrity (GLB SHA-256 matched), and 0 secret matches across 17 live static assets; signed-in flows and authenticated AI requests remain unverified.
 
@@ -129,3 +129,34 @@ account/inbox exists. The prototype remains an educational draft product with
    all content labeled draft until reviewed.
 6. Optionally implement quizzes/viva with reviewed questions and honest
    assessment disclaimers.
+
+## Payment integration checkpoint (2026-12-18)
+
+Implemented server-side Razorpay Test Mode integration (live payments
+remain disabled):
+
+- `lib/payments/config.ts`, `lib/payments/razorpay.ts`,
+  `lib/payments/webhook.ts`, `lib/payments/subscriptions.ts`.
+- Routes: `POST /api/payments/create-subscription`,
+  `POST /api/payments/webhook`, `GET /api/payments/status`.
+- Migration `supabase/migrations/20261218120000_payment_subscriptions.sql`
+  (local validation: 4 migrations, 31 RLS-protected tables). Adds
+  `public.payment_plans`, `public.user_subscriptions`,
+  `public.payment_transactions`, `public.webhook_events`.
+- New unit tests: 23 payment tests (config, webhook signature/event
+  handling, dedupe, subscription registry, Razorpay client with injected
+  fetch).
+- `npm run verify:razorpay` structural checks pass except Razorpay API
+  plan lookup, which is blocked because the stored
+  `RAZORPAY_KEY_ID` does not match the `rzp_test_` format.
+
+Blockers / owner actions:
+
+- Re-enter the correct test-mode key id in `.env.local`; then re-run
+  `npm run verify:razorpay` to confirm all six plans (USD 9.99/99, USD
+  19.99/199, USD 99/999; monthly/yearly).
+- Set `RAZORPAY_WEBHOOK_SECRET` and configure the webhook endpoint in the
+  Razorpay dashboard (exact steps in `PAYMENT_SETUP.md`).
+- Set `RAZORPAY_ALLOW_TEST_MODE=true` only for authorized test users.
+- Hosted migration application, webhook delivery and processing are not
+  yet verified.

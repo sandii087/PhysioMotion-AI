@@ -13,7 +13,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "db:validate": "node scripts/validate-migrations.mjs",
-    "verify:integrations": "node scripts/verify-integrations.mjs"
+    "verify:integrations": "node scripts/verify-integrations.mjs",
+    "verify:razorpay": "node scripts/verify-razorpay.mjs"
   },
   "dependencies": {
     "@react-three/drei": "10.7.9",

@@ -36,8 +36,14 @@ _Last updated: 2026-12-18_
   `GEMINI_API_KEY`, all set for Development, Preview, and Production.
   `NEXT_PUBLIC_SITE_URL` and `GEMINI_MODEL` are optional and unset (auth URL
   derives from request host; Gemini defaults to `gemini-3.5-flash-lite`).
+  Razorpay payment variables (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`,
+  `RAZORPAY_WEBHOOK_SECRET`, the six plan IDs, `PAYMENTS_ENABLED`,
+  `RAZORPAY_ALLOW_TEST_MODE`) are server-only and not set on the
+  deployment; `PAYMENTS_ENABLED=false` keeps real payments disabled.
 - **Supabase hosted:** 3 migrations applied; 27 public tables, all RLS-enabled;
   0 rows of application/auth data (verified earlier, unchanged by this deploy).
+  Local migration history includes a payment migration (4 migrations total,
+  31 RLS-protected tables) pending hosted reconciliation.
   Local migration filenames differ from hosted versions; do not run
   `supabase db push` without reconciling history.
 - **Git auto-deploy:** not connected. `vercel git connect` requires the Vercel

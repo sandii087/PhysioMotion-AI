@@ -149,3 +149,34 @@ AI/learning-event APIs, and 0 secret matches in client assets.
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` is designed for client use; RLS and
   grants restrict rows. Server-only provider credentials are absent from
   client bundles per the secret scan.
+
+## Payment integration checkpoint (2026-12-18)
+
+New local checks (all passing):
+
+| Check | Result |
+|---|---|
+| `npx tsc --noEmit` | Pass |
+| `npx eslint .` | Pass |
+| `npx vitest run` | 63 tests / 12 files passed (was 40/8) |
+| `node scripts/validate-migrations.mjs` | Pass — 4 migrations, 31 RLS-protected tables |
+| `node scripts/verify-razorpay.mjs` | Structural checks pass; plan API lookup blocked (malformed `RAZORPAY_KEY_ID`) |
+| Secret exposure scan (source + built client assets) | 0 matches for configured env values (re-run after next build) |
+
+Payment unit tests (23): config/plan registry/price+interval mapping,
+`isPaymentProcessingEnabled` gate (PAYMENTS_ENABLED=true required for real
+payments; RAZORPAY_ALLOW_TEST_MODE=true required for Test Mode),
+webhook signature verification (valid/tampered/missing/stale), event
+name/id extraction, event classification, dedupe, subscription registry
+activation/cancellation, Razorpay client with injected fetch (success
+and HTTP error).
+
+Known limitations (not verified):
+
+- Razorpay API plan verification (currency, amount, interval) is blocked
+  by the malformed `RAZORPAY_KEY_ID` in `.env.local`; see
+  `PAYMENT_SETUP.md`.
+- `RAZORPAY_WEBHOOK_SECRET` not set; webhook endpoint returns 503 until
+  set.
+- Webhook event persistence in Supabase (service-role wiring) and live
+  plan/subscription API verification are pending owner actions.
