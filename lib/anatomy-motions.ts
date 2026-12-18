@@ -6,7 +6,12 @@ export type MotionKind =
   | "forearm-supination"
   | "hip-flexion"
   | "knee-extension"
-  | "ankle-dorsiflexion";
+  | "ankle-dorsiflexion"
+  | "shoulder-adduction"
+  | "hip-abduction"
+  | "hip-extension"
+  | "knee-flexion"
+  | "ankle-plantarflexion";
 
 export type MotionCameraView = "front" | "posterior" | "side" | "threeQuarter";
 
@@ -330,6 +335,106 @@ export const anatomyMotions: Record<MotionKind, AnatomyMotion> = {
         "Opposing sagittal arc: the second figure points the foot down (plantarflexion) from neutral while the first dorsiflexes. Draft illustration only.",
     },
   },
+  "shoulder-adduction": {
+    kind: "shoulder-adduction",
+    slug: "shoulder-adduction",
+    label: "Arm toward the body",
+    shortLabel: "Shoulder adduction",
+    description: "The right arm moves toward the body's midline from an abducted position in the frontal plane.",
+    movementNote: "Draft rigid-segment return arc from abduction toward neutral. Scapular motion is not simulated.",
+    preferredView: "front",
+    activeJoint: "shoulder",
+    jointLabel: "Right glenohumeral (shoulder) joint",
+    plane: "Frontal (coronal) plane",
+    axis: "Anteroposterior axis",
+    primaryMuscles: ["pectoralis-major", "latissimus-dorsi", "teres-major"],
+    highlightStructureIds: [rightMuscle("pectoralis-major"), rightMuscle("latissimus-dorsi"), rightMuscle("teres-major")],
+    startLabel: "Arm abducted",
+    endLabel: "Arm adducted toward side",
+    draftRangeLabel: "Draft visual arc ≈ 95° return (not a measured norm)",
+    limitation: "Simplified return arc; no scapular motion, soft tissue, or trunk compensation modeled.",
+    compare: { opposingSlug: "shoulder-abduction", opposingName: "Shoulder abduction", label: "Abduction", mode: "reverse", description: "Reverse-phase comparison with shoulder abduction." },
+  },
+  "hip-abduction": {
+    kind: "hip-abduction",
+    slug: "hip-abduction",
+    label: "Leg away from midline",
+    shortLabel: "Hip abduction",
+    description: "The right leg moves laterally away from the midline in the frontal plane.",
+    movementNote: "Draft rigid-segment hip movement; pelvis remains fixed.",
+    preferredView: "front",
+    activeJoint: "hip",
+    jointLabel: "Right hip joint",
+    plane: "Frontal (coronal) plane",
+    axis: "Anteroposterior axis",
+    primaryMuscles: ["gluteus-medius", "tensor-fasciae-latae"],
+    highlightStructureIds: [rightMuscle("gluteus-medius"), rightMuscle("tensor-fasciae-latae")],
+    startLabel: "Leg neutral",
+    endLabel: "Leg abducted",
+    draftRangeLabel: "Draft visual arc ≈ 35° (not a measured norm)",
+    limitation: "Pelvic tilt and trunk compensation are not modeled; angle is illustrative only.",
+    compare: { opposingSlug: "hip-adduction", opposingName: "Hip adduction", label: "Adduction (return)", mode: "reverse", description: "Reverse-phase return toward midline." },
+  },
+  "hip-extension": {
+    kind: "hip-extension",
+    slug: "hip-extension",
+    label: "Thigh moves backward",
+    shortLabel: "Hip extension",
+    description: "The right thigh moves posteriorly from neutral in the sagittal plane.",
+    movementNote: "Draft rigid-segment hip extension; pelvis and lumbar spine remain fixed.",
+    preferredView: "side",
+    activeJoint: "hip",
+    jointLabel: "Right hip joint",
+    plane: "Sagittal plane",
+    axis: "Mediolateral axis",
+    primaryMuscles: ["gluteus-maximus", "biceps-femoris", "semitendinosus"],
+    highlightStructureIds: [rightMuscle("gluteus-maximus"), rightMuscle("biceps-femoris"), rightMuscle("semitendinosus")],
+    startLabel: "Hip neutral",
+    endLabel: "Hip extended",
+    draftRangeLabel: "Draft visual arc ≈ 20° (not a measured norm)",
+    limitation: "Small illustrative arc; lumbar extension/pelvic tilt not modeled.",
+    compare: { opposingSlug: "hip-flexion", opposingName: "Hip flexion", label: "Hip flexion", mode: "opposite-arc", description: "Opposing sagittal arc compared with hip flexion." },
+  },
+  "knee-flexion": {
+    kind: "knee-flexion",
+    slug: "knee-flexion",
+    label: "Heel toward buttock",
+    shortLabel: "Knee flexion",
+    description: "The right knee bends, bringing the heel toward the posterior thigh.",
+    movementNote: "Draft rigid-segment hinge movement at the knee; hip remains fixed.",
+    preferredView: "side",
+    activeJoint: "knee",
+    jointLabel: "Right knee joint",
+    plane: "Sagittal plane",
+    axis: "Mediolateral axis",
+    primaryMuscles: ["biceps-femoris", "semitendinosus", "semimembranosus", "gastrocnemius"],
+    highlightStructureIds: [rightMuscle("biceps-femoris"), rightMuscle("semitendinosus"), rightMuscle("semimembranosus"), rightMuscle("gastrocnemius")],
+    startLabel: "Knee extended",
+    endLabel: "Knee flexed",
+    draftRangeLabel: "Draft visual arc ≈ 115° (not a measured norm)",
+    limitation: "Simplified hinge; no tibial rotation/patellar tracking/soft tissue modeled.",
+    compare: { opposingSlug: "knee-extension", opposingName: "Knee extension", label: "Extension (return)", mode: "reverse", description: "Reverse-phase comparison with knee extension." },
+  },
+  "ankle-plantarflexion": {
+    kind: "ankle-plantarflexion",
+    slug: "ankle-plantarflexion",
+    label: "Foot points downward",
+    shortLabel: "Ankle plantarflexion",
+    description: "The right foot points downward away from the shin at the ankle.",
+    movementNote: "Draft rigid-segment ankle movement; foot moves as one unit.",
+    preferredView: "side",
+    activeJoint: "ankle",
+    jointLabel: "Right ankle joint",
+    plane: "Sagittal plane",
+    axis: "Mediolateral axis",
+    primaryMuscles: ["gastrocnemius", "soleus"],
+    highlightStructureIds: [rightMuscle("gastrocnemius"), rightMuscle("soleus")],
+    startLabel: "Ankle neutral",
+    endLabel: "Foot plantarflexed",
+    draftRangeLabel: "Draft visual arc ≈ 35° (not a measured norm)",
+    limitation: "Simplified hinge; no subtalar motion or toe contribution modeled.",
+    compare: { opposingSlug: "ankle-dorsiflexion", opposingName: "Ankle dorsiflexion", label: "Dorsiflexion", mode: "opposite-arc", description: "Opposing sagittal arc compared with dorsiflexion." },
+  },
 };
 
 export const anatomyMotionList: AnatomyMotion[] = Object.values(anatomyMotions);
@@ -391,10 +496,26 @@ export function poseForMotion(kind: MotionKind, rawProgress: number): RigPose {
     case "ankle-dorsiflexion":
       pose.ankle = [-p * 0.38, 0, 0];
       break;
+    case "shoulder-adduction":
+      pose.shoulder = [0, 0, -(1 - p) * 1.66];
+      break;
+    case "hip-abduction":
+      pose.hip = [0, 0, -p * 0.62];
+      break;
+    case "hip-extension":
+      pose.hip = [p * 0.35, 0, 0];
+      break;
+    case "knee-flexion":
+      pose.knee = [p * 1.32, 0, 0];
+      break;
+    case "ankle-plantarflexion":
+      pose.ankle = [p * 0.5, 0, 0];
+      break;
   }
 
   return pose;
 }
+
 
 /** Secondary instance pose when comparing opposing movements. */
 export function poseForComparison(kind: MotionKind, rawProgress: number): RigPose {
@@ -418,6 +539,12 @@ export function poseForComparison(kind: MotionKind, rawProgress: number): RigPos
       break;
     case "ankle-dorsiflexion":
       pose.ankle = [p * 0.5, 0, 0];
+      break;
+    case "hip-extension":
+      pose.hip = [-p * 1.0, 0, 0];
+      break;
+    case "ankle-plantarflexion":
+      pose.ankle = [-p * 0.38, 0, 0];
       break;
     default:
       return poseForMotion(kind, p);

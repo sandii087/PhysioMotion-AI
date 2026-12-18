@@ -89,7 +89,7 @@
     "region": "Hip",
     "shortDescription": "Moving the thigh posteriorly, increasing the angle between thigh and pelvis.",
     "contentStatus": "draft",
-    "animationStatus": "unreviewed",
+    "animationStatus": "anatomical-draft",
     "plane": "Sagittal plane",
     "axis": "Mediolateral axis",
     "primaryMuscles": [
@@ -109,7 +109,7 @@
     "region": "Knee",
     "shortDescription": "Bending the knee so the heel moves toward the buttock.",
     "contentStatus": "draft",
-    "animationStatus": "unreviewed",
+    "animationStatus": "anatomical-draft",
     "plane": "Sagittal plane",
     "axis": "Mediolateral axis",
     "primaryMuscles": [
@@ -129,7 +129,7 @@
     "region": "Ankle",
     "shortDescription": "Pointing the foot downward away from the shin.",
     "contentStatus": "draft",
-    "animationStatus": "unreviewed",
+    "animationStatus": "anatomical-draft",
     "plane": "Sagittal plane",
     "axis": "Mediolateral axis",
     "primaryMuscles": [
@@ -169,7 +169,7 @@
     "region": "Shoulder",
     "shortDescription": "Moving the arm toward or across the body's midline at the shoulder.",
     "contentStatus": "draft",
-    "animationStatus": "unreviewed",
+    "animationStatus": "anatomical-draft",
     "plane": "Frontal (coronal) plane",
     "axis": "Anteroposterior axis",
     "primaryMuscles": [
@@ -190,7 +190,7 @@
     "region": "Hip",
     "shortDescription": "Moving the thigh laterally away from the midline of the body.",
     "contentStatus": "draft",
-    "animationStatus": "unreviewed",
+    "animationStatus": "anatomical-draft",
     "plane": "Frontal (coronal) plane",
     "axis": "Anteroposterior axis",
     "primaryMuscles": [

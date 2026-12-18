@@ -34,6 +34,14 @@ type PipelineRecord = {
   source: { title: string; url: string; license: string; note: string };
 };
 
+const ANIMATED_PIPELINE_SLUGS = new Set([
+  "shoulder-adduction",
+  "hip-abduction",
+  "hip-extension",
+  "knee-flexion",
+  "ankle-plantarflexion",
+]);
+
 const pipelineMovementRecords: MovementRecord[] = (pipelineRecords as PipelineRecord[]).map((r, i) => ({
   id: `movement-pipeline-${String(i + 1).padStart(3, "0")}`,
   slug: r.slug,
@@ -45,7 +53,7 @@ const pipelineMovementRecords: MovementRecord[] = (pipelineRecords as PipelineRe
   plane: r.plane,
   synonyms: [],
   contentStatus: "draft",
-  animationStatus: "none",
+  animationStatus: ANIMATED_PIPELINE_SLUGS.has(r.slug) ? "anatomical-draft" : "none",
   muscles: r.primaryMuscles,
   sources: [`${r.source.title} (${r.source.url}) — ${r.source.license}. ${r.source.note}`],
 }));
