@@ -127,9 +127,9 @@ const JOINT_FOR_VIEW: Record<JointPresetId, CameraView> = {
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 function initialCameraPosition(view: CameraView): [number, number, number] {
-  const distance = 4.15;
+  const distance = 3.7;
   const dir = VIEW_DIRECTIONS[view];
-  return [dir.x * distance, dir.y * distance, dir.z * distance];
+  return [dir.x * distance, dir.y * distance - 0.05, dir.z * distance];
 }
 
 function createMaterial(color: string, options: Partial<THREE.MeshStandardMaterialParameters> = {}) {
@@ -529,19 +529,57 @@ function RigInstance({
       if (x < -60 || y < -30 || x > size.width + 60 || y > size.height + 30) continue;
       projected.push({ id, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 });
     }
-    // Nudge nearby labels apart so clustered shoulder/hip muscles stay readable.
+    // Collision handling: keep labels readable by clamping to the canvas,
+    // sorting by visual priority (center/selected structures first), then
+    // nudging overlapping boxes apart with a bounded multi-pass.
+    const marginX = 14;
+    const marginTop = 72;
+    const marginBottom = 56;
+    const boxW = 170;
+    const boxH = 28;
+    const maxLabels = Math.max(4, Math.floor(size.width < 640 ? 6 : size.width < 980 ? 10 : 14));
+
+    const prioritized = projected
+      .map((label) => ({
+        ...label,
+        x: Math.min(Math.max(label.x, marginX), Math.max(marginX, size.width - boxW - marginX)),
+        y: Math.min(Math.max(label.y, marginTop), Math.max(marginTop, size.height - marginBottom)),
+        priority: labelIds.indexOf(label.id),
+      }))
+      .sort((a, b) => {
+        const pa = a.priority === -1 ? 999 : a.priority;
+        const pb = b.priority === -1 ? 999 : b.priority;
+        if (pa !== pb) return pa - pb;
+        return a.y - b.y;
+      })
+      .slice(0, maxLabels);
+
     const placed: ProjectedLabel[] = [];
-    for (const label of projected) {
+    for (const label of prioritized) {
+      let x = label.x;
       let y = label.y;
-      for (const previous of placed) {
-        if (Math.abs(previous.x - label.x) < 150 && Math.abs(previous.y - y) < 26) {
-          y = previous.y + 26;
+      for (let pass = 0; pass < 8; pass += 1) {
+        let moved = false;
+        for (const previous of placed) {
+          const dx = Math.abs(previous.x - x);
+          const dy = Math.abs(previous.y - y);
+          if (dx < boxW && dy < boxH) {
+            y = previous.y + boxH + 4;
+            moved = true;
+            if (y > size.height - marginBottom) {
+              y = marginTop;
+              x = Math.min(x + boxW * 0.55, Math.max(marginX, size.width - boxW - marginX));
+            }
+          }
         }
+        if (!moved) break;
       }
-      placed.push({ ...label, y: Math.min(Math.round(y * 10) / 10, size.height - 44) });
+      y = Math.min(Math.max(y, marginTop), Math.max(marginTop, size.height - marginBottom));
+      x = Math.min(Math.max(x, marginX), Math.max(marginX, size.width - boxW - marginX));
+      placed.push({ id: label.id, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 });
     }
     if (placed.length > 0) onLabels(placed);
-    else if (projected.length === 0) onLabels([]);
+    else onLabels([]);
   });
 
   return <primitive object={rig.root} />;
@@ -646,8 +684,9 @@ function cameraGoal(
   variant: AnatomyVariant,
   narrow = false,
 ): { target: THREE.Vector3; position: THREE.Vector3 } {
-  const target = new THREE.Vector3(0, variant === "compact" ? -0.16 : -0.2, 0);
-  let distance = variant === "hero" ? 4.9 : variant === "compact" ? 5.4 : 4.9;
+  // Frame the full body prominently by default (owner feedback: model was too small).
+  const target = new THREE.Vector3(0, variant === "compact" ? -0.1 : -0.05, 0);
+  let distance = variant === "hero" ? 3.6 : variant === "compact" ? 4.0 : 3.55;
 
   if (mode === "isolate" && selectedId) {
     const structure = getStructure(selectedId);
@@ -667,15 +706,15 @@ function cameraGoal(
   }
 
   if (compare) {
-    distance = Math.max(distance * 1.32, 6.0);
+    distance = Math.max(distance * 1.35, 5.2);
     target.set(0, -0.05, 0);
   }
 
   // Portrait phone stages have a large bottom control dock; pull back slightly
   // and raise the body so the whole model stays above the controls.
   if (narrow && variant !== "hero") {
-    distance *= 1.2;
-    target.y = compare ? -0.3 : -0.45;
+    distance *= compare ? 1.18 : 1.08;
+    target.y = compare ? -0.18 : -0.22;
   }
 
   const dir = VIEW_DIRECTIONS[view];

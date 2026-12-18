@@ -16,6 +16,13 @@ export const maxDuration = 60;
 const MAX_BODY_BYTES = 64 * 1024;
 const RATE_WINDOW_MS = 60_000;
 const DEFAULT_RATE_LIMIT = 8;
+const DAILY_WINDOW_MS = 24 * 60 * 60 * 1000;
+const DAILY_LIMITS: Record<string, number> = {
+  free: 30,
+  premium: 200,
+  professional: 500,
+  institutional: 1500,
+};
 
 function jsonError(message: string, status: number, extraHeaders?: HeadersInit) {
   return NextResponse.json(
@@ -75,6 +82,16 @@ export async function POST(request: NextRequest) {
       ...limiterHeaders,
       "retry-after": String(limit.retryAfterSeconds),
     });
+  }
+
+  const dailyLimit = DAILY_LIMITS[entitlements.tier] ?? DAILY_LIMITS.free;
+  const daily = checkRateLimit(`ai-chat-daily:${user.id}`, { limit: dailyLimit, windowMs: DAILY_WINDOW_MS });
+  if (!daily.allowed) {
+    return jsonError(
+      `Daily AI usage limit reached for your ${entitlements.tier} plan (${dailyLimit} messages/day). Try again later or upgrade when payments are enabled.`,
+      429,
+      { ...limiterHeaders, "retry-after": String(daily.retryAfterSeconds), "x-dailylimit-limit": String(daily.limit), "x-dailylimit-remaining": "0" },
+    );
   }
 
   let rawBody: unknown;
