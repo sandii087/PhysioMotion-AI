@@ -1,32 +1,46 @@
 # CortexOne Rival integration status
 
-## Verified public information
+_Last updated: 2026-12-18_
 
-Checked on 2026-12-18 at the supplied domain <https://cortexone.rival.io/>:
+## Status: implemented and live-verified
 
-- The public Rival workspace shell is reachable over HTTPS.
-- Its visible navigation includes **Studio/Build**, **My Tools**, **Marketplace**, and **Learn**.
-- The public sitemap advertises marketplace categories for agents, tools, and workflows. Public entries include listings titled **Rival: MCP Wrapper**, **Rival Semantic Knowledge Base**, and **Supabase MCP**.
-- The pages returned only the public application shell and listing titles, not an integration guide, API schema, SDK, authentication contract, or the details needed to call them.
-- `robots.txt` disallows `/api`; no disallowed/private API paths were queried.
+The server-only Rival adapter is implemented in `lib/ai/rival.ts` and wired to `/api/ai/chat` when the learner selects provider `rival`. A minimal live A2A call was verified on 2026-12-18 using the configured agent credential.
 
-These observations confirm public platform/marketplace surfaces only. They do **not** establish that the listings are enabled for this account, or establish an API, SDK, MCP endpoint, supported auth, tool execution contract, pricing, or data-handling terms.
+## Verified contract
 
-## Integration status
+- **Endpoint:** `RIVAL_AGENT_URL` (HTTPS only; adapter allows only host `cortexone-api.rival.io`), configured as `https://cortexone-api.rival.io/api/v1/a2a/agents/physiomotion-ai-physiotherapy-learning-assistant`.
+- **Protocol:** legacy A2A v0.3 JSON-RPC 2.0 over `POST` with header `A2A-Version: 0.3`, `Authorization: Bearer <RIVAL_API_KEY>`, method `message/send` (not v1.0 `SendMessage`, which previously failed with JSON-RPC `-32700`).
+- **Request shape:** `params.message` (`kind: "message"`, `messageId`, `role: "user"`, text part containing system instructions + recent learner/assistant transcript) and `params.configuration` (`acceptedOutputModes: ["text/plain"]`, `blocking: true`).
+- **Response extraction:** primary reply from `result.artifacts[].parts[].text`; fallbacks `result.message.parts`, latest agent entry in `result.history`, and `result.status.message.parts`. `result.status.state === "failed"` maps to a provider error. Replies are truncated to 12,000 characters.
+- **Timeouts/errors:** 45-second timeout (`AbortSignal.timeout` merged with request abort); 401/403 mapped to server credential error, 429 busy, other non-2xx/parse/empty errors to 502/503 user-facing messages without leaking upstream details.
+- **Other observations:** `GET` on the agent URL/a card endpoint returned 404; the working path is JSON-RPC POST only. Earlier successful probe returned HTTP 200, completed task, reply containing `READY`.
 
-**Pending verification; no Rival calls are implemented.** The app must not claim live Rival integration until an approved call is made successfully using the actual documented contract.
+## Live verification (2026-12-18)
 
-## Requirements to unblock
+`npm run verify:integrations -- --live` posts a minimal `message/send` request (`"Reply with the single word READY."`) with the same headers and body shape as the app adapter:
 
-Obtain through Rival's official product/support channels or the authenticated owner workspace:
+- HTTP 200
+- task state: `completed`
+- reply: `READY`
 
-1. Developer/API/SDK documentation and terms available to this account/plan.
-2. Supported runtime integration model: hosted agent API, tools, workflows, MCP endpoint, web embed, or another documented mechanism.
-3. Authentication method, credential scopes, token lifecycle, and rate limits. Secret values must be entered directly into the local secret manager/environment, never pasted into chat or committed.
-4. Agent/workflow setup steps, allowed identifiers, request/response schemas, streaming behavior, and error semantics.
-5. Tool registration/hosting requirements, network allowlists, callback/webhook security, and supported Python execution boundaries if applicable.
-6. Data retention, model/provider, privacy, and health-education terms suitable for student use.
+The script reports only status/state/reply preview and never prints the API key.
 
-## Planned adapter boundary
+## What is and is not verified
 
-Once the contract is available, implement the client only in a server-only module, validate responses with schemas, impose timeouts/rate limits, and expose explicit allowlisted learning tools. Keep demo behavior separate and visibly labeled. Never execute arbitrary tool code or provide broad database access to the agent.
+- **Verified:** credential validity, host reachability, A2A v0.3 request format, response envelope, reply extraction path, and blocking behavior via the direct probe.
+- **Not yet verified:** `/api/ai/chat` with `provider: "rival"` through the signed-in web route (auth gate, rate limiter, and system-prompt assembly are untested end-to-end with a confirmed account). The same request shape is used in `askRival`, but this remains an end-to-end verification gap.
+- **Not implemented:** Rival streaming, Rival tool execution, database access for the agent, or chat transcript persistence.
+
+## Security boundary
+
+- Adapter is `server-only`; `RIVAL_API_KEY` and `RIVAL_AGENT_URL` are non-`NEXT_PUBLIC_` Vercel environment variables (Development/Preview/Production) and never reach the browser.
+- Only the approved HTTPS host is accepted; config errors return 503 without URL/key details.
+- The prompt includes only the 8 local draft movement terms and the learner's session transcript; no private user data, patient data, or database access is provided. The system prompt forbids diagnosis/treatment, invented citations/ranges, and requests for health information.
+- Rate limiting: `/api/ai/chat` enforces auth plus an in-memory per-user 12 requests/minute limiter (resets on cold start; see `SECURITY.md`).
+- Rival output is treated as untrusted text and rendered as plain text in the chat UI (no HTML injection), and never used to call tools.
+
+## Remaining requirements
+
+1. Confirm the Rival account's plan quotas, rate limits, data-retention/privacy terms, and billing status in the owner dashboard. No paid service or plan change has been enabled.
+2. Verify provider `rival` through `/api/ai/chat` with a confirmed signed-in account once available.
+3. If streaming or richer artifacts are desired, confirm whether Rival supports them under the current account contract before implementing.
