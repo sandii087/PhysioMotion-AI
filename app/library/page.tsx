@@ -24,7 +24,7 @@ export default function LibraryPage() {
             of movement.
           </h1>
           <p className="library-lede">
-            Browse {movements.length} draft movement records. Every record includes a licensed 3D anatomical preview. {movements.filter((m) => m.animationStatus === "anatomical-draft").length} include a draft rigid-segment motion on the Z-Anatomy rig; the rest show a static anatomical preview (no motion yet).
+            Browse {movements.length} draft movement records. Every record includes a licensed 3D anatomical preview and a draft rigid-segment motion on the Z-Anatomy rig. All motion is unreviewed educational draft — not measured ranges or clinical guidance.
             Search by technical name, region, joint or everyday phrase.
           </p>
           <div className="hero-actions">

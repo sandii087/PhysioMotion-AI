@@ -49,6 +49,23 @@ const ANIMATED_PIPELINE_SLUGS = new Set([
   "trunk-flexion",
   "trunk-lateral-flexion",
   "foot-inversion",
+  "hip-adduction",
+  "foot-eversion",
+  "trunk-extension",
+  "neck-rotation",
+  "wrist-flexion",
+  "wrist-extension",
+  "radial-deviation",
+  "ulnar-deviation",
+  "finger-flexion",
+  "finger-extension",
+  "thumb-abduction",
+  "thumb-opposition",
+  "scapular-elevation",
+  "scapular-depression",
+  "scapular-protraction",
+  "scapular-retraction",
+  "mandibular-depression",
 ]);
 
 const pipelineMovementRecords: MovementRecord[] = (pipelineRecords as PipelineRecord[]).map((r, i) => ({

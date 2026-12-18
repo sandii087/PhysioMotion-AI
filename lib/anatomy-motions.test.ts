@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isValidMuscleId } from "./anatomy";
+import { isValidMuscleId, isValidStructureId } from "./anatomy";
 import {
   anatomyMotionList,
   anatomyMotions,
@@ -12,8 +12,8 @@ import { movements } from "./movements";
 
 describe("draft anatomical motion definitions", () => {
   it("maps every animated movement term to a movement-specific draft illustration", () => {
-    expect(movements.length).toBeGreaterThanOrEqual(8);
-    expect(anatomyMotionList.length).toBeGreaterThanOrEqual(8);
+    expect(movements.length).toBe(39);
+    expect(anatomyMotionList.length).toBe(39);
     const animated = movements.filter((movement) => movement.animationStatus === "anatomical-draft");
     expect(animated.length).toBe(anatomyMotionList.length);
     for (const movement of animated) {
@@ -26,16 +26,18 @@ describe("draft anatomical motion definitions", () => {
       expect(motion.description.toLowerCase()).not.toMatch(/clinically validated|clinically reviewed/);
     }
     const nonAnimated = movements.filter((movement) => movement.animationStatus !== "anatomical-draft");
-    expect(nonAnimated.length).toBeGreaterThan(0);
-    expect(nonAnimated.every((movement) => movement.animationStatus === "none")).toBe(true);
+    expect(nonAnimated.length).toBe(0);
   });
 
-  it("highlights only curated muscles and labels every motion uniquely", () => {
+  it("highlights only curated valid structures and labels every motion uniquely", () => {
     expect(new Set(anatomyMotionList.map((motion) => motion.label)).size).toBe(anatomyMotionList.length);
     for (const motion of anatomyMotionList) {
       expect(motion.highlightStructureIds.length, motion.slug).toBeGreaterThan(0);
       for (const id of motion.highlightStructureIds) {
-        expect(isValidMuscleId(id), `${motion.slug}: ${id}`).toBe(true);
+        // Most motions highlight muscles; jaw motion may highlight mandible bone.
+        expect(isValidStructureId(id), `${motion.slug}: ${id}`).toBe(true);
+        const isMuscleOrAllowedBone = isValidMuscleId(id) || id === "bone_mandible";
+        expect(isMuscleOrAllowedBone, `${motion.slug}: ${id}`).toBe(true);
       }
       expect(motion.compare?.opposingSlug.length, motion.slug).toBeGreaterThan(3);
       expect(motion.compare?.description.length, motion.slug).toBeGreaterThan(20);

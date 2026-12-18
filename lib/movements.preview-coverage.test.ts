@@ -37,9 +37,9 @@ describe("movement visual preview coverage", () => {
   it("reports coverage summary", () => {
     const withMotion = movements.filter((m) => Boolean(getAnatomyMotion(m.slug)));
     const withoutMotion = movements.filter((m) => !getAnatomyMotion(m.slug));
-    // 22 have draft motion definitions, 17 get static 3D anatomical preview.
-    expect(withMotion.length).toBe(22);
-    expect(withoutMotion.length).toBe(17);
+    // All 39 movements now have draft motion definitions (rigid-segment, unreviewed).
+    expect(withMotion.length).toBe(39);
+    expect(withoutMotion.length).toBe(0);
     expect(withMotion.length + withoutMotion.length).toBe(39);
   });
 });

@@ -3,11 +3,12 @@ import { getMovementBySlug, movements, searchMovements } from "./movements";
 
 describe("movement catalog helpers", () => {
   it("keeps every starter record as an unreviewed draft with honest licensing notes", () => {
-    expect(movements.length).toBeGreaterThan(0);
+    expect(movements.length).toBe(39);
     expect(movements.every((movement) => movement.contentStatus === "draft")).toBe(true);
     const allowed = new Set(["none", "anatomical-draft"]);
     expect(movements.every((movement) => allowed.has(movement.animationStatus))).toBe(true);
-    expect(movements.some((movement) => movement.animationStatus === "none")).toBe(true);
+    // All 39 currently have draft rigid-segment animations (unreviewed).
+    expect(movements.every((movement) => movement.animationStatus === "anatomical-draft")).toBe(true);
     for (const movement of movements) {
       expect(movement.sources.length, `${movement.slug} should cite its anatomy source`).toBeGreaterThan(0);
       const joined = movement.sources.join(" ").toLowerCase();
