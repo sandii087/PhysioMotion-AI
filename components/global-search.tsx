@@ -5,8 +5,11 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MovementStaticThumb } from "@/components/movement-preview";
 import { movements, type MovementRecord } from "@/lib/movements";
+import { structures, STRUCTURE_TYPE_LABELS, type AnatomyStructure } from "@/lib/anatomy";
 
-type SearchResult = { movement: MovementRecord; score: number; matched: string };
+type SearchResult =
+  | { kind: "movement"; movement: MovementRecord; score: number; matched: string }
+  | { kind: "structure"; structure: AnatomyStructure; score: number; matched: string };
 
 function normalize(value: string) {
   return value.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
@@ -37,39 +40,56 @@ function scoreMovement(movement: MovementRecord, q: string): SearchResult | null
       if (h === term) termScore = Math.max(termScore, 100);
       else if (h.startsWith(term)) termScore = Math.max(termScore, 70);
       else if (h.includes(term)) termScore = Math.max(termScore, 45);
-      else {
-        // small typo tolerance: prefix distance
-        if (term.length > 3 && h.slice(0, term.length).split("").filter((c, idx) => c === term[idx]).length >= term.length - 1) termScore = Math.max(termScore, 25);
-      }
+      else if (term.length > 3 && h.slice(0, term.length).split("").filter((c, idx) => c === term[idx]).length >= term.length - 1) termScore = Math.max(termScore, 25);
       if (termScore >= 45 && matched === movement.name) matched = hay[i];
     }
     if (termScore === 0) return null;
     score += termScore;
   }
-  // boost name matches
   const name = normalize(movement.name);
   if (name.startsWith(query)) score += 60;
   else if (name.includes(query)) score += 30;
-  return { movement, score, matched };
+  return { kind: "movement", movement, score, matched };
+}
+
+function scoreStructure(structure: AnatomyStructure, q: string): SearchResult | null {
+  const query = normalize(q);
+  if (!query) return null;
+  const terms = query.split(" ").filter(Boolean);
+  const hay = [structure.name, structure.region, structure.type, STRUCTURE_TYPE_LABELS[structure.type], structure.side];
+  const hayNorm = hay.map(normalize);
+  let score = 0;
+  let matched = structure.name;
+  for (const term of terms) {
+    let termScore = 0;
+    for (let i = 0; i < hayNorm.length; i++) {
+      const h = hayNorm[i];
+      if (!h) continue;
+      if (h === term) termScore = Math.max(termScore, 100);
+      else if (h.startsWith(term)) termScore = Math.max(termScore, 70);
+      else if (h.includes(term)) termScore = Math.max(termScore, 45);
+      if (termScore >= 45 && matched === structure.name) matched = hay[i];
+    }
+    if (termScore === 0) return null;
+    score += termScore;
+  }
+  const name = normalize(structure.name);
+  if (name.startsWith(query)) score += 60;
+  else if (name.includes(query)) score += 30;
+  return { kind: "structure", structure, score, matched };
 }
 
 function highlight(text: string, query: string) {
   const q = normalize(query);
   if (!q) return text;
-  const terms = q.split(" ").filter(Boolean);
-  let result = text;
-  // simple highlight first matching term
-  for (const term of terms.sort((a,b)=>b.length-a.length)) {
-    const idx = result.toLowerCase().indexOf(term.toLowerCase());
+  const terms = q.split(" ").filter(Boolean).sort((a,b)=>b.length-a.length);
+  for (const term of terms) {
+    const idx = text.toLowerCase().indexOf(term.toLowerCase());
     if (idx >= 0) {
-      return (
-        <>
-          {result.slice(0, idx)}<mark className="search-mark">{result.slice(idx, idx + term.length)}</mark>{result.slice(idx + term.length)}
-        </>
-      );
+      return <>{text.slice(0, idx)}<mark className="search-mark">{text.slice(idx, idx + term.length)}</mark>{text.slice(idx + term.length)}</>;
     }
   }
-  return result;
+  return text;
 }
 
 export function GlobalSearch({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -86,14 +106,20 @@ export function GlobalSearch({ open, onClose }: { open: boolean; onClose: () => 
 
   const results = useMemo(() => {
     const q = query.trim();
-    if (!q) return movements.slice(0, 6).map((movement) => ({ movement, score: 0, matched: movement.name }));
-    return movements
-      .map((movement) => scoreMovement(movement, q))
-      .filter((v): v is SearchResult => Boolean(v))
-      .sort((a, b) => b.score - a.score || a.movement.name.localeCompare(b.movement.name))
-      .slice(0, 8);
+    if (!q) return movements.slice(0, 6).map((movement) => ({ kind: "movement" as const, movement, score: 0, matched: movement.name }));
+    const movementResults = movements.map((movement) => scoreMovement(movement, q)).filter((v): v is Extract<SearchResult, {kind:"movement"}> => Boolean(v));
+    const structureResults = structures.map((structure) => scoreStructure(structure, q)).filter((v): v is Extract<SearchResult, {kind:"structure"}> => Boolean(v));
+    movementResults.sort((a,b)=>b.score-a.score || a.movement.name.localeCompare(b.movement.name));
+    structureResults.sort((a,b)=>b.score-a.score || a.structure.name.localeCompare(b.structure.name));
+    return [...movementResults.slice(0,6), ...structureResults.slice(0,6)].slice(0,10);
   }, [query]);
   const safeActive = Math.min(active, Math.max(results.length - 1, 0));
+
+  function openResult(item: SearchResult) {
+    if (item.kind === "movement") router.push(`/movements/${item.movement.slug}`);
+    else router.push(`/anatomy?select=${encodeURIComponent(item.structure.id)}`);
+    onClose();
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -103,7 +129,12 @@ export function GlobalSearch({ open, onClose }: { open: boolean; onClose: () => 
       if (e.key === "ArrowUp") { e.preventDefault(); setActive((i) => Math.max(i - 1, 0)); }
       if (e.key === "Enter") {
         const item = results[safeActive];
-        if (item) { e.preventDefault(); router.push(`/movements/${item.movement.slug}`); onClose(); }
+        if (item) {
+          e.preventDefault();
+          if (item.kind === "movement") router.push(`/movements/${item.movement.slug}`);
+          else router.push(`/anatomy?select=${encodeURIComponent(item.structure.id)}`);
+          onClose();
+        }
       }
     };
     window.addEventListener("keydown", onKey);
@@ -113,7 +144,7 @@ export function GlobalSearch({ open, onClose }: { open: boolean; onClose: () => 
   if (!open) return null;
 
   return (
-    <div className="search-overlay" role="dialog" aria-modal="true" aria-label="Find a movement" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <div className="search-overlay" role="dialog" aria-modal="true" aria-label="Find a movement or structure" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="search-panel glass-panel">
         <div className="search-input-row">
           <Search size={18} aria-hidden="true" />
@@ -121,39 +152,41 @@ export function GlobalSearch({ open, onClose }: { open: boolean; onClose: () => 
             ref={inputRef}
             value={query}
             onChange={(e) => { setQuery(e.target.value); setActive(0); }}
-            placeholder="Search movements, joints, muscles, regions..."
-            aria-label="Search movements"
+            placeholder="Search movements, bones, muscles, joints..."
+            aria-label="Search movements and anatomy structures"
             className="search-input"
           />
-          {query ? <button type="button" className="search-clear" onClick={() => setQuery("")} aria-label="Clear search"><X size={15} /></button> : <kbd className="search-kbd">ESC</kbd>}
+          {query ? <button type="button" className="search-clear" onClick={() => { setQuery(""); setActive(0); }} aria-label="Clear search"><X size={15} /></button> : <kbd className="search-kbd">ESC</kbd>}
         </div>
         <div className="search-results" role="listbox" aria-label="Search results">
           {results.length === 0 ? (
             <div className="search-empty">
-              <p><strong>No movement found</strong></p>
-              <p>Try a movement name, joint, region, or term like “shoulder”, “pronation”, or “trunk”.</p>
+              <p><strong>No result found</strong></p>
+              <p>Try a movement, bone, muscle, joint, or region name.</p>
             </div>
           ) : (
             results.map((r, i) => (
               <button
-                key={r.movement.slug}
+                key={r.kind === "movement" ? `m-${r.movement.slug}` : `s-${r.structure.id}`}
                 type="button"
                 role="option"
                 aria-selected={i === safeActive}
                 className={`search-result${i === safeActive ? " active" : ""}`}
                 onMouseEnter={() => setActive(i)}
-                onClick={() => { router.push(`/movements/${r.movement.slug}`); onClose(); }}
+                onClick={() => openResult(r)}
               >
                 <div className="search-result-thumb">
-                  <MovementStaticThumb movement={r.movement} />
+                  {r.kind === "movement" ? <MovementStaticThumb movement={r.movement} /> : <div className="structure-search-thumb"><span>{STRUCTURE_TYPE_LABELS[r.structure.type].slice(0,1)}</span></div>}
                 </div>
                 <div className="search-result-copy">
                   <div className="search-result-title-row">
-                    <strong>{highlight(r.movement.name, query)}</strong>
-                    <span className="search-result-region">{r.movement.region}</span>
+                    <strong>{highlight(r.kind === "movement" ? r.movement.name : r.structure.name, query)}</strong>
+                    <span className="search-result-region">{r.kind === "movement" ? r.movement.region : STRUCTURE_TYPE_LABELS[r.structure.type]}</span>
                   </div>
                   <small>
-                    {r.movement.joint ? `${r.movement.joint} · ` : ""}{r.movement.plane ?? r.movement.category}
+                    {r.kind === "movement"
+                      ? `${r.movement.joint ? `${r.movement.joint} · ` : ""}${r.movement.plane ?? r.movement.category}`
+                      : `${r.structure.region} · ${r.structure.side}${r.structure.side === "center" ? "" : " side"}`}
                   </small>
                 </div>
                 <ArrowRight size={15} className="search-result-arrow" aria-hidden="true" />
@@ -165,7 +198,7 @@ export function GlobalSearch({ open, onClose }: { open: boolean; onClose: () => 
           <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
           <span><kbd>↵</kbd> open</span>
           <span><kbd>esc</kbd> close</span>
-          <span className="search-footer-count">{movements.length} movements indexed</span>
+          <span className="search-footer-count">{movements.length} movements · {structures.length} structures</span>
         </div>
       </div>
     </div>

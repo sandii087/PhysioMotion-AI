@@ -84,6 +84,7 @@ export type AnatomyViewerProps = {
   initialJointId?: JointPresetId | null;
   initialCompare?: boolean;
   initialHighlightIds?: string[];
+  initialSelectedId?: string | null;
   labels?: boolean;
   autoRotate?: boolean;
   trackActivity?: boolean;
@@ -195,6 +196,7 @@ export default function AnatomyViewer({
   initialJointId = null,
   initialCompare = false,
   initialHighlightIds,
+  initialSelectedId = null,
   labels = true,
   autoRotate = false,
   trackActivity = false,
@@ -213,6 +215,7 @@ export default function AnatomyViewer({
       initialJointId,
       initialCompare,
       initialHighlightIds,
+      initialSelectedId,
       labels,
     }),
   );

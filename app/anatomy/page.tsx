@@ -18,8 +18,10 @@ export const metadata: Metadata = {
     "Explore licensed Z-Anatomy / BodyParts3D anatomy with draft movement illustrations, structure notes and comparison controls.",
 };
 
-export default async function AnatomyPage() {
+export default async function AnatomyPage({ searchParams }: { searchParams?: Promise<{ select?: string }> }) {
   const user = await getSessionUser();
+  const sp = (await searchParams) ?? {};
+  const selectedId = typeof sp.select === "string" ? sp.select : undefined;
 
   return (
     <div className="anatomy-page">
@@ -45,7 +47,7 @@ export default async function AnatomyPage() {
             <Layers size={15} aria-hidden="true" /> {STRUCTURE_COUNTS.triangles.toLocaleString()} triangles
           </span>
           <span className="meta-pill">
-            <Sparkles size={15} aria-hidden="true" /> 8 draft movements
+            <Sparkles size={15} aria-hidden="true" /> 22 draft motions / 39 movement previews
           </span>
           <span className="meta-pill">
             <ShieldCheck size={15} aria-hidden="true" /> CC BY-SA 4.0
@@ -58,6 +60,7 @@ export default async function AnatomyPage() {
         viewerId="anatomy-lab"
         trackActivity={Boolean(user)}
         listenForTools
+        initialSelectedId={selectedId ?? null}
       />
 
       <section className="lab-source-grid" aria-label="Model contents, sources and limitations">

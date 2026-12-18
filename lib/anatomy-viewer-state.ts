@@ -40,6 +40,7 @@ export type AnatomyViewerStateOptions = {
   initialJointId?: JointPresetId | null;
   initialCompare?: boolean;
   initialHighlightIds?: string[];
+  initialSelectedId?: string | null;
   labels?: boolean;
   highlightEnabled?: boolean;
   defaultMode?: ViewerMode;
@@ -85,7 +86,7 @@ export function createViewerState(options: AnatomyViewerStateOptions = {}): Anat
   const meta = motion ? getAnatomyMotion(motion) : undefined;
   return {
     mode: defaultMode,
-    selectedId: null,
+    selectedId: options.initialSelectedId ?? null,
     jointId: options.initialJointId ?? null,
     hiddenIds: new Set<string>(),
     motion,
