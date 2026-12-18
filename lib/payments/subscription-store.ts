@@ -9,6 +9,12 @@
 
 import { createSupabaseAdminClient, getSupabaseSecretKey, getSupabaseUrl } from "@/lib/supabase/admin";
 
+export function parseAmountUsdToCents(amountUsd: unknown): number {
+  const parsed = typeof amountUsd === "number" ? amountUsd : typeof amountUsd === "string" ? Number(amountUsd) : NaN;
+  if (!Number.isFinite(parsed)) return 0;
+  return Math.round(parsed * 100);
+}
+
 export interface SubscriptionRecord {
   id: string;
   userId: string;
@@ -73,9 +79,7 @@ export async function getSubscriptionStore(): Promise<SubscriptionStore> {
         .select("amount_usd")
         .eq("id", planId)
         .maybeSingle();
-      const amountUsd = plan?.amount_usd;
-      const parsed = typeof amountUsd === "number" ? amountUsd : typeof amountUsd === "string" ? Number(amountUsd) : NaN;
-      if (Number.isFinite(parsed)) cents = Math.round(parsed * 100);
+      cents = parseAmountUsdToCents(plan?.amount_usd);
     }
     return {
       id: String(row.razorpay_subscription_id),
