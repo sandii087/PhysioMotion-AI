@@ -318,6 +318,25 @@ export default async function DashboardPage() {
         </article>
       </section>
 
+      <section className="anatomy-explorer-flagship glass-panel" aria-label="Interactive 3D Anatomy Explorer">
+        <div className="section-heading section-heading-explore">
+          <div>
+            <p className="eyebrow">3D ANATOMY EXPLORER</p>
+            <h2>Explore the human body in <em>3D.</em></h2>
+            <p>Rotate, zoom, select structures, and study licensed anatomy layers. Educational draft model — not for diagnosis or treatment.</p>
+          </div>
+          <div className="explore-heading-meta">
+            <span className="explore-count-pill"><Rotate3D size={14} /> {STRUCTURE_COUNTS.total} licensed structures</span>
+            <Link className="button-primary button-compact" href="/anatomy">
+              Open full anatomy lab <ArrowRight size={15} />
+            </Link>
+          </div>
+        </div>
+        <div className="anatomy-explorer-flagship-canvas">
+          <AnatomyViewer variant="lab" initialMode="combined" initialView="threeQuarter" />
+        </div>
+      </section>
+
       <section className="section-block movement-section movement-section-primary" aria-label="Explore movement">
         <div className="section-heading section-heading-explore">
           <div>
@@ -334,7 +353,7 @@ export default async function DashboardPage() {
         </div>
         <div className="movement-grid dashboard-movement-grid dashboard-movement-grid-wide">
           {starterMovements.map((movement, index) => (
-            <MovementCard key={movement.id} movement={movement} index={index + 1} preview="eager" />
+            <MovementCard key={movement.id} movement={movement} index={index + 1} preview="lazy" />
           ))}
         </div>
         <div className="explore-footer-cta">

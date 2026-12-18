@@ -78,26 +78,20 @@ export default async function MovementDetailPage({ params }: PageProps) {
 
       <div className="detail-grid">
         <div className="detail-main-column">
-          {hasAnatomicalIllustration ? (
-            <MovementViewer key={movement.slug} movement={movement} trackActivity={Boolean(user)} />
-          ) : (
-            <section className="no-animation-card glass-panel">
-              <ShieldCheck size={22} />
-              <div>
-                <h2>Illustration not available</h2>
-                <p>
-                  This term stays without an animation until a movement-specific illustration is authored and reviewed.
-                  A generic motion would be misleading.
-                </p>
-              </div>
-            </section>
-          )}
-          {hasAnatomicalIllustration && motion && (
+          <MovementViewer key={movement.slug} movement={movement} trackActivity={Boolean(user)} />
+          {hasAnatomicalIllustration && motion ? (
             <div className="anatomy-draft-caption">
               <ShieldCheck size={16} aria-hidden="true" />
               <span>
-                <strong>Anatomical draft:</strong> {motion.movementNote} Geometry: Z-Anatomy / BodyParts3D, CC BY-SA
+                <strong>Anatomical draft motion:</strong> {motion.movementNote} Geometry: Z-Anatomy / BodyParts3D, CC BY-SA
                 4.0. Clinical and kinesiology review is pending.
+              </span>
+            </div>
+          ) : (
+            <div className="anatomy-draft-caption">
+              <ShieldCheck size={16} aria-hidden="true" />
+              <span>
+                <strong>Static 3D anatomical preview:</strong> This movement shows a licensed Z-Anatomy / BodyParts3D model focused on the relevant region. A movement-specific animation is not yet available; no fabricated motion is shown. Clinical and kinesiology review is pending.
               </span>
             </div>
           )}
