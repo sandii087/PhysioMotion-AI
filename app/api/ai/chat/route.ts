@@ -5,7 +5,7 @@ import { buildSystemPrompt } from "@/lib/ai/prompt";
 import { askRival } from "@/lib/ai/rival";
 import { parseAiChatRequest } from "@/lib/ai/validate";
 import { getEntitlements } from "@/lib/entitlements";
-import { recordAiUsageEvent } from "@/lib/ai/usage";
+import { getDailyAiUsageCount, recordAiUsageEvent } from "@/lib/ai/usage";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -92,6 +92,16 @@ export async function POST(request: NextRequest) {
       `Daily AI usage limit reached for your ${entitlements.tier} plan (${dailyLimit} messages/day). Try again later or upgrade when payments are enabled.`,
       429,
       { ...limiterHeaders, "retry-after": String(daily.retryAfterSeconds), "x-dailylimit-limit": String(daily.limit), "x-dailylimit-remaining": "0" },
+    );
+  }
+
+  // Durable quota check when service-role DB is configured (best-effort fallback to in-memory above).
+  const durableDailyCount = await getDailyAiUsageCount(user.id);
+  if (durableDailyCount !== null && durableDailyCount >= dailyLimit) {
+    return jsonError(
+      `Daily AI usage limit reached for your ${entitlements.tier} plan (${dailyLimit} messages/day). Try again later or upgrade when payments are enabled.`,
+      429,
+      { ...limiterHeaders, "retry-after": "3600", "x-dailylimit-limit": String(dailyLimit), "x-dailylimit-remaining": "0" },
     );
   }
 

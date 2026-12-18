@@ -11,6 +11,10 @@ function getServiceClient() {
   return createClient(url, key, { auth: { persistSession: false } });
 }
 
+function currentEnvironment(): "test" | "live" {
+  return process.env.PAYMENTS_ENABLED === "true" ? "live" : "test";
+}
+
 export async function recordAiUsageEvent(input: {
   userId: string;
   provider: "gemini" | "rival";
@@ -23,6 +27,7 @@ export async function recordAiUsageEvent(input: {
       user_id: input.userId,
       provider: input.provider,
       tier: input.tier,
+      environment: currentEnvironment(),
     });
   } catch {
     // Best-effort: usage recording must not break chat responses.
@@ -40,4 +45,28 @@ export async function getDailyAiUsageCount(userId: string): Promise<number | nul
     .gte("created_at", since);
   if (error) return null;
   return count ?? 0;
+}
+
+// Durable atomic path: record and return daily count in one DB call.
+export async function recordAiUsageAndCount(input: {
+  userId: string;
+  provider: "gemini" | "rival";
+  tier: UsageTier;
+  windowSeconds?: number;
+}): Promise<number | null> {
+  const client = getServiceClient();
+  if (!client) return null;
+  try {
+    const { data, error } = await client.rpc("record_ai_usage_and_count", {
+      p_user_id: input.userId,
+      p_provider: input.provider,
+      p_tier: input.tier,
+      p_window_seconds: input.windowSeconds ?? 86400,
+      p_environment: currentEnvironment(),
+    });
+    if (error || typeof data !== "number") return null;
+    return data;
+  } catch {
+    return null;
+  }
 }

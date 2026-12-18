@@ -79,6 +79,7 @@ export async function getSubscriptionStore(): Promise<SubscriptionStore> {
 
   return {
     async save(record: SubscriptionRecord): Promise<void> {
+      const environment = process.env.PAYMENTS_ENABLED === "true" ? "live" : "test";
       const { error } = await client
         .from("user_subscriptions")
         .upsert(
@@ -87,6 +88,7 @@ export async function getSubscriptionStore(): Promise<SubscriptionStore> {
             user_id: record.userId,
             plan_id: record.planId,
             status: record.status,
+            environment,
             created_at: record.createdAt,
             updated_at: new Date().toISOString(),
           },

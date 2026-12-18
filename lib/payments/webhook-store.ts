@@ -11,6 +11,7 @@ export interface StoredWebhookEvent {
   event_name: string;
   payload: unknown;
   received_at: string;
+  environment?: "test" | "live";
 }
 
 export interface WebhookEventStore {
@@ -56,9 +57,10 @@ export async function getWebhookEventStore(): Promise<WebhookEventStore> {
       return !!data;
     },
     async insertEvent(event: StoredWebhookEvent): Promise<void> {
+      const environment = event.environment ?? (process.env.PAYMENTS_ENABLED === "true" ? "live" : "test");
       const { error } = await client
         .from("webhook_events")
-        .upsert(event, { onConflict: "provider_event_id" });
+        .upsert({ ...event, environment }, { onConflict: "provider_event_id" });
       if (error) throw error;
     },
   };
