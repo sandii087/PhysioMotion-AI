@@ -13,6 +13,8 @@ import {
   Layers,
   Maximize2,
   Minimize2,
+  PanelRightClose,
+  PanelRightOpen,
   Pause,
   Play,
   RotateCcw,
@@ -218,6 +220,7 @@ export default function AnatomyViewer({
   const [sceneKey, setSceneKey] = useState(0);
   const [projectedLabels, setProjectedLabels] = useState<ProjectedLabel[]>([]);
   const [fullscreen, setFullscreen] = useState(false);
+  const [panelsOpen, setPanelsOpen] = useState(variant === "lab");
   const [searchQuery, setSearchQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState<"all" | StructureType>("all");
   const containerRef = useRef<HTMLElement | null>(null);
@@ -225,7 +228,7 @@ export default function AnatomyViewer({
 
   const isHero = variant === "hero";
   const isCompact = variant === "compact";
-  const showSide = variant === "lab";
+  const showSide = variant === "lab" && panelsOpen;
   const showModes = variant === "lab" || variant === "detail";
   const meta = currentMotionMeta(state) ?? null;
   const selectedStructure = state.selectedId ? getStructure(state.selectedId) ?? null : null;
@@ -483,6 +486,17 @@ export default function AnatomyViewer({
             >
               <Layers size={16} />
             </button>
+            {variant === "lab" && (
+              <button
+                type="button"
+                className={`stage-icon-button${panelsOpen ? " active" : ""}`}
+                aria-label={panelsOpen ? "Hide side panels" : "Show side panels"}
+                title={panelsOpen ? "Hide side panels" : "Show side panels"}
+                onClick={() => setPanelsOpen((value) => !value)}
+              >
+                {panelsOpen ? <PanelRightClose size={16} /> : <PanelRightOpen size={16} />}
+              </button>
+            )}
             <button
               type="button"
               className={`stage-icon-button${fullscreen ? " active" : ""}`}

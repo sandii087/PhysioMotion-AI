@@ -4,6 +4,7 @@ import { streamGemini } from "@/lib/ai/gemini";
 import { buildSystemPrompt } from "@/lib/ai/prompt";
 import { askRival } from "@/lib/ai/rival";
 import { parseAiChatRequest } from "@/lib/ai/validate";
+import { getEntitlements } from "@/lib/entitlements";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -13,8 +14,8 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 const MAX_BODY_BYTES = 64 * 1024;
-const RATE_LIMIT = 12;
 const RATE_WINDOW_MS = 60_000;
+const DEFAULT_RATE_LIMIT = 8;
 
 function jsonError(message: string, status: number, extraHeaders?: HeadersInit) {
   return NextResponse.json(
@@ -58,7 +59,15 @@ export async function POST(request: NextRequest) {
     return jsonError("Sign in to use the AI study partner.", 401);
   }
 
-  const limit = checkRateLimit(`ai-chat:${user.id}`, { limit: RATE_LIMIT, windowMs: RATE_WINDOW_MS });
+  const entitlements = await getEntitlements({
+    id: user.id,
+    email: user.email ?? null,
+    displayName: null,
+    educationStage: null,
+    preferredLanguage: "en",
+    role: null,
+  });
+  const limit = checkRateLimit(`ai-chat:${user.id}`, { limit: entitlements.aiChatLimitPerMinute, windowMs: RATE_WINDOW_MS });
   const limiterHeaders = rateHeaders(limit);
 
   if (!limit.allowed) {

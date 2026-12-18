@@ -164,3 +164,15 @@ Blockers / owner actions:
 - Set `RAZORPAY_ALLOW_TEST_MODE=true` only for authorized test users.
 - Hosted migration application, webhook delivery and processing are not
   yet verified.
+
+
+## Revenue/entitlements checkpoint (2026-12-18, continuation)
+
+Implemented (server-side, no fabricated analytics):
+- `lib/entitlements.ts`: plan-tier resolution from active subscription record (free/premium/professional/institutional), owner access check via `OWNER_EMAILS`/`OWNER_USER_IDS` env allowlist or `administrator` role. Tests added.
+- AI chat (`/api/ai/chat`) now uses plan-aware per-minute rate limits (free 8, premium 20, professional 40, institutional 60).
+- `/pricing` now includes a checkout CTA (`components/pricing-checkout.tsx`) that calls `/api/payments/create-subscription`; server still enforces auth + payments-disabled/test-mode gating.
+- `/owner` owner-only dashboard (server-protected redirect) shows honest configuration/availability status: payments enabled/test mode/webhook/durable-store configured, plan catalog (USD), and explicit "unavailable/not recorded" for metrics that require service-role-backed records. No financial values are fabricated.
+- Anatomy lab viewer: added side-panel show/hide toggle (PanelRight control) so the 3D canvas can use full space when panels compete.
+
+Remaining blockers (unchanged): no service-role Supabase credential configured for durable payment/user-count/webhook analytics; hosted migration not applied; webhook secret/delivery not verified; commercial hosting eligibility unresolved; live payments remain disabled.

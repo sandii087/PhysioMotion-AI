@@ -211,3 +211,21 @@ Still not verified (owner actions): webhook delivery via dashboard test events, 
 - Verified by unit test that display prices match the master prompt USD
   prices (9.99, 99.00, 19.99, 199.00, 99.00, 999.00).
 - Live payments remain disabled (`PAYMENTS_ENABLED=false`).
+
+
+## Continuation checkpoint (2026-12-18, post-dc9bf5b)
+
+| Check | Result |
+|---|---|
+| `npx tsc --noEmit` | Pass |
+| `npx eslint .` | Pass |
+| `npx vitest run` | 83 tests / 16 files passed |
+
+New coverage:
+- `lib/entitlements.test.ts`: owner allowlist (email/id), administrator role, tier mapping, free default.
+- Existing payment tests remain passing.
+
+Manual/blocked:
+- `/owner` dashboard verified by code inspection only (requires authenticated owner session).
+- Pricing checkout CTA requires `PAYMENTS_ENABLED=true` or explicit Test Mode opt-in + configured webhook/storage for full flow; in current config it returns the server's disabled/not-configured error as designed.
+- No browser E2E added for owner dashboard (no confirmed owner session).

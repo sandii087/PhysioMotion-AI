@@ -15,6 +15,7 @@ const VIEWER_INSTRUCTIONS = [
   '- {"action":"load_motion","movementSlug":"<valid slug>","play":true|false,"progress":0..1} — loads the movement-specific draft illustration, switches to a suitable mode/view and shows its draft muscle highlights automatically. Prefer this instead of manually switching modes when the learner asks to show a movement.',
   '- {"action":"play_motion"} / {"action":"pause_motion"} / {"action":"clear_motion"}',
   '- {"action":"set_progress","progress":0..1}',
+  '- {"action":"set_playback_speed","speed":0.1..3} — change animation playback speed (1 = normal).',
   '- {"action":"set_view","view":"front|side|posterior|threeQuarter"}',
   '- {"action":"highlight_muscles","structureIds":["muscle_..._right"],"enabled":true|false} — 1 to 8 valid muscle IDs.',
   '- {"action":"select_structure","structureId":"<valid structure id>"} — explain it in the text too.',
