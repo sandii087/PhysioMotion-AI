@@ -47,25 +47,31 @@ export async function getDailyAiUsageCount(userId: string): Promise<number | nul
   return count ?? 0;
 }
 
-// Durable atomic path: record and return daily count in one DB call.
-export async function recordAiUsageAndCount(input: {
+// Durable atomic quota reservation. Returns null when DB not configured.
+export async function reserveAiUsage(input: {
   userId: string;
   provider: "gemini" | "rival";
   tier: UsageTier;
-  windowSeconds?: number;
-}): Promise<number | null> {
+  windowSeconds: number;
+  limit: number;
+}): Promise<{ allowed: boolean; count: number; limit: number } | null> {
   const client = getServiceClient();
   if (!client) return null;
   try {
-    const { data, error } = await client.rpc("record_ai_usage_and_count", {
+    const { data, error } = await client.rpc("reserve_ai_usage", {
       p_user_id: input.userId,
       p_provider: input.provider,
       p_tier: input.tier,
-      p_window_seconds: input.windowSeconds ?? 86400,
+      p_window_seconds: input.windowSeconds,
+      p_limit: input.limit,
       p_environment: currentEnvironment(),
     });
-    if (error || typeof data !== "number") return null;
-    return data;
+    if (error || !data || typeof data !== "object") return null;
+    const result = data as Record<string, unknown>;
+    if (typeof result.allowed !== "boolean" || typeof result.count !== "number" || typeof result.limit !== "number") {
+      return null;
+    }
+    return { allowed: result.allowed, count: result.count, limit: result.limit };
   } catch {
     return null;
   }

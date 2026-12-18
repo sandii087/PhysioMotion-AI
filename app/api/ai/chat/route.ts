@@ -5,7 +5,7 @@ import { buildSystemPrompt } from "@/lib/ai/prompt";
 import { askRival } from "@/lib/ai/rival";
 import { parseAiChatRequest } from "@/lib/ai/validate";
 import { getEntitlements } from "@/lib/entitlements";
-import { getDailyAiUsageCount, recordAiUsageEvent } from "@/lib/ai/usage";
+import { recordAiUsageEvent, reserveAiUsage } from "@/lib/ai/usage";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -95,16 +95,6 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // Durable quota check when service-role DB is configured (best-effort fallback to in-memory above).
-  const durableDailyCount = await getDailyAiUsageCount(user.id);
-  if (durableDailyCount !== null && durableDailyCount >= dailyLimit) {
-    return jsonError(
-      `Daily AI usage limit reached for your ${entitlements.tier} plan (${dailyLimit} messages/day). Try again later or upgrade when payments are enabled.`,
-      429,
-      { ...limiterHeaders, "retry-after": "3600", "x-dailylimit-limit": String(dailyLimit), "x-dailylimit-remaining": "0" },
-    );
-  }
-
   let rawBody: unknown;
   try {
     const text = await request.text();
@@ -129,6 +119,23 @@ export async function POST(request: NextRequest) {
     ...limiterHeaders,
   };
 
+  // Concurrency-safe durable quota reservation when service-role DB is configured.
+  // Atomically checks + records usage under a per-user DB lock.
+  const reservation = await reserveAiUsage({
+    userId: user.id,
+    provider: parsed.value.provider,
+    tier: entitlements.tier as "free" | "premium" | "professional" | "institutional",
+    windowSeconds: 86400,
+    limit: dailyLimit,
+  });
+  if (reservation && !reservation.allowed) {
+    return jsonError(
+      `Daily AI usage limit reached for your ${entitlements.tier} plan (${dailyLimit} messages/day). Try again later or upgrade when payments are enabled.`,
+      429,
+      { ...limiterHeaders, "retry-after": "3600", "x-dailylimit-limit": String(dailyLimit), "x-dailylimit-remaining": "0" },
+    );
+  }
+
   try {
     if (parsed.value.provider === "rival") {
       const reply = await askRival({
@@ -136,7 +143,7 @@ export async function POST(request: NextRequest) {
         system,
         signal: request.signal,
       });
-      void recordAiUsageEvent({ userId: user.id, provider: "rival", tier: entitlements.tier });
+      if (!reservation) void recordAiUsageEvent({ userId: user.id, provider: "rival", tier: entitlements.tier });
       return new Response(reply, { status: 200, headers: baseHeaders });
     }
 
@@ -145,7 +152,7 @@ export async function POST(request: NextRequest) {
       system,
       signal: request.signal,
     });
-    void recordAiUsageEvent({ userId: user.id, provider: "gemini", tier: entitlements.tier });
+    if (!reservation) void recordAiUsageEvent({ userId: user.id, provider: "gemini", tier: entitlements.tier });
     return new Response(stream, { status: 200, headers: baseHeaders });
   } catch (error) {
     if (error instanceof AiProviderError) {

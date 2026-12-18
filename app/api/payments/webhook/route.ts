@@ -102,6 +102,9 @@ export async function POST(request: NextRequest) {
   // Atomic durable path when service-role DB is configured.
   const service = getServiceClient();
   if (service) {
+    const eventCreatedAt = typeof (record as Record<string, unknown>).created_at === "number"
+      ? new Date(((record as Record<string, unknown>).created_at as number) * 1000).toISOString()
+      : null;
     const { data, error } = await service.rpc("process_payment_webhook_event", {
       p_provider_event_id: eventId,
       p_event_name: eventName,
@@ -113,7 +116,7 @@ export async function POST(request: NextRequest) {
       p_plan_id: planId,
       p_amount_cents: amountCents,
       p_currency: currency,
-      p_user_id: null,
+      p_event_created_at: eventCreatedAt,
     });
     if (error) {
       // Fallback-safe failure: do not acknowledge as processed.
@@ -122,6 +125,10 @@ export async function POST(request: NextRequest) {
     const result = (data ?? {}) as Record<string, unknown>;
     if (result.status === "duplicate") {
       return NextResponse.json({ status: "duplicate", event: eventName, id: eventId });
+    }
+    if (result.status === "pending_subscription") {
+      // Leave unprocessed so Razorpay retries after subscription record exists.
+      return jsonError("Subscription record not available yet.", 503);
     }
     return NextResponse.json({ status: "ok", event: eventName, id: eventId, action: result.action ?? "recorded" });
   }
