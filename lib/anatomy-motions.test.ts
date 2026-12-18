@@ -11,10 +11,12 @@ import {
 import { movements } from "./movements";
 
 describe("draft anatomical motion definitions", () => {
-  it("maps every movement term to a movement-specific draft illustration", () => {
-    expect(movements).toHaveLength(8);
+  it("maps every animated movement term to a movement-specific draft illustration", () => {
+    expect(movements.length).toBeGreaterThanOrEqual(8);
     expect(anatomyMotionList).toHaveLength(8);
-    for (const movement of movements) {
+    const animated = movements.filter((movement) => movement.animationStatus === "anatomical-draft");
+    expect(animated).toHaveLength(8);
+    for (const movement of animated) {
       expect(isMotionKind(movement.slug), movement.slug).toBe(true);
       const motion = anatomyMotions[movement.slug as MotionKind];
       expect(motion.slug).toBe(movement.slug);
@@ -23,6 +25,9 @@ describe("draft anatomical motion definitions", () => {
       expect(motion.draftRangeLabel.toLowerCase()).toContain("not a measured norm");
       expect(motion.description.toLowerCase()).not.toMatch(/clinically validated|clinically reviewed/);
     }
+    const nonAnimated = movements.filter((movement) => movement.animationStatus !== "anatomical-draft");
+    expect(nonAnimated.length).toBeGreaterThan(0);
+    expect(nonAnimated.every((movement) => movement.animationStatus === "none")).toBe(true);
   });
 
   it("highlights only curated muscles and labels every motion uniquely", () => {

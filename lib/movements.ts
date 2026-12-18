@@ -19,6 +19,37 @@ export type MovementRecord = {
 // through a draft rigid-segment rig (lib/anatomy-motions.ts). They are
 // educational illustrations, not measured ranges of motion or clinically
 // reviewed guidance.
+import pipelineRecords from "@/data/movement-records/records.json";
+
+type PipelineRecord = {
+  slug: string;
+  name: string;
+  region: string;
+  shortDescription: string;
+  contentStatus: "draft";
+  animationStatus: "unreviewed";
+  plane: string;
+  axis: string;
+  primaryMuscles: string[];
+  source: { title: string; url: string; license: string; note: string };
+};
+
+const pipelineMovementRecords: MovementRecord[] = (pipelineRecords as PipelineRecord[]).map((r, i) => ({
+  id: `movement-pipeline-${String(i + 1).padStart(3, "0")}`,
+  slug: r.slug,
+  name: r.name,
+  shortDescription: r.shortDescription,
+  region: r.region,
+  joint: r.region,
+  category: r.region,
+  plane: r.plane,
+  synonyms: [],
+  contentStatus: "draft",
+  animationStatus: "none",
+  muscles: r.primaryMuscles,
+  sources: [`${r.source.title} (${r.source.url}) — ${r.source.license}. ${r.source.note}`],
+}));
+
 export const movements: MovementRecord[] = [
   {
     id: "movement-001",
@@ -140,8 +171,8 @@ export const movements: MovementRecord[] = [
     muscles: ["Tibialis anterior"],
     sources: ["Anatomy geometry: Z-Anatomy / BodyParts3D (CC BY-SA 4.0). The muscle-role mapping is an unreviewed draft, not a cited clinical source."],
   },
+  ...pipelineMovementRecords,
 ];
-
 export function searchMovements(query: string, records: MovementRecord[] = movements): MovementRecord[] {
   const normalizedQuery = query.trim().toLocaleLowerCase();
   if (!normalizedQuery) return records;

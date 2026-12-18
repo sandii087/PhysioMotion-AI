@@ -1,0 +1,138 @@
+[
+  {
+    "slug": "neck-flexion",
+    "name": "Neck Flexion",
+    "region": "Neck",
+    "shortDescription": "Bending the neck forward so the chin moves toward the chest.",
+    "contentStatus": "draft",
+    "animationStatus": "unreviewed",
+    "plane": "Sagittal plane",
+    "axis": "Mediolateral axis",
+    "primaryMuscles": ["Sternocleidomastoid", "Longus colli", "Longus capitis"],
+    "source": {
+      "title": "Neck flexion - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_movements_of_the_human_body",
+      "license": "CC BY-SA 4.0",
+      "note": "Unreviewed draft. Basic movement definition only; not a clinical ROM or treatment source."
+    }
+  },
+  {
+    "slug": "neck-extension",
+    "name": "Neck Extension",
+    "region": "Neck",
+    "shortDescription": "Moving the neck backward from neutral, bringing the head away from the chest.",
+    "contentStatus": "draft",
+    "animationStatus": "unreviewed",
+    "plane": "Sagittal plane",
+    "axis": "Mediolateral axis",
+    "primaryMuscles": ["Splenius capitis", "Semispinalis capitis", "Upper trapezius"],
+    "source": {
+      "title": "Neck extension - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_movements_of_the_human_body",
+      "license": "CC BY-SA 4.0",
+      "note": "Unreviewed draft. Basic movement definition only; not a clinical ROM or treatment source."
+    }
+  },
+  {
+    "slug": "shoulder-external-rotation",
+    "name": "Shoulder External Rotation",
+    "region": "Shoulder",
+    "shortDescription": "Rotation of the humerus away from the midline at the glenohumeral joint.",
+    "contentStatus": "draft",
+    "animationStatus": "unreviewed",
+    "plane": "Transverse plane",
+    "axis": "Longitudinal (vertical) axis of humerus",
+    "primaryMuscles": ["Infraspinatus", "Teres minor", "Posterior deltoid"],
+    "source": {
+      "title": "Shoulder external rotation - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_movements_of_the_human_body",
+      "license": "CC BY-SA 4.0",
+      "note": "Unreviewed draft. Basic movement definition only; not a clinical ROM or treatment source."
+    }
+  },
+  {
+    "slug": "shoulder-internal-rotation",
+    "name": "Shoulder Internal Rotation",
+    "region": "Shoulder",
+    "shortDescription": "Rotation of the humerus toward the midline at the glenohumeral joint.",
+    "contentStatus": "draft",
+    "animationStatus": "unreviewed",
+    "plane": "Transverse plane",
+    "axis": "Longitudinal (vertical) axis of humerus",
+    "primaryMuscles": ["Subscapularis", "Pectoralis major", "Latissimus dorsi"],
+    "source": {
+      "title": "Shoulder internal rotation - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_movements_of_the_human_body",
+      "license": "CC BY-SA 4.0",
+      "note": "Unreviewed draft. Basic movement definition only; not a clinical ROM or treatment source."
+    }
+  },
+  {
+    "slug": "hip-extension",
+    "name": "Hip Extension",
+    "region": "Hip",
+    "shortDescription": "Moving the thigh posteriorly, increasing the angle between thigh and pelvis.",
+    "contentStatus": "draft",
+    "animationStatus": "unreviewed",
+    "plane": "Sagittal plane",
+    "axis": "Mediolateral axis",
+    "primaryMuscles": ["Gluteus maximus", "Hamstrings"],
+    "source": {
+      "title": "Hip extension - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_movements_of_the_human_body",
+      "license": "CC BY-SA 4.0",
+      "note": "Unreviewed draft. Basic movement definition only; not a clinical ROM or treatment source."
+    }
+  },
+  {
+    "slug": "knee-flexion",
+    "name": "Knee Flexion",
+    "region": "Knee",
+    "shortDescription": "Bending the knee so the heel moves toward the buttock.",
+    "contentStatus": "draft",
+    "animationStatus": "unreviewed",
+    "plane": "Sagittal plane",
+    "axis": "Mediolateral axis",
+    "primaryMuscles": ["Hamstrings", "Gastrocnemius"],
+    "source": {
+      "title": "Knee flexion - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_movements_of_the_human_body",
+      "license": "CC BY-SA 4.0",
+      "note": "Unreviewed draft. Basic movement definition only; not a clinical ROM or treatment source."
+    }
+  },
+  {
+    "slug": "ankle-plantarflexion",
+    "name": "Ankle Plantarflexion",
+    "region": "Ankle",
+    "shortDescription": "Pointing the foot downward away from the shin.",
+    "contentStatus": "draft",
+    "animationStatus": "unreviewed",
+    "plane": "Sagittal plane",
+    "axis": "Mediolateral axis",
+    "primaryMuscles": ["Gastrocnemius", "Soleus"],
+    "source": {
+      "title": "Plantarflexion - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Anatomical_terms_of_motion",
+      "license": "CC BY-SA 4.0",
+      "note": "Unreviewed draft. Basic movement definition only; not a clinical ROM or treatment source."
+    }
+  },
+  {
+    "slug": "trunk-flexion",
+    "name": "Trunk Flexion",
+    "region": "Trunk",
+    "shortDescription": "Bending the trunk forward, decreasing the angle between thorax and pelvis.",
+    "contentStatus": "draft",
+    "animationStatus": "unreviewed",
+    "plane": "Sagittal plane",
+    "axis": "Mediolateral axis",
+    "primaryMuscles": ["Rectus abdominis", "External oblique"],
+    "source": {
+      "title": "Trunk flexion - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_movements_of_the_human_body",
+      "license": "CC BY-SA 4.0",
+      "note": "Unreviewed draft. Basic movement definition only; not a clinical ROM or treatment source."
+    }
+  }
+]
