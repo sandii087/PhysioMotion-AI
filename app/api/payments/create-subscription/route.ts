@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { formatUsd, isPaymentProcessingEnabled, loadPaymentConfig, type PlanKey } from "@/lib/payments/config";
-import { createSubscription, getPlan } from "@/lib/payments/razorpay";
+import { createSubscription, getPlan, formatRazorpayErrorForClient, formatRazorpayErrorForLog } from "@/lib/payments/razorpay";
 import { registerSubscription } from "@/lib/payments/subscriptions";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isAuthorizedTestPayer } from "@/lib/entitlements";
@@ -83,13 +83,18 @@ export async function POST(request: NextRequest) {
       return jsonError("The Razorpay plan does not match the configured USD price, interval or currency.", 502);
     }
   } catch (error) {
-    return jsonError(error instanceof Error ? error.message : "Razorpay plan lookup failed.", 502);
+    console.error("[payments/create-subscription] plan lookup failed:", formatRazorpayErrorForLog(error));
+    return jsonError(formatRazorpayErrorForClient(error), 502);
   }
 
   try {
+    // Razorpay Subscriptions API requires total_count (billing cycles).
+    // Keep pricing unchanged; use a long horizon (10 years).
+    const totalCount = plan.period === "yearly" ? 10 : 120;
     const { data } = await createSubscription(config, {
       planId: plan.id,
-      customer: { name: user.user_metadata?.name ?? user.email ?? undefined, email: user.email ?? undefined },
+      totalCount,
+      notes: { app_user_id: user.id, plan_key: planKey },
     });
     const subscriptionId = typeof data.id === "string" ? data.id : null;
     if (!subscriptionId) return jsonError("Razorpay did not return a subscription id.", 502);
@@ -116,6 +121,7 @@ export async function POST(request: NextRequest) {
       notes: { app_user_id: user.id, plan_key: planKey },
     });
   } catch (error) {
-    return jsonError(error instanceof Error ? error.message : "Razorpay subscription creation failed.", 502);
+    console.error("[payments/create-subscription] create subscription failed:", formatRazorpayErrorForLog(error));
+    return jsonError(formatRazorpayErrorForClient(error), 502);
   }
 }

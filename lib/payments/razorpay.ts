@@ -7,23 +7,76 @@ export interface RazorpaySubscription {
   id: string;
   status?: string;
   plan_id?: string;
+  short_url?: string;
   [key: string]: unknown;
 }
 
 export interface CreateSubscriptionParams {
   planId: string;
-  customer: { name?: string; email?: string };
-  description?: string;
-  startDate?: string;
-  metadata?: Record<string, string>;
+  totalCount: number;
+  customer?: { name?: string; email?: string };
+  notes?: Record<string, string>;
 }
 
 export interface RazorpayClientOptions {
   fetchImpl?: typeof fetch;
 }
 
+export class RazorpayApiError extends Error {
+  status: number;
+  code?: string;
+  description?: string;
+  constructor(message: string, opts: { status: number; code?: string; description?: string }) {
+    super(message);
+    this.name = "RazorpayApiError";
+    this.status = opts.status;
+    this.code = opts.code;
+    this.description = opts.description;
+  }
+}
+
 function authHeader(keyId: string, keySecret: string): string {
   return "Basic " + Buffer.from(`${keyId}:${keySecret}`).toString("base64");
+}
+
+function extractRazorpayError(data: unknown): { code?: string; description?: string } {
+  if (!data || typeof data !== "object") return {};
+  const err = (data as Record<string, unknown>).error;
+  if (!err || typeof err !== "object") return {};
+  const e = err as Record<string, unknown>;
+  return {
+    code: typeof e.code === "string" ? e.code : undefined,
+    description: typeof e.description === "string" ? e.description : undefined,
+  };
+}
+
+function sanitizeErrorDetail(value: string | undefined, max = 200): string | undefined {
+  if (!value) return undefined;
+  // Never leak secrets; keep only printable short text.
+  const cleaned = value.replace(/[A-Za-z0-9_-]{20,}/g, "[redacted]").replace(/\s+/g, " ").trim();
+  return cleaned.slice(0, max) || undefined;
+}
+
+export function formatRazorpayErrorForLog(err: unknown): string {
+  if (err instanceof RazorpayApiError) {
+    const code = sanitizeErrorDetail(err.code, 80) ?? "unknown_code";
+    const desc = sanitizeErrorDetail(err.description, 200) ?? "no_description";
+    return `RazorpayApiError status=${err.status} code=${code} description=${desc}`;
+  }
+  if (err instanceof Error) return `Error: ${sanitizeErrorDetail(err.message, 200) ?? "unknown"}`;
+  return "Unknown error";
+}
+
+export function formatRazorpayErrorForClient(err: unknown): string {
+  if (err instanceof RazorpayApiError) {
+    const code = sanitizeErrorDetail(err.code, 80);
+    const desc = sanitizeErrorDetail(err.description, 160);
+    if (code && desc) return `Razorpay request failed (${err.status}: ${code}: ${desc}).`;
+    if (desc) return `Razorpay request failed (${err.status}: ${desc}).`;
+    return `Razorpay request failed (HTTP ${err.status}).`;
+  }
+  if (err instanceof Error) return sanitizeErrorDetail(err.message, 160) ?? "Razorpay request failed.";
+  return "Razorpay request failed.";
 }
 
 async function razorpayFetch(
@@ -37,7 +90,7 @@ async function razorpayFetch(
 ): Promise<{ status: number; data: unknown }> {
   const { method = "GET", body, config, fetchImpl } = options;
   if (!config.razorpayKeyId || !config.razorpayKeySecret) {
-    throw new Error("Razorpay credentials are not configured");
+    throw new RazorpayApiError("Razorpay credentials are not configured", { status: 500 });
   }
   const doFetch = fetchImpl ?? fetch;
   const init: RequestInit = {
@@ -69,16 +122,18 @@ export async function createSubscription(
     method: "POST",
     body: {
       plan_id: params.planId,
-      customer: params.customer,
-      ...(params.description ? { description: params.description } : {}),
-      ...(params.startDate ? { start_date: params.startDate } : {}),
-      ...(params.metadata ? { metadata: params.metadata } : {}),
+      // total_count is required by Razorpay Subscriptions API (number of billing cycles).
+      total_count: params.totalCount,
+      // Optional: notify customer (Razorpay-managed). Safe default.
+      customer_notify: 1,
+      ...(params.notes ? { notes: params.notes } : {}),
     },
     config,
     fetchImpl: options?.fetchImpl,
   });
   if (status >= 400 || !data || typeof data !== "object") {
-    throw new Error(`Razorpay subscription creation failed (HTTP ${status})`);
+    const { code, description } = extractRazorpayError(data);
+    throw new RazorpayApiError(`Razorpay subscription creation failed (HTTP ${status})`, { status, code, description });
   }
   return { status, data: data as RazorpaySubscription & Record<string, unknown> };
 }
@@ -93,7 +148,8 @@ export async function getSubscription(
     fetchImpl: options?.fetchImpl,
   });
   if (status >= 400 || !data || typeof data !== "object") {
-    throw new Error(`Razorpay subscription lookup failed (HTTP ${status})`);
+    const { code, description } = extractRazorpayError(data);
+    throw new RazorpayApiError(`Razorpay subscription lookup failed (HTTP ${status})`, { status, code, description });
   }
   return data as RazorpaySubscription & Record<string, unknown>;
 }
@@ -101,7 +157,8 @@ export async function getSubscription(
 export async function getPlan(config: PaymentConfig, planId: string): Promise<Record<string, unknown>> {
   const { status, data } = await razorpayFetch(`plans/${encodeURIComponent(planId)}`, { config });
   if (status >= 400 || !data || typeof data !== "object") {
-    throw new Error(`Razorpay plan lookup failed (HTTP ${status})`);
+    const { code, description } = extractRazorpayError(data);
+    throw new RazorpayApiError(`Razorpay plan lookup failed (HTTP ${status})`, { status, code, description });
   }
   return data as Record<string, unknown>;
 }
@@ -138,8 +195,8 @@ export async function getPayment(
 ): Promise<Record<string, unknown>> {
   const { status, data } = await razorpayFetch(`payments/${encodeURIComponent(paymentId)}`, { config });
   if (status < 200 || status >= 300) {
-    const err = (data as Record<string, unknown> | null)?.error as Record<string, unknown> | undefined;
-    throw new Error(typeof err?.description === "string" ? err.description : `Razorpay payment lookup failed (${status}).`);
+    const { code, description } = extractRazorpayError(data);
+    throw new RazorpayApiError(description ?? `Razorpay payment lookup failed (${status}).`, { status, code, description });
   }
   return (data ?? {}) as Record<string, unknown>;
 }
