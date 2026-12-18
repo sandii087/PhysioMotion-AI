@@ -78,7 +78,8 @@ viewports were inspected during the upgrade:
 - 3D anatomy lab: desktop normal, desktop compare, mobile normal, mobile
   compare; model fits above dock with zero horizontal overflow and mode/search
   interactions captured.
-- Login desktop; quizzes & viva practice desktop.
+- Login desktop; register desktop/mobile, forgot-password mobile; quizzes &
+  viva practice desktop; home tablet; 404 not-found desktop.
 
 **Limits:** signed-in pages (`/tutor`, `/study`, `/flashcards`, `/progress`,
 `/account`) could not be visually inspected in a signed-in session because no
@@ -88,8 +89,27 @@ time out under headless SwiftShader; viewport screenshots and readiness waits
 
 ## Production smoke checks (post-upgrade deployment)
 
-_Pending deployment of the upgrade commit. Verified live checks are recorded
-here and in `DEPLOYMENT.md` after the Production redeploy completes._
+Deployment `dpl_24cWPNay3mLCdeyEGjAbbvF4yweL` (commit `6840de8`, containing the
+upgrade code from `a8d38ae`) reached Ready and was aliased to
+<https://physiomotion-ai-nine.vercel.app> on 2026-12-18. Live checks:
+
+| Check | Result |
+|---|---|
+| `GET /`, `/library`, `/anatomy`, `/quiz-viva`, `/login`, `/register`, `/forgot-password` | **200** |
+| `GET /movements/knee-extension`, `/movements/shoulder-abduction` | **200**; each contains `.anatomy-viewer` markup, draft illustration/not-measured-ROM notices, Z-Anatomy / BodyParts3D attribution and `/licenses/anatomy-license.txt` link |
+| `/` and `/anatomy` content markers | **Pass** — "Understand the structure" hero, "151 licensed structures"/"151 structures", "Curated licensed geometry" heading, CC BY-SA 4.0 and license link |
+| `/quiz-viva` content markers | **Pass** — h1 and explicit "not implemented yet" wording |
+| `GET /study`, `/flashcards`, `/tutor`, `/account`, `/progress` (guest) | **307** → `/login?next=%2F<path>` |
+| `GET /auth/callback` (no params) | **307** → `/login?error=auth_callback_failed` |
+| `GET /reset-password` (guest) | **200** with Next.js streamed redirect (`<meta http-equiv="refresh" content="1;url=/forgot-password">` / `NEXT_REDIRECT`) to `/forgot-password`; no reset form rendered |
+| `POST /api/ai/chat`, `POST /api/learning-events` (unauthenticated) | **401** JSON — "Sign in to use the AI study partner." / "Sign in to record learning activity." |
+| `GET /models/anatomy.glb` | **200**, `model/gltf-binary`, 5,401,212 bytes, SHA-256 `455f3740d4b6eb9945084227a371e1137c4329bd2031403972a4cb4ed7014195` (matches local asset) |
+| `GET /models/anatomy-manifest.json` | **200**, 151 structures, 239,804 triangles, 0 missing |
+| `GET /licenses/anatomy-license.txt` | **200**, contains BodyParts3D, Z-Anatomy and CC BY-SA 4.0 |
+| Production static asset secret scan | **Pass** — 17 referenced `/_next/static` JS/CSS assets across public pages, 5 configured env values, 0 matches |
+
+Not covered live: signed-in flow, auth email links, authenticated AI requests
+(see coverage limits below). Details in `DEPLOYMENT.md`.
 
 ## Prior production smoke checks (commit `c9a2fd4`, superseded)
 

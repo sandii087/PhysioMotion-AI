@@ -4,19 +4,22 @@ _Last updated: 2026-12-18_
 
 ## Current checkpoint
 
-The **anatomy + liquid-glass redesign upgrade** is implemented on `main` and
-verified locally: lint, typecheck, 40 unit tests (8 files), 36 Playwright e2e
-cases (35 passed, 1 intentional desktop skip), production build, `npm audit`,
-PGlite migration validation and Supabase integration probes all pass. Production
-deployment of this upgrade is recorded in `DEPLOYMENT.md` and `TEST_REPORT.md`.
+The **anatomy + liquid-glass redesign upgrade** is implemented on `main`,
+verified locally, and **live in Production** at
+<https://physiomotion-ai-nine.vercel.app> via deployment
+`dpl_24cWPNay3mLCdeyEGjAbbvF4yweL` (Vercel metadata commit `6840de8`,
+containing upgrade code from `a8d38ae`). Local checks all passed: lint,
+typecheck, 40 unit tests (8 files), 36 Playwright e2e cases (35 passed, 1
+intentional desktop skip), production build, `npm audit`, PGlite migration
+validation and Supabase integration probes. Post-deploy live smoke checks
+passed; details are recorded in `DEPLOYMENT.md` and `TEST_REPORT.md`.
 
-The production app remains an **educational prototype** at
-<https://physiomotion-ai-nine.vercel.app>. The previous production deployment
-(`c9a2fd4`) served real Supabase Auth pages, practice tools, learning-activity
-tracking and an AI study partner. This upgrade adds a real licensed anatomy
-atlas, a 3D anatomy lab, movement-specific draft anatomical illustrations,
-full-app liquid-glass redesign, learning-progress page, and validated AI
-viewer tools.
+The production app remains an **educational prototype**. It now serves the
+full-app liquid-glass redesign, real licensed anatomy atlas (151 structures,
+239,804 triangles), 3D anatomy lab, movement-specific draft anatomical
+illustrations, learning-progress page, quiz/viva placeholder and validated AI
+viewer tools, on top of the existing Supabase Auth, practice tools,
+learning-activity tracking and AI study partner integrations.
 
 **Not yet verified end-to-end:** sign-up email confirmation, sign-in with a
 confirmed account, session-backed persistence flows, authenticated
@@ -28,9 +31,13 @@ account/inbox exists. The prototype remains an educational draft product with
 ## Verified environment and infrastructure
 
 - Node.js `v26.15.0`, npm `11.21.3`.
-- Git: branch `main`, private remote `sandii087/PhysioMotion-AI`; previously
-  deployed commit `c9a2fd4`; upgrade commit and deployment details recorded in
-  `DEPLOYMENT.md`.
+- Git: branch `main`, private remote `sandii087/PhysioMotion-AI`; live
+  Production deployment `dpl_24cWPNay3mLCdeyEGjAbbvF4yweL` serves commit
+  `6840de8` (upgrade code `a8d38ae`); documentation commit recording live
+  results follows on `main` without redeploy. Details in `DEPLOYMENT.md`.
+  Upgrade commit was initially blocked by Vercel Hobby attribution because the
+  team owner's Vercel account has no GitHub login; resolved via owner-email git
+  attribution on `6840de8` (no account/plan change).
 - Vercel Hobby project `physiomotion-ai` (team `keeponn87-7349`), Node.js
   26.x. Environment variables present for Development/Preview/Production:
   `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
@@ -80,7 +87,8 @@ account/inbox exists. The prototype remains an educational draft product with
 - Authenticated AI chat route verified with a signed-in session: **0**.
 - Hosted database migrations applied: **3**; hosted public tables with RLS: **27 of 27**; hosted rows of application/auth data: **0**.
 - Automated tests: **40 unit tests / 8 files passed**; **35 e2e passed + 1 intentional skip (36 cases across desktop Chromium + Pixel 7 mobile)**.
-- Browser visual inspection: local screenshots reviewed for home (desktop light/dark, mobile), library (desktop, mobile with drawer), movement detail (desktop, tablet, mobile, mobile compare), anatomy lab (desktop, mobile, mobile compare), login (desktop), quiz-viva (desktop).
+- Browser visual inspection: local screenshots reviewed for home (desktop light/dark, mobile, tablet), library (desktop, mobile with drawer), movement detail (desktop, tablet, mobile, mobile compare), anatomy lab (desktop, mobile, mobile compare), login (desktop), register (desktop/mobile), forgot-password (mobile), quiz-viva (desktop), 404 (desktop).
+- Production smoke checks: **passed** for public routes/content, guest redirects (including `/progress`), 401 API gates, GLB/manifest/license integrity (GLB SHA-256 matched), and 0 secret matches across 17 live static assets; signed-in flows and authenticated AI requests remain unverified.
 
 ## Remaining integration requirements
 

@@ -8,9 +8,10 @@ _Date: 2026-12-18 (IST)_
 |---|---|
 | Live production URL | <https://physiomotion-ai-nine.vercel.app> |
 | GitHub repository | <https://github.com/sandii087/PhysioMotion-AI> (private, `main`) |
-| Previously deployed code commit | `c9a2fd4` — `feat: add Supabase auth, AI study partner, practice tools and conceptual previews` |
-| Upgrade status | Anatomy + liquid-glass redesign implemented and locally verified; pushed/deployed status recorded in `DEPLOYMENT.md` (updated after push/redeploy) |
-| Product status | Clearly labeled educational prototype. Licensed anatomy asset integrated; all movement content/motions remain unreviewed draft. Signed-in flow and authenticated AI route still **not verified end-to-end**. |
+| Current deployed code commit | `6840de8` — `docs: record Vercel CLI Hobby attribution requirement` (contains upgrade code from `a8d38ae`) |
+| Vercel deployment | Production, `dpl_24cWPNay3mLCdeyEGjAbbvF4yweL` (`physiomotion-5z502s7jn-keeponn87-7349.vercel.app`), Ready 2026-12-18 12:31 IST, aliased to production URL |
+| Upgrade status | Live in Production; live smoke checks passed (see `DEPLOYMENT.md` / `TEST_REPORT.md`). Earlier attempt `dpl_3efao8S6dhTXeS18uGi6SwG2vaLF` for `a8d38ae` was blocked by Hobby commit-author attribution, then resolved with owner-email attribution on `6840de8`. |
+| Product status | Clearly labeled educational prototype. Licensed anatomy asset and redesigned app are live; all movement content/motions remain unreviewed draft. Signed-in flow and authenticated AI route still **not verified end-to-end**. |
 
 ## Completed features (upgrade)
 
@@ -180,8 +181,8 @@ All commands below were run in this project on 2026-12-18 after the upgrade:
 | `npm audit` | **Pass** — 0 vulnerabilities |
 | `npm run verify:integrations` | **Pass** — 6/6 config + Auth health + RLS read probes |
 | `npm run verify:integrations -- --live` | **Pass (earlier)** — 8/8 incl. minimal live Gemini and Rival calls |
-| Local visual inspection | **Pass for captured public views** — home (desktop light/dark, mobile, tablet loading), library (desktop, mobile, drawer), movement detail (desktop/tablet/mobile/compare), anatomy lab (desktop/mobile/compare), login, register, forgot-password, quiz-viva, 404 |
-| Production smoke checks | _Pending post-upgrade redeploy; recorded in `TEST_REPORT.md` and `DEPLOYMENT.md`_ |
+| Local visual inspection | **Pass for captured public views** — home (desktop light/dark, mobile, tablet), library (desktop, mobile, drawer), movement detail (desktop/tablet/mobile/compare), anatomy lab (desktop/mobile/compare), login, register, forgot-password, quiz-viva, 404 |
+| Production smoke checks | **Pass** — live public routes 200, guest redirects (incl. `/progress` → 307), 401 API gates, GLB 5,401,212 bytes with matching SHA-256, manifest 151 structures/0 missing, license attribution served, 0 secret matches in 17 live static assets. `/reset-password` guest returns 200 with streamed meta-refresh to `/forgot-password`. Details in `TEST_REPORT.md` / `DEPLOYMENT.md`. |
 
 Coverage gaps: no browser test of a signed-in session or visual inspection of
 signed-in-only pages; no end-to-end AI chat request through `/api/ai/chat`
@@ -253,8 +254,10 @@ functionality and tests pass.
 
 - **Vercel:** Hobby (free) plan; project on Node.js 26.x. Prior production
   build reported ~2 minutes billable build duration (4 CPU-minutes at 2 vCPU);
-  upgrade redeploy time recorded in `DEPLOYMENT.md`. No paid add-ons or plan
-  changes enabled. Hobby quotas/terms should be reviewed before real traffic.
+  upgrade deployment `dpl_24cWPNay3mLCdeyEGjAbbvF4yweL` built in 27.3s
+  (upload 2.3s, queued 1.9s, aliasing <0.1s); see `DEPLOYMENT.md`. No paid
+  add-ons or plan changes enabled. Hobby quotas/terms should be reviewed
+  before real traffic.
 - **Supabase:** existing free-tier hosted configuration; no paid add-ons,
   billing or plan changes. 27 tables with RLS, 0 rows of application/auth data.
 - **Gemini:** free-tier API key only; minimal live verification used 9 tokens.

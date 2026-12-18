@@ -132,7 +132,9 @@ _Last updated: 2026-12-18_
 
 - `git check-ignore -v .env.local` → `.gitignore`; `git ls-files .env.local`
   empty; mode `-rw-------`.
-- Secret scan (project files + `.next/static`): 0 leaks.
+- Secret scan (project files + `.next/static`): 0 leaks; post-deploy scan of
+  17 referenced production `/_next/static` JS/CSS assets: 0 matches for all 5
+  configured env values.
 - Automated Axe checks (critical/serious) and auth/API tests pass in
   `npm run test:e2e`; full results in `TEST_REPORT.md`.
 - Production smoke checks after the upgrade deployment are listed in
