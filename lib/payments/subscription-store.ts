@@ -52,9 +52,10 @@ export async function getSubscriptionStore(): Promise<SubscriptionStore> {
   const serviceKey = getSupabaseSecretKey();
   const url = getSupabaseUrl();
   if (!serviceKey || !url) {
-    if (process.env.PAYMENTS_ENABLED === "true") {
+    const durableRequired = process.env.PAYMENTS_ENABLED === "true" || (process.env.RAZORPAY_ALLOW_TEST_MODE === "true" && Boolean(process.env.VERCEL));
+    if (durableRequired) {
       throw new Error(
-        "Durable subscription storage requires SUPABASE_SECRET_KEY (or legacy SUPABASE_SERVICE_ROLE_KEY) and a Supabase URL for production payment processing.",
+        "Durable subscription storage requires SUPABASE_SECRET_KEY (or legacy SUPABASE_SERVICE_ROLE_KEY) and a Supabase URL for hosted payment processing.",
       );
     }
     return defaultStore;

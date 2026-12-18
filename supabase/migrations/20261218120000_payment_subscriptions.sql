@@ -68,6 +68,7 @@ create table public.payment_transactions (
     'payment.dispute.won',
     'payment.dispute.closed'
   )),
+  credited_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -276,7 +277,7 @@ begin
     return jsonb_build_object('status', 'ok', 'action', 'ignored_stale', 'event_id', p_provider_event_id);
   end if;
 
-  -- Record transaction when payment id is present.
+  -- Record transaction when payment id is present (idempotent, ownership from stored subscription).
   if p_payment_id is not null and length(trim(p_payment_id)) > 0 then
     select * into v_existing_tx
     from public.payment_transactions
@@ -291,7 +292,7 @@ begin
       if v_existing_tx.environment <> p_environment then
         raise exception 'payment environment mismatch';
       end if;
-      -- Record legitimate status transitions safely (do not overwrite ownership/plan).
+      -- Record legitimate status transitions safely (do not overwrite ownership/plan/credited_at).
       update public.payment_transactions
       set status = case when p_payment_status in ('pending','authorized','captured','failed','refunded','disputed') then p_payment_status else status end,
           event = case when p_event_name in (
@@ -312,7 +313,7 @@ begin
       v_amount_usd := coalesce((p_amount_cents::numeric / 100.0), 0);
       insert into public.payment_transactions (
         razorpay_payment_id, razorpay_subscription_id, user_id, plan_id,
-        amount_usd, currency, status, environment, event
+        amount_usd, currency, status, environment, event, credited_at
       ) values (
         p_payment_id,
         p_subscription_id,
@@ -327,8 +328,13 @@ begin
           'subscription.halted','subscription.cancelled','subscription.completed','subscription.updated',
           'subscription.paused','subscription.resumed','payment.authorized','payment.captured','payment.failed',
           'payment.refunded','payment.dispute.created','payment.dispute.lost','payment.dispute.won','payment.dispute.closed'
-        ) then p_event_name else 'subscription.updated' end
+        ) then p_event_name else 'subscription.updated' end,
+        null
       );
+      select * into v_existing_tx
+      from public.payment_transactions
+      where razorpay_payment_id = p_payment_id
+      for update;
     end if;
   end if;
 
@@ -391,7 +397,8 @@ begin
     end if;
 
     -- Each unique captured payment ID extends paid_through_at exactly once.
-    if v_sub.last_payment_id = p_payment_id then
+    -- credited_at is the permanent source of truth (not last_payment_id alone).
+    if v_existing_tx.razorpay_payment_id is not null and v_existing_tx.credited_at is not null then
       update public.user_subscriptions
       set last_event_at = greatest(coalesce(last_event_at, v_event_at), v_event_at),
           updated_at = now()
@@ -399,17 +406,18 @@ begin
       update public.webhook_events set processed_at = now() where provider_event_id = p_provider_event_id;
       return jsonb_build_object('status', 'ok', 'action', 'already_credited', 'event_id', p_provider_event_id);
     end if;
-    if exists (
-      select 1 from public.payment_transactions
-      where razorpay_payment_id = p_payment_id
-        and razorpay_subscription_id = p_subscription_id
-        and status = 'captured'
-        and id is not null
-    ) and v_sub.paid_through_at is not null and v_sub.last_payment_id is not null then
-      -- A captured tx exists for this same payment; only credit if not already credited.
-      -- (last_payment_id equality handled above; this is a defensive guard.)
-      null;
-    end if;
+
+    update public.payment_transactions
+    set status = 'captured',
+        event = case when p_event_name in (
+          'subscription.authenticated','subscription.activated','subscription.charged','subscription.pending',
+          'subscription.halted','subscription.cancelled','subscription.completed','subscription.updated',
+          'subscription.paused','subscription.resumed','payment.authorized','payment.captured','payment.failed',
+          'payment.refunded','payment.dispute.created','payment.dispute.lost','payment.dispute.won','payment.dispute.closed'
+        ) then p_event_name else event end,
+        credited_at = now(),
+        updated_at = now()
+    where razorpay_payment_id = p_payment_id;
 
     update public.user_subscriptions
     set status = 'active',

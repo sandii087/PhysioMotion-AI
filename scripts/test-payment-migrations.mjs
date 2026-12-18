@@ -141,7 +141,22 @@ r = await db.query(`select paid_through_at, last_payment_id from public.user_sub
 ok('new payment id updates last_payment_id', r.rows[0].last_payment_id === 'pay_monthly_2');
 ok('new payment id extends paid_through_at', new Date(r.rows[0].paid_through_at).getTime() > new Date(firstPaidThrough).getTime());
 
-// 7f. Refund/dispute transitions block entitlement state.
+// 7f. Payment A, then B, then A again with newer event timestamp => exactly 2 credits.
+await db.exec(`insert into public.user_subscriptions (razorpay_subscription_id, user_id, plan_id, status, environment) values ('sub_ab','${userA}','plan_UDRVcegfiBaSbW','pending','test')`);
+await db.exec(`select public.process_payment_webhook_event('evt_a1','subscription.charged','test','{}'::jsonb,'sub_ab','pay_A','captured','plan_UDRVcegfiBaSbW',999,'USD','2026-06-01T00:00:00Z')`);
+r = await db.query(`select paid_through_at from public.user_subscriptions where razorpay_subscription_id='sub_ab'`);
+const ptA = r.rows[0].paid_through_at;
+await db.exec(`select public.process_payment_webhook_event('evt_b1','subscription.charged','test','{}'::jsonb,'sub_ab','pay_B','captured','plan_UDRVcegfiBaSbW',999,'USD','2026-07-01T00:00:00Z')`);
+r = await db.query(`select paid_through_at from public.user_subscriptions where razorpay_subscription_id='sub_ab'`);
+const ptB = r.rows[0].paid_through_at;
+ok('B extends beyond A', new Date(ptB).getTime() > new Date(ptA).getTime());
+await db.exec(`select public.process_payment_webhook_event('evt_a2','payment.captured','test','{}'::jsonb,'sub_ab','pay_A','captured','plan_UDRVcegfiBaSbW',999,'USD','2026-08-01T00:00:00Z')`);
+r = await db.query(`select paid_through_at from public.user_subscriptions where razorpay_subscription_id='sub_ab'`);
+ok('A again (newer event timestamp) does NOT extend paid_through_at', String(r.rows[0].paid_through_at) === String(ptB));
+r = await db.query(`select count(*)::int as c from public.payment_transactions where razorpay_subscription_id='sub_ab' and credited_at is not null`);
+ok('exactly two billing periods credited (A and B only)', r.rows[0].c === 2);
+
+// 7g. Refund/dispute transitions block entitlement state.
 await db.exec(`select public.process_payment_webhook_event('evt_refund','payment.refunded','test','{}'::jsonb,'sub_monthly','pay_monthly_2','refunded','plan_UDRVcegfiBaSbW',999,'USD','2026-05-02T00:00:00Z')`);
 r = await db.query(`select status from public.user_subscriptions where razorpay_subscription_id='sub_monthly'`);
 ok('refund moves subscription to halted', r.rows[0].status === 'halted');

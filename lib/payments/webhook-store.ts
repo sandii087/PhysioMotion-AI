@@ -39,11 +39,11 @@ export async function getWebhookEventStore(): Promise<WebhookEventStore> {
   const serviceKey = getSupabaseSecretKey();
   const url = getSupabaseUrl();
   if (!serviceKey || !url) {
-    // Never silently fall back to in-memory storage for production
-    // payment processing.
-    if (process.env.PAYMENTS_ENABLED === "true") {
+    // Never silently fall back to in-memory storage for hosted payment processing.
+    const durableRequired = process.env.PAYMENTS_ENABLED === "true" || (process.env.RAZORPAY_ALLOW_TEST_MODE === "true" && Boolean(process.env.VERCEL));
+    if (durableRequired) {
       throw new Error(
-        "Durable webhook event storage requires SUPABASE_SECRET_KEY (or legacy SUPABASE_SERVICE_ROLE_KEY) and a Supabase URL for production payment processing.",
+        "Durable webhook event storage requires SUPABASE_SECRET_KEY (or legacy SUPABASE_SERVICE_ROLE_KEY) and a Supabase URL for hosted payment processing.",
       );
     }
     return defaultStore;

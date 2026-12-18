@@ -95,7 +95,8 @@ export async function getEntitlements(user: SessionUser | null | undefined): Pro
     : subscription?.environment === "test";
   // Real production entitlements only when PAYMENTS_ENABLED=true and record is live.
   // Test-mode activations may unlock only for explicitly allowlisted test users and test records.
-  const paidThroughOk = !subscription?.paidThroughAt || Date.parse(subscription.paidThroughAt) > Date.now();
+  const paidThroughAtMs = subscription?.paidThroughAt ? Date.parse(subscription.paidThroughAt) : NaN;
+  const paidThroughOk = Number.isFinite(paidThroughAtMs) && paidThroughAtMs > Date.now();
   const activePaid =
     subscription?.status === "active" &&
     paidThroughOk &&
