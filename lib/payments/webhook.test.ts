@@ -4,49 +4,37 @@ import {
   classifyWebhookEvent,
   extractEventId,
   extractEventName,
-  parseWebhookSignature,
   verifyWebhookSignature,
   WebhookEventDeduper,
 } from "@/lib/payments/webhook";
 
-function sign(rawBody: string, secret: string, timestamp?: number): string {
-  const t = timestamp ?? Math.floor(Date.now() / 1000);
-  const v1 = createHmac("sha256", secret).update(`${t}.${rawBody}`).digest("hex");
-  return `t=${t},v1=${v1}`;
+function sign(rawBody: string, secret: string): string {
+  // Official Razorpay webhook signature: plain hex HMAC-SHA256 of the
+  // exact raw request body, keyed with the webhook secret.
+  return createHmac("sha256", secret).update(rawBody).digest("hex");
 }
-
-describe("parseWebhookSignature", () => {
-  it("parses a valid signature", () => {
-    const sig = sign("{}", "s");
-    const parsed = parseWebhookSignature(sig);
-    expect(parsed).not.toBeNull();
-    expect(parsed?.timestamp).toBeGreaterThan(0);
-    expect(parsed?.signature).toMatch(/^[0-9a-f]{64}$/);
-  });
-  it("rejects malformed signatures", () => {
-    expect(parseWebhookSignature("garbage")).toBeNull();
-    expect(parseWebhookSignature("t=1,v1=zz")).toBeNull();
-  });
-});
 
 describe("verifyWebhookSignature", () => {
   const secret = "whsec_test";
   it("accepts a valid signature", () => {
-    const raw = '{"event":"subscription.active"}';
+    const raw = '{"event":"subscription.activated"}';
     expect(verifyWebhookSignature(raw, sign(raw, secret), secret)).toBe(true);
   });
   it("rejects a tampered body", () => {
-    const raw = '{"event":"subscription.active"}';
+    const raw = '{"event":"subscription.activated"}';
     const bad = sign('{"event":"subscription.cancelled"}', secret);
     expect(verifyWebhookSignature(raw, bad, secret)).toBe(false);
   });
   it("rejects a missing signature", () => {
     expect(verifyWebhookSignature("{}", null, secret)).toBe(false);
   });
-  it("rejects a stale timestamp", () => {
+  it("rejects the old t=...,v1=... format", () => {
     const raw = "{}";
-    const sig = sign(raw, secret, Math.floor(Date.now() / 1000) - 601);
-    expect(verifyWebhookSignature(raw, sig, secret)).toBe(false);
+    const legacy = "t=1,v1=abc";
+    expect(verifyWebhookSignature(raw, legacy, secret)).toBe(false);
+  });
+  it("rejects malformed signatures", () => {
+    expect(verifyWebhookSignature("{}", "nothex", secret)).toBe(false);
   });
 });
 
@@ -61,15 +49,18 @@ describe("event helpers", () => {
   });
 });
 
-describe("classifyWebhookEvent", () => {
+describe("classifyWebhookEvent (official Razorpay event names)", () => {
   it("classifies activation, deactivation and refund events", () => {
-    expect(classifyWebhookEvent("subscription.created")).toBe("activate");
-    expect(classifyWebhookEvent("subscription.active")).toBe("activate");
+    expect(classifyWebhookEvent("subscription.activated")).toBe("activate");
+    expect(classifyWebhookEvent("subscription.charged")).toBe("activate");
     expect(classifyWebhookEvent("payment.captured")).toBe("activate");
     expect(classifyWebhookEvent("subscription.cancelled")).toBe("deactivate");
-    expect(classifyWebhookEvent("subscription.expired")).toBe("deactivate");
     expect(classifyWebhookEvent("payment.refunded")).toBe("refund");
+  });
+  it("ignores subscription creation, updates and failures", () => {
+    expect(classifyWebhookEvent("subscription.created")).toBe("ignore");
     expect(classifyWebhookEvent("subscription.updated")).toBe("ignore");
+    expect(classifyWebhookEvent("subscription.authenticated")).toBe("ignore");
     expect(classifyWebhookEvent("payment.failed")).toBe("ignore");
     expect(classifyWebhookEvent("unknown.event")).toBe("ignore");
   });

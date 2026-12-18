@@ -18,11 +18,10 @@ create table public.payment_plans (
 alter table public.payment_plans enable row level security;
 
 create table public.user_subscriptions (
-  id uuid primary key default gen_random_uuid(),
+  razorpay_subscription_id text primary key,
   user_id uuid not null references auth.users (id) on delete cascade,
-  razorpay_subscription_id text unique,
   plan_id text,
-  status text not null default 'active' check (status in ('active', 'cancelled', 'expired')),
+  status text not null default 'active' check (status in ('pending', 'active', 'cancelled', 'expired')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );

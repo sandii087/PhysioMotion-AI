@@ -109,10 +109,10 @@ Gating rules:
    `.env.local` (mode 0600, git-ignored).
 4. Subscribe to these event types (minimum set):
    - `subscription.created`
-   - `subscription.active`
    - `subscription.updated`
+   - `subscription.activated`
+   - `subscription.charged`
    - `subscription.cancelled`
-   - `subscription.expired`
    - `payment.captured`
    - `payment.failed`
    - `payment.refunded`
@@ -161,7 +161,7 @@ fabricated in this repository.
 
 ## Payment security corrections (2026-12-18)
 
-- Internal pricing now uses integer cents only
+- Internal pricing uses integer cents only
   (`lib/payments/config.ts`: 999, 9900, 1999, 19900, 9900, 99900).
   Display always goes through `formatUsd`, so raw cent values are never
   shown as dollar prices.
@@ -169,20 +169,34 @@ fabricated in this repository.
   against the server configuration before creating a subscription
   (plan id, `item.amount` cents, `item.currency = USD`, `interval = 1`,
   matching `period`), then registers the subscription as **pending**.
-  Access is never granted merely because the subscription object was
-  created; it requires a verified activation event.
-- Webhook deduplication is persistent: event ids are stored via
-  `lib/payments/webhook-store.ts`. The default store is in-process; if
-  `SUPABASE_SERVICE_ROLE_KEY` (and a Supabase URL) are configured, the
-  `public.webhook_events` table is used (upsert on
+- Webhook signature verification now follows the official Razorpay
+  scheme: the `X-Razorpay-Signature` header contains the hex
+  HMAC-SHA256 of the exact raw request body (key = webhook secret).
+  The legacy `t=<ts>,v1=<hex>` format is rejected, and there is no
+  timestamp tolerance check.
+- Event handling uses official Razorpay subscription/payment event
+  names. Activation is limited to `subscription.activated`,
+  `subscription.charged` and `payment.captured`, and requires verified
+  payment evidence: the event payload must contain a payment with
+  `status = "captured"` (currency USD, amount equal to the plan's
+  integer cents) plus a matching subscription `plan_id`. Without that
+  evidence the subscription stays pending and no paid access is
+  granted. `subscription.created`, `subscription.updated`,
+  `subscription.authenticated`, `payment.failed` and unknown events do
+  not change access. `subscription.cancelled` deactivates.
+- Webhook deduplication is persistent via
+  `lib/payments/webhook-store.ts`. The default store is in-process;
+  if `SUPABASE_SERVICE_ROLE_KEY` (and a Supabase URL) are configured,
+  the `public.webhook_events` table is used (upsert on
   `provider_event_id`). Duplicate event ids are acknowledged as
   `duplicate` and never reprocessed.
-- Activation is rejected unless the event payload matches the
-  registered plan (plan id), payment amount (integer cents) and
-  currency (USD).
-- Webhook signature verification remains HMAC-SHA256 over the exact raw
-  request body with the `t=<ts>,v1=<hex>` header format; timestamps
-  outside a 10-minute window are rejected.
+- Subscription storage is persistent via
+  `lib/payments/subscription-store.ts` (backed by
+  `public.user_subscriptions`, keyed on
+  `razorpay_subscription_id`). As with webhook dedupe, production
+  payment processing (`PAYMENTS_ENABLED=true`) requires
+  `SUPABASE_SERVICE_ROLE_KEY` and a Supabase URL; silent in-memory
+  fallback is rejected in that case.
 
 ## Razorpay verification result (2026-12-18)
 

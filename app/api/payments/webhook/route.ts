@@ -62,7 +62,12 @@ export async function POST(request: NextRequest) {
 
   // Persistent deduplication: duplicate event ids are acknowledged as
   // duplicates and never reprocessed, whatever the delivery timing.
-  const store = await getWebhookEventStore();
+  let store: Awaited<ReturnType<typeof getWebhookEventStore>>;
+  try {
+    store = await getWebhookEventStore();
+  } catch {
+    return jsonError("Durable webhook event storage is not configured.", 503);
+  }
   if (await store.hasEventId(eventId)) {
     return NextResponse.json({ status: "duplicate", event: eventName, id: eventId });
   }
@@ -71,7 +76,7 @@ export async function POST(request: NextRequest) {
   if (subscriptionId) {
     const record = body as Record<string, unknown>;
     const payload = record.payload && typeof record.payload === "object" ? record.payload as Record<string, unknown> : record;
-    applyEventToRegistry(eventName, subscriptionId, payload);
+    await applyEventToRegistry(eventName, subscriptionId, payload);
   }
 
   const storedBody = body as Record<string, unknown>;

@@ -158,12 +158,12 @@ New local checks (all passing):
 |---|---|
 | `npx tsc --noEmit` | Pass |
 | `npx eslint .` | Pass |
-| `npx vitest run` | 72 tests / 14 files passed (was 40/8) |
+| `npx vitest run` | 77 tests / 15 files passed (was 40/8) |
 | `node scripts/validate-migrations.mjs` | Pass — 4 migrations, 31 RLS-protected tables |
 | `node scripts/verify-razorpay.mjs` | Structural checks pass; plan API lookup blocked (malformed `RAZORPAY_KEY_ID`) |
 | Secret exposure scan (source + built client assets) | 0 matches for configured env values (re-run after next build) |
 
-Payment unit tests (31): config/plan registry/integer-cent pricing, formatUsd display, isPaymentProcessingEnabled gate,
+Payment unit tests (35): config/plan registry/integer-cent pricing, formatUsd display, isPaymentProcessingEnabled gate,
 `isPaymentProcessingEnabled` gate (PAYMENTS_ENABLED=true required for real
 payments; RAZORPAY_ALLOW_TEST_MODE=true required for Test Mode),
 webhook signature verification (valid/tampered/missing/stale), event
@@ -188,7 +188,7 @@ Known limitations (not verified):
 | `node scripts/verify-razorpay.mjs` | **51/51 checks passed** — env separation (PAYMENTS_ENABLED=false, test-mode key id, no live key), plan list (6 plans visible, no duplicates), and all six plans against the official schema: `interval=1`, `period` monthly/yearly, `item.amount` in integer cents (999/9900/1999/19900/9900/99900), `item.currency=USD`, configured id match |
 | `npx tsc --noEmit` | Pass |
 | `npx eslint .` | Pass |
-| `npx vitest run` | 72 tests / 14 files passed (was 40/8) |
+| `npx vitest run` | 77 tests / 15 files passed (was 40/8) |
 | `node scripts/validate-migrations.mjs` | Pass — 4 migrations, 31 RLS-protected tables |
 | `npx next build` | Pass — includes `/api/payments/create-subscription`, `/api/payments/webhook`, `/api/payments/status` |
 
@@ -198,7 +198,7 @@ Payment security corrections covered by tests:
 - `create-subscription` verifies the Razorpay plan (id, cents, USD, interval 1, period) before creating a subscription; new subscriptions register as `pending`.
 - Access is granted only via verified activation events (`subscription.active`, `payment.captured`) and only when the event payload matches the registered plan id, payment amount (cents) and currency (USD).
 - Webhook dedupe is persistent via `lib/payments/webhook-store.ts` (in-process by default; `public.webhook_events` table when `SUPABASE_SERVICE_ROLE_KEY` + Supabase URL are configured). Duplicate event ids return `duplicate` and are never reprocessed.
-- Webhook signature verification: HMAC-SHA256 over the exact raw body with the `t=<ts>,v1=<hex>` header; 10-minute timestamp tolerance; timing-safe comparison.
+- Webhook signature verification: hex HMAC-SHA256 over the exact raw body (official Razorpay `X-Razorpay-Signature`); legacy `t=…,v1=…` rejected; no timestamp tolerance.
 - `PAYMENTS_ENABLED=false` still required for real payments; Test Mode requires `RAZORPAY_ALLOW_TEST_MODE=true`.
 
 Still not verified (owner actions): webhook delivery via dashboard test events, `RAZORPAY_WEBHOOK_SECRET` setup, and Supabase-backed dedupe/entitlement persistence.

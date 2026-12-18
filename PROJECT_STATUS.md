@@ -86,7 +86,7 @@ account/inbox exists. The prototype remains an educational draft product with
 - AI providers live-verified with minimal probes (earlier on 2026-12-18): **2** (Gemini, CortexOne Rival).
 - Authenticated AI chat route verified with a signed-in session: **0**.
 - Hosted database migrations applied: **4**; hosted public tables with RLS: **31 of 31**; hosted rows of application/auth data: **0**.
-- Automated tests: **72 unit tests / 14 files passed**; **35 e2e passed + 1 intentional skip (36 cases across desktop Chromium + Pixel 7 mobile)**.
+- Automated tests: **77 unit tests / 15 files passed**; **35 e2e passed + 1 intentional skip (36 cases across desktop Chromium + Pixel 7 mobile)**.
 - Browser visual inspection: local screenshots reviewed for home (desktop light/dark, mobile, tablet), library (desktop, mobile with drawer), movement detail (desktop, tablet, mobile, mobile compare), anatomy lab (desktop, mobile, mobile compare), login (desktop), register (desktop/mobile), forgot-password (mobile), quiz-viva (desktop), 404 (desktop).
 - Production smoke checks: **passed** for public routes/content, guest redirects (including `/progress`), 401 API gates, GLB/manifest/license integrity (GLB SHA-256 matched), and 0 secret matches across 17 live static assets; signed-in flows and authenticated AI requests remain unverified.
 
@@ -143,7 +143,7 @@ remain disabled):
   (local validation: 4 migrations, 31 RLS-protected tables). Adds
   `public.payment_plans`, `public.user_subscriptions`,
   `public.payment_transactions`, `public.webhook_events`.
-- New payment tests: 31 across config/plan registry/integer-cent pricing,
+- New payment tests: 35 across config/plan registry/integer-cent pricing,
   formatUsd display, isPaymentProcessingEnabled gate, webhook signature
   verification (valid/tampered/missing/stale), event extraction/classification,
   dedupe, subscription registry (pending-until-verified activation with

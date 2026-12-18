@@ -24,7 +24,7 @@ export async function GET(request: NextRequest) {
   if (authError || !user) {
     return jsonError("Sign in to check subscription status.", 401);
   }
-  const subscription = getSubscriptionForUser(user.id);
+  const subscription = await getSubscriptionForUser(user.id);
   if (!subscription || subscription.status !== "active") {
     return NextResponse.json({ active: false, plan: null, status: "free" });
   }

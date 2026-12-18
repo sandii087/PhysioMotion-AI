@@ -36,6 +36,13 @@ export async function getWebhookEventStore(): Promise<WebhookEventStore> {
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.SUPABASE_URL;
   if (!serviceKey || !url) {
+    // Never silently fall back to in-memory storage for production
+    // payment processing.
+    if (process.env.PAYMENTS_ENABLED === "true") {
+      throw new Error(
+        "Durable webhook event storage requires SUPABASE_SERVICE_ROLE_KEY and a Supabase URL for production payment processing.",
+      );
+    }
     return defaultStore;
   }
   const client = createClient(url, serviceKey, { auth: { persistSession: false } });

@@ -1,35 +1,18 @@
 // Webhook signature verification and event classification.
-// Signatures are verified against the raw request body.
+// Official Razorpay webhook signature: the X-Razorpay-Signature header
+// contains the hex HMAC-SHA256 of the exact raw request body, keyed with
+// the webhook secret. There is no timestamp prefix and no timestamp
+// tolerance check.
+
 import { createHmac, timingSafeEqual } from "node:crypto";
-
-export interface ParsedSignature {
-  timestamp: number;
-  signature: string;
-}
-
-export function parseWebhookSignature(signature: string): ParsedSignature | null {
-  const parts = signature.split(",");
-  if (parts.length !== 2) return null;
-  const tsPart = parts[0]?.trim();
-  const sigPart = parts[1]?.trim();
-  if (!tsPart?.startsWith("t=") || !sigPart?.startsWith("v1=")) return null;
-  const timestamp = Number.parseInt(tsPart.slice(2), 10);
-  if (!Number.isFinite(timestamp)) return null;
-  const signatureHex = sigPart.slice(3);
-  if (!/^[0-9a-fA-F]{64}$/.test(signatureHex)) return null;
-  return { timestamp, signature: signatureHex.toLowerCase() };
-}
 
 export function verifyWebhookSignature(rawBody: string, signature: string | null | undefined, secret: string | undefined): boolean {
   if (!secret || !signature) return false;
-  const parsed = parseWebhookSignature(signature);
-  if (!parsed) return false;
-  // Reject stale or future-dated signatures (Razorpay may retry quickly).
-  const now = Math.floor(Date.now() / 1000);
-  if (Math.abs(now - parsed.timestamp) > 10 * 60) return false;
-  const expected = createHmac("sha256", secret).update(`${parsed.timestamp}.${rawBody}`).digest("hex");
+  const trimmed = signature.trim();
+  if (!/^[0-9a-fA-F]{64}$/.test(trimmed)) return false;
+  const expected = createHmac("sha256", secret).update(rawBody).digest("hex");
   const a = Buffer.from(expected, "utf8");
-  const b = Buffer.from(parsed.signature, "utf8");
+  const b = Buffer.from(trimmed.toLowerCase(), "utf8");
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
@@ -39,23 +22,33 @@ export type WebhookEventAction =
   | "refund"
   | "ignore";
 
+// Official Razorpay subscription/payment event names.
+const ACTIVATION_EVENTS = new Set([
+  "subscription.activated",
+  "subscription.charged",
+  "payment.captured",
+]);
+// Activation is only honored when the event carries verified payment
+// evidence (a payment with status "captured"); see subscriptions.ts.
+
+const DEACTIVATION_EVENTS = new Set([
+  "subscription.cancelled",
+]);
+
+const REFUND_EVENTS = new Set([
+  "payment.refunded",
+]);
+
+// subscription.created, subscription.updated, subscription.authenticated,
+// subscription.pending, subscription.paused, subscription.halted,
+// subscription.resumed, subscription.completed, subscription.expired (if
+// emitted), payment.authorized, payment.failed and unknown events must not
+// change paid access on their own.
 export function classifyWebhookEvent(eventName: string): WebhookEventAction {
-  switch (eventName) {
-    case "subscription.created":
-    case "subscription.active":
-    case "payment.captured":
-      return "activate";
-    case "subscription.cancelled":
-    case "subscription.expired":
-      return "deactivate";
-    case "payment.refunded":
-    case "payment.dispute.closed":
-      return "refund";
-    default:
-      // subscription.updated, payment.failed, payment.dispute.created,
-      // unknown event types, and anything else must not change entitlement.
-      return "ignore";
-  }
+  if (ACTIVATION_EVENTS.has(eventName)) return "activate";
+  if (DEACTIVATION_EVENTS.has(eventName)) return "deactivate";
+  if (REFUND_EVENTS.has(eventName)) return "refund";
+  return "ignore";
 }
 
 export function extractEventName(body: unknown): string | null {

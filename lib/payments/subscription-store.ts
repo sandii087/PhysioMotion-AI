@@ -1,0 +1,116 @@
+// Persistent subscription storage.
+// Default is an in-process store (sufficient for single-instance
+// deployments and local Test Mode). If SUPABASE_SERVICE_ROLE_KEY (and a
+// Supabase URL) are configured, the public.user_subscriptions table is
+// used. For production payment processing (PAYMENTS_ENABLED=true) a
+// durable store is mandatory; silent in-memory fallback is not allowed.
+
+import { createClient } from "@supabase/supabase-js";
+
+export interface SubscriptionRecord {
+  id: string;
+  userId: string;
+  planId: string;
+  cents: number;
+  status: "pending" | "active" | "cancelled";
+  createdAt: string;
+}
+
+export interface SubscriptionStore {
+  save(record: SubscriptionRecord): Promise<void>;
+  getById(id: string): Promise<SubscriptionRecord | null>;
+  getForUser(userId: string): Promise<SubscriptionRecord | null>;
+}
+
+export class InMemorySubscriptionStore implements SubscriptionStore {
+  private readonly records = new Map<string, SubscriptionRecord>();
+
+  async save(record: SubscriptionRecord): Promise<void> {
+    this.records.set(record.id, record);
+  }
+
+  async getById(id: string): Promise<SubscriptionRecord | null> {
+    return this.records.get(id) ?? null;
+  }
+
+  async getForUser(userId: string): Promise<SubscriptionRecord | null> {
+    for (const record of this.records.values()) {
+      if (record.userId === userId) return record;
+    }
+    return null;
+  }
+}
+
+const defaultStore = new InMemorySubscriptionStore();
+
+export async function getSubscriptionStore(): Promise<SubscriptionStore> {
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.SUPABASE_URL;
+  if (!serviceKey || !url) {
+    if (process.env.PAYMENTS_ENABLED === "true") {
+      throw new Error(
+        "Durable subscription storage requires SUPABASE_SERVICE_ROLE_KEY and a Supabase URL for production payment processing.",
+      );
+    }
+    return defaultStore;
+  }
+  const client = createClient(url, serviceKey, { auth: { persistSession: false } });
+
+  async function loadRecord(row: Record<string, unknown>): Promise<SubscriptionRecord> {
+    const planId = (row.plan_id as string) ?? "";
+    let cents = 0;
+    if (planId) {
+      const { data: plan } = await client
+        .from("payment_plans")
+        .select("amount_usd")
+        .eq("id", planId)
+        .maybeSingle();
+      if (plan && typeof plan.amount_usd === "number") cents = plan.amount_usd;
+    }
+    return {
+      id: String(row.razorpay_subscription_id),
+      userId: String(row.user_id),
+      planId,
+      cents,
+      status: (row.status as SubscriptionRecord["status"]) ?? "active",
+      createdAt: String(row.created_at),
+    };
+  }
+
+  return {
+    async save(record: SubscriptionRecord): Promise<void> {
+      const { error } = await client
+        .from("user_subscriptions")
+        .upsert(
+          {
+            razorpay_subscription_id: record.id,
+            user_id: record.userId,
+            plan_id: record.planId,
+            status: record.status,
+            created_at: record.createdAt,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "razorpay_subscription_id" },
+        );
+      if (error) throw error;
+    },
+    async getById(id: string): Promise<SubscriptionRecord | null> {
+      const { data } = await client
+        .from("user_subscriptions")
+        .select("razorpay_subscription_id, user_id, plan_id, status, created_at")
+        .eq("razorpay_subscription_id", id)
+        .maybeSingle();
+      return data ? loadRecord(data as Record<string, unknown>) : null;
+    },
+    async getForUser(userId: string): Promise<SubscriptionRecord | null> {
+      const { data } = await client
+        .from("user_subscriptions")
+        .select("razorpay_subscription_id, user_id, plan_id, status, created_at")
+        .eq("user_id", userId)
+        .order("updated_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      return data ? loadRecord(data as Record<string, unknown>) : null;
+    },
+  };
+}

@@ -88,8 +88,9 @@ export async function POST(request: NextRequest) {
     const subscriptionId = typeof data.id === "string" ? data.id : null;
     if (!subscriptionId) return jsonError("Razorpay did not return a subscription id.", 502);
     // Register as pending: access is granted only after a verified
-    // activation event (subscription.active or payment.captured).
-    registerSubscription({
+    // activation event (subscription.activated or subscription.charged,
+    // or payment.captured).
+    await registerSubscription({
       id: subscriptionId,
       userId: user.id,
       planId: plan.id,
