@@ -33,6 +33,26 @@ export interface SubscriptionStore {
   getForUser(userId: string): Promise<SubscriptionRecord | null>;
 }
 
+export function pickBestSubscriptionForUser(records: SubscriptionRecord[], now = Date.now()): SubscriptionRecord | null {
+  if (records.length === 0) return null;
+  const score = (r: SubscriptionRecord) => {
+    const paidThroughMs = r.paidThroughAt ? Date.parse(r.paidThroughAt) : NaN;
+    const hasValidPaidThrough = Number.isFinite(paidThroughMs) && paidThroughMs > now;
+    const isActivePaid = r.status === "active" && hasValidPaidThrough;
+    // Only prefer a subscription that is actually entitled. Otherwise do not let
+    // stale active/pending rows shadow a newer record.
+    return isActivePaid ? 1 : 0;
+  };
+  const sorted = [...records].sort((a, b) => {
+    const ds = score(b) - score(a);
+    if (ds !== 0) return ds;
+    const ta = Date.parse(a.createdAt || "") || 0;
+    const tb = Date.parse(b.createdAt || "") || 0;
+    return tb - ta;
+  });
+  return sorted[0] ?? null;
+}
+
 export class InMemorySubscriptionStore implements SubscriptionStore {
   private readonly records = new Map<string, SubscriptionRecord>();
 
@@ -45,10 +65,7 @@ export class InMemorySubscriptionStore implements SubscriptionStore {
   }
 
   async getForUser(userId: string): Promise<SubscriptionRecord | null> {
-    for (const record of this.records.values()) {
-      if (record.userId === userId) return record;
-    }
-    return null;
+    return pickBestSubscriptionForUser([...this.records.values()].filter((r) => r.userId === userId));
   }
 }
 
@@ -124,12 +141,14 @@ export async function getSubscriptionStore(): Promise<SubscriptionStore> {
     async getForUser(userId: string): Promise<SubscriptionRecord | null> {
       const { data } = await client
         .from("user_subscriptions")
-        .select("razorpay_subscription_id, user_id, plan_id, status, created_at, environment, paid_through_at, last_payment_id")
+        .select("razorpay_subscription_id, user_id, plan_id, status, created_at, environment, paid_through_at, last_payment_id, updated_at")
         .eq("user_id", userId)
         .order("updated_at", { ascending: false })
-        .limit(1)
-        .maybeSingle();
-      return data ? loadRecord(data as Record<string, unknown>) : null;
+        .limit(20);
+      const rows = Array.isArray(data) ? (data as Array<Record<string, unknown>>) : [];
+      if (rows.length === 0) return null;
+      const records = await Promise.all(rows.map((row) => loadRecord(row)));
+      return pickBestSubscriptionForUser(records);
     },
   };
 }

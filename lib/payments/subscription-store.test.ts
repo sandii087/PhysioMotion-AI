@@ -38,3 +38,16 @@ describe("parseAmountUsdToCents", () => {
     expect(parseAmountUsdToCents("nope")).toBe(0);
   });
 });
+
+describe("pickBestSubscriptionForUser", () => {
+  it("prefers active paid subscription over newer pending subscription", async () => {
+    const { pickBestSubscriptionForUser } = await import("@/lib/payments/subscription-store");
+    const now = Date.parse("2026-03-01T00:00:00Z");
+    const records = [
+      { id: "sub_new_pending", userId: "u1", planId: "plan_UDRVcegfiBaSbW", cents: 999, status: "pending" as const, createdAt: "2026-02-20T00:00:00Z", environment: "test" as const, paidThroughAt: null, lastPaymentId: null },
+      { id: "sub_old_paid", userId: "u1", planId: "plan_UDRVcegfiBaSbW", cents: 999, status: "active" as const, createdAt: "2026-02-01T00:00:00Z", environment: "test" as const, paidThroughAt: "2026-04-01T00:00:00Z", lastPaymentId: "pay_1" },
+    ];
+    const picked = pickBestSubscriptionForUser(records, now);
+    expect(picked?.id).toBe("sub_old_paid");
+  });
+});
