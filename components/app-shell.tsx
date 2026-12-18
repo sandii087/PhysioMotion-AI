@@ -28,6 +28,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { signOutAction } from "@/app/auth/actions";
 import { PageTransition } from "@/components/page-transition";
+import { GlobalSearch } from "@/components/global-search";
 import type { SessionUser } from "@/lib/auth-types";
 import type { Entitlements } from "@/lib/entitlements";
 
@@ -140,6 +141,8 @@ export function AppShell({
   const setMobileOpen = (open: boolean) => setMobilePath(open ? pathname : null);
   const [collapsed, setCollapsed] = useState(initialCollapsed);
   const [theme, setTheme] = useState<"light" | "dark">(initialTheme);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchKey, setSearchKey] = useState(0);
   const mobileCloseRef = useRef<HTMLButtonElement | null>(null);
 
   const isAuthRoute = AUTH_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`));
@@ -150,6 +153,27 @@ export function AppShell({
     document.documentElement.dataset.theme = theme;
     document.documentElement.style.colorScheme = theme;
   }, [theme]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearchOpen((v) => {
+          const next = !v;
+          if (next) setSearchKey((k) => k + 1);
+          return next;
+        });
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const [prevPathname, setPrevPathname] = useState(pathname);
+  if (prevPathname !== pathname) {
+    setPrevPathname(pathname);
+    if (searchOpen) setSearchOpen(false);
+  }
 
   function changeTheme(next: "light" | "dark") {
     persistPreference("physiomotion-theme", next);
@@ -468,8 +492,10 @@ export function AppShell({
             <button
               className="topbar-search"
               type="button"
-              onClick={() => router.push("/library")}
+              onClick={() => { setSearchKey((k) => k + 1); setSearchOpen(true); }}
               title="Find a movement (Ctrl/⌘ K)"
+              aria-haspopup="dialog"
+              aria-expanded={searchOpen}
             >
               <Search size={16} aria-hidden="true" />
               <span>Find a movement</span>
@@ -502,6 +528,7 @@ export function AppShell({
           <span>PhysioMotion AI</span>
           <span>Educational prototype · licensed anatomy (CC BY-SA 4.0) · draft content · not medical advice</span>
         </footer>
+        <GlobalSearch key={searchKey} open={searchOpen} onClose={() => setSearchOpen(false)} />
       </div>
     </div>
   );
