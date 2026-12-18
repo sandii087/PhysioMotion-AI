@@ -1,0 +1,4095 @@
+{
+ "generatedAt": "2026-12-18T05:51:35.601089+00:00",
+ "asset": "anatomy.glb",
+ "source": {
+  "name": "Z-Anatomy human anatomy model (derived from BodyParts3D)",
+  "repository": "https://github.com/Z-Anatomy/Models-of-human-anatomy",
+  "zenodo": "https://zenodo.org/records/4953712",
+  "bodyparts3d": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html",
+  "authors": "Kousaku Okubo (BodyParts3D); Gauthier Kervyn, Marcin Zielinski and contributors (Z-Anatomy)",
+  "license": "CC BY-SA 4.0"
+ },
+ "modifications": "Grouped, decimated, re-materialed, centered, and exported to GLB for web display.",
+ "coordinateSystem": {
+  "up": "+Y",
+  "front": "+Z",
+  "units": "meters",
+  "note": "Blender Z-up/-Y-front converted to glTF Y-up/+Z-front."
+ },
+ "totalTriangles": 239804,
+ "totalStructures": 151,
+ "missingStructures": [],
+ "structures": [
+  {
+   "id": "bone_skull",
+   "type": "bone",
+   "name": "Skull",
+   "region": "Head",
+   "side": "center",
+   "triangles": 13526,
+   "sourcePolygons": 89868,
+   "sourceObjects": [
+    "Ethmoid bone",
+    "Frontal bone",
+    "Inferior nasal concha bone.l",
+    "Inferior nasal concha bone.r",
+    "Lacrimal bone.l",
+    "Lacrimal bone.r",
+    "Maxilla.l",
+    "Maxilla.r",
+    "Nasal bone.l",
+    "Nasal bone.r",
+    "Occipital bone",
+    "Palatine bone.l",
+    "Palatine bone.r",
+    "Parietal bone.l",
+    "Parietal bone.r",
+    "Sphenoid bone",
+    "Temporal bone.l",
+    "Temporal bone.r",
+    "Vomer",
+    "Zygomatic bone.l",
+    "Zygomatic bone.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.0743,
+     1.5373,
+     -0.1037
+    ],
+    "max": [
+     0.0745,
+     1.7056,
+     0.1004
+    ]
+   }
+  },
+  {
+   "id": "bone_mandible",
+   "type": "bone",
+   "name": "Mandible",
+   "region": "Head",
+   "side": "center",
+   "triangles": 4500,
+   "sourcePolygons": 18838,
+   "sourceObjects": [
+    "Mandible"
+   ],
+   "bbox": {
+    "min": [
+     -0.0517,
+     1.4963,
+     0.0018
+    ],
+    "max": [
+     0.0517,
+     1.5786,
+     0.0838
+    ]
+   }
+  },
+  {
+   "id": "bone_hyoid",
+   "type": "bone",
+   "name": "Hyoid bone",
+   "region": "Neck",
+   "side": "center",
+   "triangles": 504,
+   "sourcePolygons": 1310,
+   "sourceObjects": [
+    "Hyoid bone"
+   ],
+   "bbox": {
+    "min": [
+     -0.0228,
+     1.4915,
+     0.0031
+    ],
+    "max": [
+     0.0228,
+     1.511,
+     0.039
+    ]
+   }
+  },
+  {
+   "id": "bone_cervical_spine",
+   "type": "bone",
+   "name": "Cervical spine (C1\u2013C7)",
+   "region": "Neck",
+   "side": "center",
+   "triangles": 5658,
+   "sourcePolygons": 15272,
+   "sourceObjects": [
+    "Atlas (C1)",
+    "Axis (C2)",
+    "Vertebra C3",
+    "Vertebra C4",
+    "Vertebra C5",
+    "Vertebra C6",
+    "Vertebra C7"
+   ],
+   "bbox": {
+    "min": [
+     -0.0431,
+     1.4384,
+     -0.0772
+    ],
+    "max": [
+     0.0431,
+     1.5528,
+     0.0031
+    ]
+   }
+  },
+  {
+   "id": "bone_thoracic_spine",
+   "type": "bone",
+   "name": "Thoracic spine (T1\u2013T12)",
+   "region": "Thorax",
+   "side": "center",
+   "triangles": 8142,
+   "sourcePolygons": 27045,
+   "sourceObjects": [
+    "Vertebra T1",
+    "Vertebra T10",
+    "Vertebra T11",
+    "Vertebra T12",
+    "Vertebra T2",
+    "Vertebra T3",
+    "Vertebra T4",
+    "Vertebra T5",
+    "Vertebra T6",
+    "Vertebra T7",
+    "Vertebra T8",
+    "Vertebra T9"
+   ],
+   "bbox": {
+    "min": [
+     -0.0388,
+     1.1122,
+     -0.101
+    ],
+    "max": [
+     0.0388,
+     1.453,
+     0.0037
+    ]
+   }
+  },
+  {
+   "id": "bone_lumbar_spine",
+   "type": "bone",
+   "name": "Lumbar spine (L1\u2013L5)",
+   "region": "Lower back",
+   "side": "center",
+   "triangles": 5684,
+   "sourcePolygons": 16300,
+   "sourceObjects": [
+    "Vertebra L1",
+    "Vertebra L2",
+    "Vertebra L3",
+    "Vertebra L4",
+    "Vertebra L5"
+   ],
+   "bbox": {
+    "min": [
+     -0.0529,
+     0.9575,
+     -0.0708
+    ],
+    "max": [
+     0.0529,
+     1.1336,
+     0.0194
+    ]
+   }
+  },
+  {
+   "id": "bone_pelvis",
+   "type": "bone",
+   "name": "Bony pelvis",
+   "region": "Pelvis",
+   "side": "center",
+   "triangles": 7897,
+   "sourcePolygons": 16804,
+   "sourceObjects": [
+    "Coccyx",
+    "Hip bone.l",
+    "Hip bone.r",
+    "Sacrum"
+   ],
+   "bbox": {
+    "min": [
+     -0.1349,
+     0.7973,
+     -0.095
+    ],
+    "max": [
+     0.1349,
+     1.0119,
+     0.0561
+    ]
+   }
+  },
+  {
+   "id": "bone_sternum",
+   "type": "bone",
+   "name": "Sternum",
+   "region": "Thorax",
+   "side": "center",
+   "triangles": 1800,
+   "sourcePolygons": 8041,
+   "sourceObjects": [
+    "Body of sternum",
+    "Manubrium of sternum",
+    "Xiphoid process"
+   ],
+   "bbox": {
+    "min": [
+     -0.0287,
+     1.2209,
+     0.0315
+    ],
+    "max": [
+     0.0284,
+     1.4041,
+     0.1308
+    ]
+   }
+  },
+  {
+   "id": "bone_ribs_right",
+   "type": "bone",
+   "name": "Rib cage (right)",
+   "region": "Thorax",
+   "side": "right",
+   "triangles": 8581,
+   "sourcePolygons": 108751,
+   "sourceObjects": [
+    "Costal cartilage of eighth rib.r",
+    "Costal cartilage of fifth rib.r",
+    "Costal cartilage of first rib.r",
+    "Costal cartilage of fourth rib.r",
+    "Costal cartilage of ninth rib.r",
+    "Costal cartilage of second rib.r",
+    "Costal cartilage of seventh rib.r",
+    "Costal cartilage of sixth rib.r",
+    "Costal cartilage of tenth rib.r",
+    "Costal cartilage of third rib.r",
+    "Eighth rib.r",
+    "Eleventh rib.r",
+    "Fifth rib.r",
+    "First rib.r",
+    "Fourth rib.r",
+    "Ninth rib.r",
+    "Second rib.r",
+    "Seventh rib.r",
+    "Sixth rib.r",
+    "Tenth rib.r",
+    "Third rib.r",
+    "Twelfth rib.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.1417,
+     1.0565,
+     -0.0974
+    ],
+    "max": [
+     -0.0063,
+     1.4466,
+     0.1128
+    ]
+   }
+  },
+  {
+   "id": "bone_clavicle_right",
+   "type": "bone",
+   "name": "Clavicle (right)",
+   "region": "Shoulder girdle",
+   "side": "right",
+   "triangles": 1200,
+   "sourcePolygons": 1548,
+   "sourceObjects": [
+    "Clavicle.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.1543,
+     1.3891,
+     -0.0523
+    ],
+    "max": [
+     -0.0112,
+     1.4252,
+     0.0505
+    ]
+   }
+  },
+  {
+   "id": "bone_scapula_right",
+   "type": "bone",
+   "name": "Scapula (right)",
+   "region": "Shoulder girdle",
+   "side": "right",
+   "triangles": 3810,
+   "sourcePolygons": 25255,
+   "sourceObjects": [
+    "Scapula.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.1736,
+     1.2543,
+     -0.1128
+    ],
+    "max": [
+     -0.0606,
+     1.4179,
+     0.0013
+    ]
+   }
+  },
+  {
+   "id": "bone_humerus_right",
+   "type": "bone",
+   "name": "Humerus (right)",
+   "region": "Upper arm",
+   "side": "right",
+   "triangles": 2300,
+   "sourcePolygons": 4280,
+   "sourceObjects": [
+    "Humerus.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.2489,
+     1.087,
+     -0.0536
+    ],
+    "max": [
+     -0.1446,
+     1.4047,
+     -0.0013
+    ]
+   }
+  },
+  {
+   "id": "bone_radius_right",
+   "type": "bone",
+   "name": "Radius (right)",
+   "region": "Forearm",
+   "side": "right",
+   "triangles": 719,
+   "sourcePolygons": 719,
+   "sourceObjects": [
+    "Radius.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.2887,
+     0.8563,
+     -0.0419
+    ],
+    "max": [
+     -0.2269,
+     1.0933,
+     0.0267
+    ]
+   }
+  },
+  {
+   "id": "bone_ulna_right",
+   "type": "bone",
+   "name": "Ulna (right)",
+   "region": "Forearm",
+   "side": "right",
+   "triangles": 875,
+   "sourcePolygons": 875,
+   "sourceObjects": [
+    "Ulna.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.2556,
+     0.8556,
+     -0.0604
+    ],
+    "max": [
+     -0.2032,
+     1.111,
+     0.0229
+    ]
+   }
+  },
+  {
+   "id": "bone_carpals_right",
+   "type": "bone",
+   "name": "Carpal bones (right)",
+   "region": "Wrist",
+   "side": "right",
+   "triangles": 1578,
+   "sourcePolygons": 4314,
+   "sourceObjects": [
+    "Capitate bone.r",
+    "Hamate bone.r",
+    "Lunate bone.r",
+    "Pisiform bone.r",
+    "Scaphoid bone.r",
+    "Trapezium bone.r",
+    "Trapezoid bone.r",
+    "Triquetrum bone.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.291,
+     0.8309,
+     0.009
+    ],
+    "max": [
+     -0.2396,
+     0.8626,
+     0.0373
+    ]
+   }
+  },
+  {
+   "id": "bone_metacarpals_right",
+   "type": "bone",
+   "name": "Metacarpal bones (right)",
+   "region": "Hand",
+   "side": "right",
+   "triangles": 1302,
+   "sourcePolygons": 3299,
+   "sourceObjects": [
+    "Fifth metacarpal bone.r",
+    "First metacarpal bone.r",
+    "Fourth metacarpal bone.r",
+    "Second metacarpal bone.r",
+    "Third metacarpal bone.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.3198,
+     0.7665,
+     0.011
+    ],
+    "max": [
+     -0.2325,
+     0.8478,
+     0.054
+    ]
+   }
+  },
+  {
+   "id": "bone_hand_phalanges_right",
+   "type": "bone",
+   "name": "Finger bones (right)",
+   "region": "Hand",
+   "side": "right",
+   "triangles": 1800,
+   "sourcePolygons": 4511,
+   "sourceObjects": [
+    "Distal phalanx of fifth finger of hand.r",
+    "Distal phalanx of first finger of hand.r",
+    "Distal phalanx of fourth finger of hand.r",
+    "Distal phalanx of second finger of hand.r",
+    "Distal phalanx of third finger of hand.r",
+    "Middle phalanx of fifth finger of hand.r",
+    "Middle phalanx of fourth finger of hand.r",
+    "Middle phalanx of second finger of hand.r",
+    "Middle phalanx of third finger of hand.r",
+    "Proximal phalanx of fifth finger of hand.r",
+    "Proximal phalanx of first finger of hand.r",
+    "Proximal phalanx of fourth finger of hand.r",
+    "Proximal phalanx of second finger of hand.r",
+    "Proximal phalanx of third finger of hand.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.3347,
+     0.6986,
+     0.0334
+    ],
+    "max": [
+     -0.2261,
+     0.8165,
+     0.097
+    ]
+   }
+  },
+  {
+   "id": "bone_femur_right",
+   "type": "bone",
+   "name": "Femur (right)",
+   "region": "Thigh",
+   "side": "right",
+   "triangles": 2304,
+   "sourcePolygons": 3786,
+   "sourceObjects": [
+    "Femur.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.1485,
+     0.4299,
+     -0.0594
+    ],
+    "max": [
+     -0.0319,
+     0.8843,
+     0.0188
+    ]
+   }
+  },
+  {
+   "id": "bone_patella_right",
+   "type": "bone",
+   "name": "Patella (right)",
+   "region": "Knee",
+   "side": "right",
+   "triangles": 274,
+   "sourcePolygons": 274,
+   "sourceObjects": [
+    "Patella.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.106,
+     0.4238,
+     -0.0041
+    ],
+    "max": [
+     -0.0629,
+     0.4647,
+     0.0187
+    ]
+   }
+  },
+  {
+   "id": "bone_tibia_right",
+   "type": "bone",
+   "name": "Tibia (right)",
+   "region": "Lower leg",
+   "side": "right",
+   "triangles": 1344,
+   "sourcePolygons": 1613,
+   "sourceObjects": [
+    "Tibia.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.1158,
+     0.0752,
+     -0.063
+    ],
+    "max": [
+     -0.0373,
+     0.4332,
+     0.0051
+    ]
+   }
+  },
+  {
+   "id": "bone_fibula_right",
+   "type": "bone",
+   "name": "Fibula (right)",
+   "region": "Lower leg",
+   "side": "right",
+   "triangles": 1000,
+   "sourcePolygons": 1264,
+   "sourceObjects": [
+    "Fibula.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.1248,
+     0.0552,
+     -0.0597
+    ],
+    "max": [
+     -0.0886,
+     0.4177,
+     -0.0268
+    ]
+   }
+  },
+  {
+   "id": "bone_tarsals_right",
+   "type": "bone",
+   "name": "Tarsal bones (right)",
+   "region": "Ankle and hindfoot",
+   "side": "right",
+   "triangles": 1616,
+   "sourcePolygons": 6816,
+   "sourceObjects": [
+    "Calcaneus.r",
+    "Cuboid bone.r",
+    "Intermediate cuneiform bone.r",
+    "Lateral cuneiform bone.r",
+    "Medial cuneiform bone.r",
+    "Navicular bone.r",
+    "Sesamoid bones of foot.r",
+    "Talus.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.1118,
+     0.0104,
+     -0.0915
+    ],
+    "max": [
+     -0.0527,
+     0.0854,
+     0.0773
+    ]
+   }
+  },
+  {
+   "id": "bone_metatarsals_right",
+   "type": "bone",
+   "name": "Metatarsal bones (right)",
+   "region": "Foot",
+   "side": "right",
+   "triangles": 1334,
+   "sourcePolygons": 4207,
+   "sourceObjects": [
+    "Fifth metatarsal bone.r",
+    "First metatarsal bone.r",
+    "Fourth metatarsal bone.r",
+    "Second metatarsal bone.r",
+    "Third metatarsal bone.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.1376,
+     0.0099,
+     -0.0139
+    ],
+    "max": [
+     -0.0603,
+     0.0635,
+     0.0851
+    ]
+   }
+  },
+  {
+   "id": "bone_foot_phalanges_right",
+   "type": "bone",
+   "name": "Toe bones (right)",
+   "region": "Foot",
+   "side": "right",
+   "triangles": 1860,
+   "sourcePolygons": 5200,
+   "sourceObjects": [
+    "Distal phalanx of fifth finger of foot.r",
+    "Distal phalanx of first finger of foot.r",
+    "Distal phalanx of fourth finger of foot.r",
+    "Distal phalanx of second finger of foot.r",
+    "Distal phalanx of third finger of foot.r",
+    "Middle phalanx of fifth finger of foot.r",
+    "Middle phalanx of fourth finger of foot.r",
+    "Middle phalanx of second finger of foot.r",
+    "Middle phalanx of third finger of foot.r",
+    "Proximal phalanx of fifth finger of foot.r",
+    "Proximal phalanx of first finger of foot.r",
+    "Proximal phalanx of fourth finger of foot.r",
+    "Proximal phalanx of second finger of foot.r",
+    "Proximal phalanx of third finger of foot.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.1463,
+     0.0091,
+     0.055
+    ],
+    "max": [
+     -0.0608,
+     0.029,
+     0.1373
+    ]
+   }
+  },
+  {
+   "id": "bone_ribs_left",
+   "type": "bone",
+   "name": "Rib cage (left)",
+   "region": "Thorax",
+   "side": "left",
+   "triangles": 8581,
+   "sourcePolygons": 108751,
+   "sourceObjects": [
+    "Costal cartilage of eighth rib.l",
+    "Costal cartilage of fifth rib.l",
+    "Costal cartilage of first rib.l",
+    "Costal cartilage of fourth rib.l",
+    "Costal cartilage of ninth rib.l",
+    "Costal cartilage of second rib.l",
+    "Costal cartilage of seventh rib.l",
+    "Costal cartilage of sixth rib.l",
+    "Costal cartilage of tenth rib.l",
+    "Costal cartilage of third rib.l",
+    "Eighth rib.l",
+    "Eleventh rib.l",
+    "Fifth rib.l",
+    "First rib.l",
+    "Fourth rib.l",
+    "Ninth rib.l",
+    "Second rib.l",
+    "Seventh rib.l",
+    "Sixth rib.l",
+    "Tenth rib.l",
+    "Third rib.l",
+    "Twelfth rib.l"
+   ],
+   "bbox": {
+    "min": [
+     0.0063,
+     1.0565,
+     -0.0974
+    ],
+    "max": [
+     0.1417,
+     1.4466,
+     0.1128
+    ]
+   }
+  },
+  {
+   "id": "bone_clavicle_left",
+   "type": "bone",
+   "name": "Clavicle (left)",
+   "region": "Shoulder girdle",
+   "side": "left",
+   "triangles": 1200,
+   "sourcePolygons": 1548,
+   "sourceObjects": [
+    "Clavicle.l"
+   ],
+   "bbox": {
+    "min": [
+     0.0112,
+     1.3891,
+     -0.0523
+    ],
+    "max": [
+     0.1543,
+     1.4252,
+     0.0505
+    ]
+   }
+  },
+  {
+   "id": "bone_scapula_left",
+   "type": "bone",
+   "name": "Scapula (left)",
+   "region": "Shoulder girdle",
+   "side": "left",
+   "triangles": 3810,
+   "sourcePolygons": 25255,
+   "sourceObjects": [
+    "Scapula.l"
+   ],
+   "bbox": {
+    "min": [
+     0.0606,
+     1.2543,
+     -0.1128
+    ],
+    "max": [
+     0.1736,
+     1.4179,
+     0.0013
+    ]
+   }
+  },
+  {
+   "id": "bone_humerus_left",
+   "type": "bone",
+   "name": "Humerus (left)",
+   "region": "Upper arm",
+   "side": "left",
+   "triangles": 2300,
+   "sourcePolygons": 4280,
+   "sourceObjects": [
+    "Humerus.l"
+   ],
+   "bbox": {
+    "min": [
+     0.1446,
+     1.087,
+     -0.0536
+    ],
+    "max": [
+     0.2489,
+     1.4047,
+     -0.0013
+    ]
+   }
+  },
+  {
+   "id": "bone_radius_left",
+   "type": "bone",
+   "name": "Radius (left)",
+   "region": "Forearm",
+   "side": "left",
+   "triangles": 719,
+   "sourcePolygons": 719,
+   "sourceObjects": [
+    "Radius.l"
+   ],
+   "bbox": {
+    "min": [
+     0.2269,
+     0.8563,
+     -0.0419
+    ],
+    "max": [
+     0.2887,
+     1.0933,
+     0.0267
+    ]
+   }
+  },
+  {
+   "id": "bone_ulna_left",
+   "type": "bone",
+   "name": "Ulna (left)",
+   "region": "Forearm",
+   "side": "left",
+   "triangles": 875,
+   "sourcePolygons": 875,
+   "sourceObjects": [
+    "Ulna.l"
+   ],
+   "bbox": {
+    "min": [
+     0.2032,
+     0.8556,
+     -0.0604
+    ],
+    "max": [
+     0.2556,
+     1.111,
+     0.0229
+    ]
+   }
+  },
+  {
+   "id": "bone_carpals_left",
+   "type": "bone",
+   "name": "Carpal bones (left)",
+   "region": "Wrist",
+   "side": "left",
+   "triangles": 1578,
+   "sourcePolygons": 4314,
+   "sourceObjects": [
+    "Capitate bone.l",
+    "Hamate bone.l",
+    "Lunate bone.l",
+    "Pisiform bone.l",
+    "Scaphoid bone.l",
+    "Trapezium bone.l",
+    "Trapezoid bone.l",
+    "Triquetrum bone.l"
+   ],
+   "bbox": {
+    "min": [
+     0.2396,
+     0.8309,
+     0.009
+    ],
+    "max": [
+     0.291,
+     0.8626,
+     0.0373
+    ]
+   }
+  },
+  {
+   "id": "bone_metacarpals_left",
+   "type": "bone",
+   "name": "Metacarpal bones (left)",
+   "region": "Hand",
+   "side": "left",
+   "triangles": 1302,
+   "sourcePolygons": 3299,
+   "sourceObjects": [
+    "Fifth metacarpal bone.l",
+    "First metacarpal bone.l",
+    "Fourth metacarpal bone.l",
+    "Second metacarpal bone.l",
+    "Third metacarpal bone.l"
+   ],
+   "bbox": {
+    "min": [
+     0.2325,
+     0.7665,
+     0.011
+    ],
+    "max": [
+     0.3198,
+     0.8478,
+     0.054
+    ]
+   }
+  },
+  {
+   "id": "bone_hand_phalanges_left",
+   "type": "bone",
+   "name": "Finger bones (left)",
+   "region": "Hand",
+   "side": "left",
+   "triangles": 1800,
+   "sourcePolygons": 4511,
+   "sourceObjects": [
+    "Distal phalanx of fifth finger of hand.l",
+    "Distal phalanx of first finger of hand.l",
+    "Distal phalanx of fourth finger of hand.l",
+    "Distal phalanx of second finger of hand.l",
+    "Distal phalanx of third finger of hand.l",
+    "Middle phalanx of fifth finger of hand.l",
+    "Middle phalanx of fourth finger of hand.l",
+    "Middle phalanx of second finger of hand.l",
+    "Middle phalanx of third finger of hand.l",
+    "Proximal phalanx of fifth finger of hand.l",
+    "Proximal phalanx of first finger of hand.l",
+    "Proximal phalanx of fourth finger of hand.l",
+    "Proximal phalanx of second finger of hand.l",
+    "Proximal phalanx of third finger of hand.l"
+   ],
+   "bbox": {
+    "min": [
+     0.2261,
+     0.6986,
+     0.0334
+    ],
+    "max": [
+     0.3347,
+     0.8165,
+     0.097
+    ]
+   }
+  },
+  {
+   "id": "bone_femur_left",
+   "type": "bone",
+   "name": "Femur (left)",
+   "region": "Thigh",
+   "side": "left",
+   "triangles": 2304,
+   "sourcePolygons": 3786,
+   "sourceObjects": [
+    "Femur.l"
+   ],
+   "bbox": {
+    "min": [
+     0.0319,
+     0.4299,
+     -0.0594
+    ],
+    "max": [
+     0.1485,
+     0.8843,
+     0.0188
+    ]
+   }
+  },
+  {
+   "id": "bone_patella_left",
+   "type": "bone",
+   "name": "Patella (left)",
+   "region": "Knee",
+   "side": "left",
+   "triangles": 274,
+   "sourcePolygons": 274,
+   "sourceObjects": [
+    "Patella.l"
+   ],
+   "bbox": {
+    "min": [
+     0.0629,
+     0.4238,
+     -0.0041
+    ],
+    "max": [
+     0.106,
+     0.4647,
+     0.0187
+    ]
+   }
+  },
+  {
+   "id": "bone_tibia_left",
+   "type": "bone",
+   "name": "Tibia (left)",
+   "region": "Lower leg",
+   "side": "left",
+   "triangles": 1344,
+   "sourcePolygons": 1613,
+   "sourceObjects": [
+    "Tibia.l"
+   ],
+   "bbox": {
+    "min": [
+     0.0373,
+     0.0752,
+     -0.063
+    ],
+    "max": [
+     0.1158,
+     0.4332,
+     0.0051
+    ]
+   }
+  },
+  {
+   "id": "bone_fibula_left",
+   "type": "bone",
+   "name": "Fibula (left)",
+   "region": "Lower leg",
+   "side": "left",
+   "triangles": 1000,
+   "sourcePolygons": 1264,
+   "sourceObjects": [
+    "Fibula.l"
+   ],
+   "bbox": {
+    "min": [
+     0.0886,
+     0.0552,
+     -0.0597
+    ],
+    "max": [
+     0.1248,
+     0.4177,
+     -0.0268
+    ]
+   }
+  },
+  {
+   "id": "bone_tarsals_left",
+   "type": "bone",
+   "name": "Tarsal bones (left)",
+   "region": "Ankle and hindfoot",
+   "side": "left",
+   "triangles": 1616,
+   "sourcePolygons": 6816,
+   "sourceObjects": [
+    "Calcaneus.l",
+    "Cuboid bone.l",
+    "Intermediate cuneiform bone.l",
+    "Lateral cuneiform bone.l",
+    "Medial cuneiform bone.l",
+    "Navicular bone.l",
+    "Sesamoid bones of foot.l",
+    "Talus.l"
+   ],
+   "bbox": {
+    "min": [
+     0.0527,
+     0.0104,
+     -0.0915
+    ],
+    "max": [
+     0.1118,
+     0.0854,
+     0.0773
+    ]
+   }
+  },
+  {
+   "id": "bone_metatarsals_left",
+   "type": "bone",
+   "name": "Metatarsal bones (left)",
+   "region": "Foot",
+   "side": "left",
+   "triangles": 1334,
+   "sourcePolygons": 4207,
+   "sourceObjects": [
+    "Fifth metatarsal bone.l",
+    "First metatarsal bone.l",
+    "Fourth metatarsal bone.l",
+    "Second metatarsal bone.l",
+    "Third metatarsal bone.l"
+   ],
+   "bbox": {
+    "min": [
+     0.0603,
+     0.0099,
+     -0.0139
+    ],
+    "max": [
+     0.1376,
+     0.0635,
+     0.0851
+    ]
+   }
+  },
+  {
+   "id": "bone_foot_phalanges_left",
+   "type": "bone",
+   "name": "Toe bones (left)",
+   "region": "Foot",
+   "side": "left",
+   "triangles": 1860,
+   "sourcePolygons": 5200,
+   "sourceObjects": [
+    "Distal phalanx of fifth finger of foot.l",
+    "Distal phalanx of first finger of foot.l",
+    "Distal phalanx of fourth finger of foot.l",
+    "Distal phalanx of second finger of foot.l",
+    "Distal phalanx of third finger of foot.l",
+    "Middle phalanx of fifth finger of foot.l",
+    "Middle phalanx of fourth finger of foot.l",
+    "Middle phalanx of second finger of foot.l",
+    "Middle phalanx of third finger of foot.l",
+    "Proximal phalanx of fifth finger of foot.l",
+    "Proximal phalanx of first finger of foot.l",
+    "Proximal phalanx of fourth finger of foot.l",
+    "Proximal phalanx of second finger of foot.l",
+    "Proximal phalanx of third finger of foot.l"
+   ],
+   "bbox": {
+    "min": [
+     0.0608,
+     0.0091,
+     0.055
+    ],
+    "max": [
+     0.1463,
+     0.029,
+     0.1373
+    ]
+   }
+  },
+  {
+   "id": "muscle_deltoid_right",
+   "type": "muscle",
+   "name": "Deltoid (right)",
+   "region": "Shoulder",
+   "side": "right",
+   "triangles": 1400,
+   "sourcePolygons": 10244,
+   "sourceObjects": [
+    "Acromial part of deltoid muscle.r",
+    "Clavicular part of deltoid muscle.r",
+    "Scapular spinal part of deltoid muscle.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.2348,
+     1.2508,
+     -0.1029
+    ],
+    "max": [
+     -0.0842,
+     1.4234,
+     0.0206
+    ]
+   }
+  },
+  {
+   "id": "muscle_deltoid_left",
+   "type": "muscle",
+   "name": "Deltoid (left)",
+   "region": "Shoulder",
+   "side": "left",
+   "triangles": 1400,
+   "sourcePolygons": 10244,
+   "sourceObjects": [
+    "Acromial part of deltoid muscle.l",
+    "Clavicular part of deltoid muscle.l",
+    "Scapular spinal part of deltoid muscle.l"
+   ],
+   "bbox": {
+    "min": [
+     0.0842,
+     1.2508,
+     -0.1029
+    ],
+    "max": [
+     0.2348,
+     1.4234,
+     0.0206
+    ]
+   }
+  },
+  {
+   "id": "muscle_supraspinatus_right",
+   "type": "muscle",
+   "name": "Supraspinatus (right)",
+   "region": "Shoulder",
+   "side": "right",
+   "triangles": 700,
+   "sourcePolygons": 1430,
+   "sourceObjects": [
+    "Supraspinatus muscle.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.195,
+     1.3786,
+     -0.0957
+    ],
+    "max": [
+     -0.0697,
+     1.4111,
+     -0.0111
+    ]
+   }
+  },
+  {
+   "id": "muscle_supraspinatus_left",
+   "type": "muscle",
+   "name": "Supraspinatus (left)",
+   "region": "Shoulder",
+   "side": "left",
+   "triangles": 700,
+   "sourcePolygons": 1430,
+   "sourceObjects": [
+    "Supraspinatus muscle.l"
+   ],
+   "bbox": {
+    "min": [
+     0.0697,
+     1.3786,
+     -0.0957
+    ],
+    "max": [
+     0.195,
+     1.4111,
+     -0.0111
+    ]
+   }
+  },
+  {
+   "id": "muscle_infraspinatus_right",
+   "type": "muscle",
+   "name": "Infraspinatus (right)",
+   "region": "Shoulder",
+   "side": "right",
+   "triangles": 700,
+   "sourcePolygons": 3166,
+   "sourceObjects": [
+    "Infraspinatus muscle.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.1956,
+     1.286,
+     -0.1171
+    ],
+    "max": [
+     -0.0637,
+     1.3994,
+     -0.0255
+    ]
+   }
+  },
+  {
+   "id": "muscle_infraspinatus_left",
+   "type": "muscle",
+   "name": "Infraspinatus (left)",
+   "region": "Shoulder",
+   "side": "left",
+   "triangles": 700,
+   "sourcePolygons": 3166,
+   "sourceObjects": [
+    "Infraspinatus muscle.l"
+   ],
+   "bbox": {
+    "min": [
+     0.0637,
+     1.286,
+     -0.1171
+    ],
+    "max": [
+     0.1956,
+     1.3994,
+     -0.0255
+    ]
+   }
+  },
+  {
+   "id": "muscle_teres-minor_right",
+   "type": "muscle",
+   "name": "Teres minor (right)",
+   "region": "Shoulder",
+   "side": "right",
+   "triangles": 450,
+   "sourcePolygons": 1522,
+   "sourceObjects": [
+    "Teres minor muscle.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.1973,
+     1.2949,
+     -0.0975
+    ],
+    "max": [
+     -0.1012,
+     1.3843,
+     -0.0214
+    ]
+   }
+  },
+  {
+   "id": "muscle_teres-minor_left",
+   "type": "muscle",
+   "name": "Teres minor (left)",
+   "region": "Shoulder",
+   "side": "left",
+   "triangles": 450,
+   "sourcePolygons": 1522,
+   "sourceObjects": [
+    "Teres minor muscle.l"
+   ],
+   "bbox": {
+    "min": [
+     0.1012,
+     1.2949,
+     -0.0975
+    ],
+    "max": [
+     0.1973,
+     1.3843,
+     -0.0214
+    ]
+   }
+  },
+  {
+   "id": "muscle_teres-major_right",
+   "type": "muscle",
+   "name": "Teres major (right)",
+   "region": "Shoulder",
+   "side": "right",
+   "triangles": 550,
+   "sourcePolygons": 1154,
+   "sourceObjects": [
+    "Teres major muscle.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.1846,
+     1.2558,
+     -0.0999
+    ],
+    "max": [
+     -0.0988,
+     1.3416,
+     -0.0173
+    ]
+   }
+  },
+  {
+   "id": "muscle_teres-major_left",
+   "type": "muscle",
+   "name": "Teres major (left)",
+   "region": "Shoulder",
+   "side": "left",
+   "triangles": 550,
+   "sourcePolygons": 1154,
+   "sourceObjects": [
+    "Teres major muscle.l"
+   ],
+   "bbox": {
+    "min": [
+     0.0988,
+     1.2558,
+     -0.0999
+    ],
+    "max": [
+     0.1846,
+     1.3416,
+     -0.0173
+    ]
+   }
+  },
+  {
+   "id": "muscle_subscapularis_right",
+   "type": "muscle",
+   "name": "Subscapularis (right)",
+   "region": "Shoulder",
+   "side": "right",
+   "triangles": 700,
+   "sourcePolygons": 2954,
+   "sourceObjects": [
+    "Subscapularis muscle.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.1699,
+     1.2775,
+     -0.1062
+    ],
+    "max": [
+     -0.0651,
+     1.3919,
+     -0.0015
+    ]
+   }
+  },
+  {
+   "id": "muscle_subscapularis_left",
+   "type": "muscle",
+   "name": "Subscapularis (left)",
+   "region": "Shoulder",
+   "side": "left",
+   "triangles": 700,
+   "sourcePolygons": 2954,
+   "sourceObjects": [
+    "Subscapularis muscle.l"
+   ],
+   "bbox": {
+    "min": [
+     0.0651,
+     1.2775,
+     -0.1062
+    ],
+    "max": [
+     0.1699,
+     1.3919,
+     -0.0015
+    ]
+   }
+  },
+  {
+   "id": "muscle_pectoralis-major_right",
+   "type": "muscle",
+   "name": "Pectoralis major (right)",
+   "region": "Chest",
+   "side": "right",
+   "triangles": 1500,
+   "sourcePolygons": 5575,
+   "sourceObjects": [
+    "(Abdominal part of pectoralis major muscle).r",
+    "Clavicular head of pectoralis major muscle.r",
+    "Sternocostal head of pectoralis major muscle.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.1997,
+     1.1722,
+     -0.0168
+    ],
+    "max": [
+     -0.0038,
+     1.4093,
+     0.1263
+    ]
+   }
+  },
+  {
+   "id": "muscle_pectoralis-major_left",
+   "type": "muscle",
+   "name": "Pectoralis major (left)",
+   "region": "Chest",
+   "side": "left",
+   "triangles": 1500,
+   "sourcePolygons": 5575,
+   "sourceObjects": [
+    "(Abdominal part of pectoralis major muscle).l",
+    "Clavicular head of pectoralis major muscle.l",
+    "Sternocostal head of pectoralis major muscle.l"
+   ],
+   "bbox": {
+    "min": [
+     0.0038,
+     1.1722,
+     -0.0168
+    ],
+    "max": [
+     0.1997,
+     1.4093,
+     0.1263
+    ]
+   }
+  },
+  {
+   "id": "muscle_pectoralis-minor_right",
+   "type": "muscle",
+   "name": "Pectoralis minor (right)",
+   "region": "Chest",
+   "side": "right",
+   "triangles": 450,
+   "sourcePolygons": 4142,
+   "sourceObjects": [
+    "Pectoralis minor muscle.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.1349,
+     1.2622,
+     -0.0189
+    ],
+    "max": [
+     -0.0779,
+     1.4001,
+     0.0759
+    ]
+   }
+  },
+  {
+   "id": "muscle_pectoralis-minor_left",
+   "type": "muscle",
+   "name": "Pectoralis minor (left)",
+   "region": "Chest",
+   "side": "left",
+   "triangles": 450,
+   "sourcePolygons": 4142,
+   "sourceObjects": [
+    "Pectoralis minor muscle.l"
+   ],
+   "bbox": {
+    "min": [
+     0.0779,
+     1.2622,
+     -0.0189
+    ],
+    "max": [
+     0.1349,
+     1.4001,
+     0.0759
+    ]
+   }
+  },
+  {
+   "id": "muscle_coracobrachialis_right",
+   "type": "muscle",
+   "name": "Coracobrachialis (right)",
+   "region": "Upper arm",
+   "side": "right",
+   "triangles": 450,
+   "sourcePolygons": 1160,
+   "sourceObjects": [
+    "Coracobrachialis muscle.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.1956,
+     1.233,
+     -0.0358
+    ],
+    "max": [
+     -0.1348,
+     1.3913,
+     -0.0008
+    ]
+   }
+  },
+  {
+   "id": "muscle_coracobrachialis_left",
+   "type": "muscle",
+   "name": "Coracobrachialis (left)",
+   "region": "Upper arm",
+   "side": "left",
+   "triangles": 450,
+   "sourcePolygons": 1160,
+   "sourceObjects": [
+    "Coracobrachialis muscle.l"
+   ],
+   "bbox": {
+    "min": [
+     0.1348,
+     1.233,
+     -0.0358
+    ],
+    "max": [
+     0.1956,
+     1.3913,
+     -0.0008
+    ]
+   }
+  },
+  {
+   "id": "muscle_trapezius_right",
+   "type": "muscle",
+   "name": "Trapezius (right)",
+   "region": "Upper back and neck",
+   "side": "right",
+   "triangles": 1700,
+   "sourcePolygons": 14348,
+   "sourceObjects": [
+    "Ascending part of trapezius muscle.r",
+    "Descending part of trapezius muscle.r",
+    "Transverse part of trapezius muscle.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.1669,
+     1.1201,
+     -0.1301
+    ],
+    "max": [
+     0.0048,
+     1.5744,
+     0.0004
+    ]
+   }
+  },
+  {
+   "id": "muscle_trapezius_left",
+   "type": "muscle",
+   "name": "Trapezius (left)",
+   "region": "Upper back and neck",
+   "side": "left",
+   "triangles": 1700,
+   "sourcePolygons": 14348,
+   "sourceObjects": [
+    "Ascending part of trapezius muscle.l",
+    "Descending part of trapezius muscle.l",
+    "Transverse part of trapezius muscle.l"
+   ],
+   "bbox": {
+    "min": [
+     -0.0048,
+     1.1201,
+     -0.1301
+    ],
+    "max": [
+     0.1669,
+     1.5744,
+     0.0004
+    ]
+   }
+  },
+  {
+   "id": "muscle_latissimus-dorsi_right",
+   "type": "muscle",
+   "name": "Latissimus dorsi (right)",
+   "region": "Back",
+   "side": "right",
+   "triangles": 1300,
+   "sourcePolygons": 21580,
+   "sourceObjects": [
+    "Latissimus dorsi muscle.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.1841,
+     0.9308,
+     -0.1196
+    ],
+    "max": [
+     0.0015,
+     1.3414,
+     -0.0184
+    ]
+   }
+  },
+  {
+   "id": "muscle_latissimus-dorsi_left",
+   "type": "muscle",
+   "name": "Latissimus dorsi (left)",
+   "region": "Back",
+   "side": "left",
+   "triangles": 1300,
+   "sourcePolygons": 21580,
+   "sourceObjects": [
+    "Latissimus dorsi muscle.l"
+   ],
+   "bbox": {
+    "min": [
+     -0.0015,
+     0.9308,
+     -0.1196
+    ],
+    "max": [
+     0.1841,
+     1.3414,
+     -0.0184
+    ]
+   }
+  },
+  {
+   "id": "muscle_rhomboid-major_right",
+   "type": "muscle",
+   "name": "Rhomboid major (right)",
+   "region": "Upper back",
+   "side": "right",
+   "triangles": 500,
+   "sourcePolygons": 4800,
+   "sourceObjects": [
+    "Rhomboid major muscle.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.087,
+     1.2601,
+     -0.113
+    ],
+    "max": [
+     0.0009,
+     1.4388,
+     -0.0827
+    ]
+   }
+  },
+  {
+   "id": "muscle_rhomboid-major_left",
+   "type": "muscle",
+   "name": "Rhomboid major (left)",
+   "region": "Upper back",
+   "side": "left",
+   "triangles": 500,
+   "sourcePolygons": 4800,
+   "sourceObjects": [
+    "Rhomboid major muscle.l"
+   ],
+   "bbox": {
+    "min": [
+     -0.0009,
+     1.2601,
+     -0.113
+    ],
+    "max": [
+     0.087,
+     1.4388,
+     -0.0827
+    ]
+   }
+  },
+  {
+   "id": "muscle_rhomboid-minor_right",
+   "type": "muscle",
+   "name": "Rhomboid minor (right)",
+   "region": "Upper back",
+   "side": "right",
+   "triangles": 350,
+   "sourcePolygons": 1494,
+   "sourceObjects": [
+    "Rhomboid minor muscle.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.0642,
+     1.3597,
+     -0.1022
+    ],
+    "max": [
+     0.001,
+     1.4606,
+     -0.0678
+    ]
+   }
+  },
+  {
+   "id": "muscle_rhomboid-minor_left",
+   "type": "muscle",
+   "name": "Rhomboid minor (left)",
+   "region": "Upper back",
+   "side": "left",
+   "triangles": 350,
+   "sourcePolygons": 1494,
+   "sourceObjects": [
+    "Rhomboid minor muscle.l"
+   ],
+   "bbox": {
+    "min": [
+     -0.001,
+     1.3597,
+     -0.1022
+    ],
+    "max": [
+     0.0642,
+     1.4606,
+     -0.0678
+    ]
+   }
+  },
+  {
+   "id": "muscle_levator-scapulae_right",
+   "type": "muscle",
+   "name": "Levator scapulae (right)",
+   "region": "Neck",
+   "side": "right",
+   "triangles": 600,
+   "sourcePolygons": 3082,
+   "sourceObjects": [
+    "Levator scapulae.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.0867,
+     1.3866,
+     -0.0954
+    ],
+    "max": [
+     -0.0254,
+     1.5392,
+     -0.0096
+    ]
+   }
+  },
+  {
+   "id": "muscle_levator-scapulae_left",
+   "type": "muscle",
+   "name": "Levator scapulae (left)",
+   "region": "Neck",
+   "side": "left",
+   "triangles": 600,
+   "sourcePolygons": 3082,
+   "sourceObjects": [
+    "Levator scapulae.l"
+   ],
+   "bbox": {
+    "min": [
+     0.0254,
+     1.3866,
+     -0.0954
+    ],
+    "max": [
+     0.0867,
+     1.5392,
+     -0.0096
+    ]
+   }
+  },
+  {
+   "id": "muscle_serratus-anterior_right",
+   "type": "muscle",
+   "name": "Serratus anterior (right)",
+   "region": "Chest wall",
+   "side": "right",
+   "triangles": 900,
+   "sourcePolygons": 25240,
+   "sourceObjects": [
+    "Serratus anterior muscle.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.1484,
+     1.148,
+     -0.11
+    ],
+    "max": [
+     -0.0626,
+     1.4224,
+     0.0607
+    ]
+   }
+  },
+  {
+   "id": "muscle_serratus-anterior_left",
+   "type": "muscle",
+   "name": "Serratus anterior (left)",
+   "region": "Chest wall",
+   "side": "left",
+   "triangles": 900,
+   "sourcePolygons": 25240,
+   "sourceObjects": [
+    "Serratus anterior muscle.l"
+   ],
+   "bbox": {
+    "min": [
+     0.0626,
+     1.148,
+     -0.11
+    ],
+    "max": [
+     0.1484,
+     1.4224,
+     0.0607
+    ]
+   }
+  },
+  {
+   "id": "muscle_sternocleidomastoid_right",
+   "type": "muscle",
+   "name": "Sternocleidomastoid (right)",
+   "region": "Neck",
+   "side": "right",
+   "triangles": 900,
+   "sourcePolygons": 4952,
+   "sourceObjects": [
+    "Sternocleidomastoid muscle.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.0613,
+     1.3817,
+     -0.0491
+    ],
+    "max": [
+     -0.0038,
+     1.575,
+     0.0643
+    ]
+   }
+  },
+  {
+   "id": "muscle_sternocleidomastoid_left",
+   "type": "muscle",
+   "name": "Sternocleidomastoid (left)",
+   "region": "Neck",
+   "side": "left",
+   "triangles": 900,
+   "sourcePolygons": 4952,
+   "sourceObjects": [
+    "Sternocleidomastoid muscle.l"
+   ],
+   "bbox": {
+    "min": [
+     0.0038,
+     1.3817,
+     -0.0491
+    ],
+    "max": [
+     0.0613,
+     1.575,
+     0.0643
+    ]
+   }
+  },
+  {
+   "id": "muscle_biceps-brachii_right",
+   "type": "muscle",
+   "name": "Biceps brachii (right)",
+   "region": "Upper arm",
+   "side": "right",
+   "triangles": 1100,
+   "sourcePolygons": 5914,
+   "sourceObjects": [
+    "Long head of biceps brachii.r",
+    "Short head of biceps brachii.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.2377,
+     1.0511,
+     -0.0401
+    ],
+    "max": [
+     -0.1382,
+     1.408,
+     0.0086
+    ]
+   }
+  },
+  {
+   "id": "muscle_biceps-brachii_left",
+   "type": "muscle",
+   "name": "Biceps brachii (left)",
+   "region": "Upper arm",
+   "side": "left",
+   "triangles": 1100,
+   "sourcePolygons": 5914,
+   "sourceObjects": [
+    "Long head of biceps brachii.l",
+    "Short head of biceps brachii.l"
+   ],
+   "bbox": {
+    "min": [
+     0.1382,
+     1.0511,
+     -0.0401
+    ],
+    "max": [
+     0.2377,
+     1.408,
+     0.0086
+    ]
+   }
+  },
+  {
+   "id": "muscle_brachialis_right",
+   "type": "muscle",
+   "name": "Brachialis (right)",
+   "region": "Upper arm",
+   "side": "right",
+   "triangles": 800,
+   "sourcePolygons": 3478,
+   "sourceObjects": [
+    "Brachialis muscle.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.2429,
+     1.0518,
+     -0.0421
+    ],
+    "max": [
+     -0.182,
+     1.2844,
+     -0.0153
+    ]
+   }
+  },
+  {
+   "id": "muscle_brachialis_left",
+   "type": "muscle",
+   "name": "Brachialis (left)",
+   "region": "Upper arm",
+   "side": "left",
+   "triangles": 800,
+   "sourcePolygons": 3478,
+   "sourceObjects": [
+    "Brachialis muscle.l"
+   ],
+   "bbox": {
+    "min": [
+     0.182,
+     1.0518,
+     -0.0421
+    ],
+    "max": [
+     0.2429,
+     1.2844,
+     -0.0153
+    ]
+   }
+  },
+  {
+   "id": "muscle_triceps-brachii_right",
+   "type": "muscle",
+   "name": "Triceps brachii (right)",
+   "region": "Upper arm",
+   "side": "right",
+   "triangles": 1300,
+   "sourcePolygons": 10264,
+   "sourceObjects": [
+    "Lateral head of triceps brachii.r",
+    "Long head of triceps brachii.r",
+    "Medial head of triceps brachii.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.2365,
+     1.087,
+     -0.0857
+    ],
+    "max": [
+     -0.1323,
+     1.3656,
+     -0.031
+    ]
+   }
+  },
+  {
+   "id": "muscle_triceps-brachii_left",
+   "type": "muscle",
+   "name": "Triceps brachii (left)",
+   "region": "Upper arm",
+   "side": "left",
+   "triangles": 1300,
+   "sourcePolygons": 10264,
+   "sourceObjects": [
+    "Lateral head of triceps brachii.l",
+    "Long head of triceps brachii.l",
+    "Medial head of triceps brachii.l"
+   ],
+   "bbox": {
+    "min": [
+     0.1323,
+     1.087,
+     -0.0857
+    ],
+    "max": [
+     0.2365,
+     1.3656,
+     -0.031
+    ]
+   }
+  },
+  {
+   "id": "muscle_brachioradialis_right",
+   "type": "muscle",
+   "name": "Brachioradialis (right)",
+   "region": "Forearm",
+   "side": "right",
+   "triangles": 900,
+   "sourcePolygons": 7312,
+   "sourceObjects": [
+    "Brachioradialis muscle.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.2896,
+     0.8607,
+     -0.0472
+    ],
+    "max": [
+     -0.2152,
+     1.209,
+     0.0222
+    ]
+   }
+  },
+  {
+   "id": "muscle_brachioradialis_left",
+   "type": "muscle",
+   "name": "Brachioradialis (left)",
+   "region": "Forearm",
+   "side": "left",
+   "triangles": 900,
+   "sourcePolygons": 7312,
+   "sourceObjects": [
+    "Brachioradialis muscle.l"
+   ],
+   "bbox": {
+    "min": [
+     0.2152,
+     0.8607,
+     -0.0472
+    ],
+    "max": [
+     0.2896,
+     1.209,
+     0.0222
+    ]
+   }
+  },
+  {
+   "id": "muscle_pronator-teres_right",
+   "type": "muscle",
+   "name": "Pronator teres (right)",
+   "region": "Forearm",
+   "side": "right",
+   "triangles": 700,
+   "sourcePolygons": 3660,
+   "sourceObjects": [
+    "Deep head of pronator teres.r",
+    "Superficial head of pronator teres.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.2657,
+     0.9746,
+     -0.0352
+    ],
+    "max": [
+     -0.1936,
+     1.1248,
+     0.0009
+    ]
+   }
+  },
+  {
+   "id": "muscle_pronator-teres_left",
+   "type": "muscle",
+   "name": "Pronator teres (left)",
+   "region": "Forearm",
+   "side": "left",
+   "triangles": 700,
+   "sourcePolygons": 3660,
+   "sourceObjects": [
+    "Deep head of pronator teres.l",
+    "Superficial head of pronator teres.l"
+   ],
+   "bbox": {
+    "min": [
+     0.1936,
+     0.9746,
+     -0.0352
+    ],
+    "max": [
+     0.2657,
+     1.1248,
+     0.0009
+    ]
+   }
+  },
+  {
+   "id": "muscle_pronator-quadratus_right",
+   "type": "muscle",
+   "name": "Pronator quadratus (right)",
+   "region": "Forearm",
+   "side": "right",
+   "triangles": 400,
+   "sourcePolygons": 1020,
+   "sourceObjects": [
+    "Pronator quadratus.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.2805,
+     0.8713,
+     0.0007
+    ],
+    "max": [
+     -0.2341,
+     0.9232,
+     0.0254
+    ]
+   }
+  },
+  {
+   "id": "muscle_pronator-quadratus_left",
+   "type": "muscle",
+   "name": "Pronator quadratus (left)",
+   "region": "Forearm",
+   "side": "left",
+   "triangles": 400,
+   "sourcePolygons": 1020,
+   "sourceObjects": [
+    "Pronator quadratus.l"
+   ],
+   "bbox": {
+    "min": [
+     0.2341,
+     0.8713,
+     0.0007
+    ],
+    "max": [
+     0.2805,
+     0.9232,
+     0.0254
+    ]
+   }
+  },
+  {
+   "id": "muscle_supinator_right",
+   "type": "muscle",
+   "name": "Supinator (right)",
+   "region": "Forearm",
+   "side": "right",
+   "triangles": 700,
+   "sourcePolygons": 2754,
+   "sourceObjects": [
+    "Supinator.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.2625,
+     0.9879,
+     -0.0467
+    ],
+    "max": [
+     -0.2295,
+     1.1153,
+     -0.0114
+    ]
+   }
+  },
+  {
+   "id": "muscle_supinator_left",
+   "type": "muscle",
+   "name": "Supinator (left)",
+   "region": "Forearm",
+   "side": "left",
+   "triangles": 700,
+   "sourcePolygons": 2754,
+   "sourceObjects": [
+    "Supinator.l"
+   ],
+   "bbox": {
+    "min": [
+     0.2295,
+     0.9879,
+     -0.0467
+    ],
+    "max": [
+     0.2625,
+     1.1153,
+     -0.0114
+    ]
+   }
+  },
+  {
+   "id": "muscle_rectus-abdominis_right",
+   "type": "muscle",
+   "name": "Rectus abdominis (right)",
+   "region": "Abdomen",
+   "side": "right",
+   "triangles": 1100,
+   "sourcePolygons": 20604,
+   "sourceObjects": [
+    "Rectus abdominis muscle.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.0818,
+     0.8505,
+     0.0451
+    ],
+    "max": [
+     -0.0031,
+     1.258,
+     0.1198
+    ]
+   }
+  },
+  {
+   "id": "muscle_rectus-abdominis_left",
+   "type": "muscle",
+   "name": "Rectus abdominis (left)",
+   "region": "Abdomen",
+   "side": "left",
+   "triangles": 1100,
+   "sourcePolygons": 20604,
+   "sourceObjects": [
+    "Rectus abdominis muscle.l"
+   ],
+   "bbox": {
+    "min": [
+     0.0031,
+     0.8505,
+     0.0451
+    ],
+    "max": [
+     0.0818,
+     1.258,
+     0.1198
+    ]
+   }
+  },
+  {
+   "id": "muscle_external-oblique_right",
+   "type": "muscle",
+   "name": "External abdominal oblique (right)",
+   "region": "Abdomen",
+   "side": "right",
+   "triangles": 1100,
+   "sourcePolygons": 29622,
+   "sourceObjects": [
+    "External abdominal oblique muscle.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.141,
+     0.8631,
+     -0.0546
+    ],
+    "max": [
+     -0.005,
+     1.2786,
+     0.1252
+    ]
+   }
+  },
+  {
+   "id": "muscle_external-oblique_left",
+   "type": "muscle",
+   "name": "External abdominal oblique (left)",
+   "region": "Abdomen",
+   "side": "left",
+   "triangles": 1100,
+   "sourcePolygons": 29622,
+   "sourceObjects": [
+    "External abdominal oblique muscle.l"
+   ],
+   "bbox": {
+    "min": [
+     0.005,
+     0.8631,
+     -0.0546
+    ],
+    "max": [
+     0.141,
+     1.2786,
+     0.1252
+    ]
+   }
+  },
+  {
+   "id": "muscle_psoas-major_right",
+   "type": "muscle",
+   "name": "Psoas major (right)",
+   "region": "Hip and lower back",
+   "side": "right",
+   "triangles": 800,
+   "sourcePolygons": 5474,
+   "sourceObjects": [
+    "Psoas major.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.1083,
+     0.7758,
+     -0.0407
+    ],
+    "max": [
+     -0.0076,
+     1.1561,
+     0.0372
+    ]
+   }
+  },
+  {
+   "id": "muscle_psoas-major_left",
+   "type": "muscle",
+   "name": "Psoas major (left)",
+   "region": "Hip and lower back",
+   "side": "left",
+   "triangles": 800,
+   "sourcePolygons": 5474,
+   "sourceObjects": [
+    "Psoas major.l"
+   ],
+   "bbox": {
+    "min": [
+     0.0076,
+     0.7758,
+     -0.0407
+    ],
+    "max": [
+     0.1083,
+     1.1561,
+     0.0372
+    ]
+   }
+  },
+  {
+   "id": "muscle_iliacus_right",
+   "type": "muscle",
+   "name": "Iliacus (right)",
+   "region": "Hip",
+   "side": "right",
+   "triangles": 700,
+   "sourcePolygons": 4354,
+   "sourceObjects": [
+    "Iliacus muscle.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.1186,
+     0.7731,
+     -0.0371
+    ],
+    "max": [
+     -0.0627,
+     1.0032,
+     0.0485
+    ]
+   }
+  },
+  {
+   "id": "muscle_iliacus_left",
+   "type": "muscle",
+   "name": "Iliacus (left)",
+   "region": "Hip",
+   "side": "left",
+   "triangles": 700,
+   "sourcePolygons": 4354,
+   "sourceObjects": [
+    "Iliacus muscle.l"
+   ],
+   "bbox": {
+    "min": [
+     0.0627,
+     0.7731,
+     -0.0371
+    ],
+    "max": [
+     0.1186,
+     1.0032,
+     0.0485
+    ]
+   }
+  },
+  {
+   "id": "muscle_gluteus-maximus_right",
+   "type": "muscle",
+   "name": "Gluteus maximus (right)",
+   "region": "Hip",
+   "side": "right",
+   "triangles": 900,
+   "sourcePolygons": 3326,
+   "sourceObjects": [
+    "Gluteus maximus muscle.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.1463,
+     0.7096,
+     -0.1118
+    ],
+    "max": [
+     -0.0012,
+     0.9791,
+     -0.015
+    ]
+   }
+  },
+  {
+   "id": "muscle_gluteus-maximus_left",
+   "type": "muscle",
+   "name": "Gluteus maximus (left)",
+   "region": "Hip",
+   "side": "left",
+   "triangles": 900,
+   "sourcePolygons": 3326,
+   "sourceObjects": [
+    "Gluteus maximus muscle.l"
+   ],
+   "bbox": {
+    "min": [
+     0.0012,
+     0.7096,
+     -0.1118
+    ],
+    "max": [
+     0.1463,
+     0.9791,
+     -0.015
+    ]
+   }
+  },
+  {
+   "id": "muscle_gluteus-medius_right",
+   "type": "muscle",
+   "name": "Gluteus medius (right)",
+   "region": "Hip",
+   "side": "right",
+   "triangles": 800,
+   "sourcePolygons": 5176,
+   "sourceObjects": [
+    "Gluteus medius muscle.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.1496,
+     0.8305,
+     -0.0697
+    ],
+    "max": [
+     -0.061,
+     0.9969,
+     0.0217
+    ]
+   }
+  },
+  {
+   "id": "muscle_gluteus-medius_left",
+   "type": "muscle",
+   "name": "Gluteus medius (left)",
+   "region": "Hip",
+   "side": "left",
+   "triangles": 800,
+   "sourcePolygons": 5176,
+   "sourceObjects": [
+    "Gluteus medius muscle.l"
+   ],
+   "bbox": {
+    "min": [
+     0.061,
+     0.8305,
+     -0.0697
+    ],
+    "max": [
+     0.1496,
+     0.9969,
+     0.0217
+    ]
+   }
+  },
+  {
+   "id": "muscle_rectus-femoris_right",
+   "type": "muscle",
+   "name": "Rectus femoris (right)",
+   "region": "Thigh",
+   "side": "right",
+   "triangles": 1000,
+   "sourcePolygons": 8276,
+   "sourceObjects": [
+    "Rectus femoris muscle.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.1481,
+     0.3708,
+     -0.0082
+    ],
+    "max": [
+     -0.067,
+     0.916,
+     0.0602
+    ]
+   }
+  },
+  {
+   "id": "muscle_rectus-femoris_left",
+   "type": "muscle",
+   "name": "Rectus femoris (left)",
+   "region": "Thigh",
+   "side": "left",
+   "triangles": 1000,
+   "sourcePolygons": 8276,
+   "sourceObjects": [
+    "Rectus femoris muscle.l"
+   ],
+   "bbox": {
+    "min": [
+     0.067,
+     0.3708,
+     -0.0082
+    ],
+    "max": [
+     0.1481,
+     0.916,
+     0.0602
+    ]
+   }
+  },
+  {
+   "id": "muscle_vastus-lateralis_right",
+   "type": "muscle",
+   "name": "Vastus lateralis (right)",
+   "region": "Thigh",
+   "side": "right",
+   "triangles": 998,
+   "sourcePolygons": 9356,
+   "sourceObjects": [
+    "Vastus lateralis muscle.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.1587,
+     0.3845,
+     -0.0355
+    ],
+    "max": [
+     -0.0851,
+     0.8401,
+     0.0434
+    ]
+   }
+  },
+  {
+   "id": "muscle_vastus-lateralis_left",
+   "type": "muscle",
+   "name": "Vastus lateralis (left)",
+   "region": "Thigh",
+   "side": "left",
+   "triangles": 998,
+   "sourcePolygons": 9356,
+   "sourceObjects": [
+    "Vastus lateralis muscle.l"
+   ],
+   "bbox": {
+    "min": [
+     0.0851,
+     0.3845,
+     -0.0355
+    ],
+    "max": [
+     0.1587,
+     0.8401,
+     0.0434
+    ]
+   }
+  },
+  {
+   "id": "muscle_vastus-medialis_right",
+   "type": "muscle",
+   "name": "Vastus medialis (right)",
+   "region": "Thigh",
+   "side": "right",
+   "triangles": 900,
+   "sourcePolygons": 6460,
+   "sourceObjects": [
+    "Vastus medialis muscle.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.1033,
+     0.3849,
+     -0.0194
+    ],
+    "max": [
+     -0.0337,
+     0.7918,
+     0.0487
+    ]
+   }
+  },
+  {
+   "id": "muscle_vastus-medialis_left",
+   "type": "muscle",
+   "name": "Vastus medialis (left)",
+   "region": "Thigh",
+   "side": "left",
+   "triangles": 900,
+   "sourcePolygons": 6460,
+   "sourceObjects": [
+    "Vastus medialis muscle.l"
+   ],
+   "bbox": {
+    "min": [
+     0.0337,
+     0.3849,
+     -0.0194
+    ],
+    "max": [
+     0.1033,
+     0.7918,
+     0.0487
+    ]
+   }
+  },
+  {
+   "id": "muscle_vastus-intermedius_right",
+   "type": "muscle",
+   "name": "Vastus intermedius (right)",
+   "region": "Thigh",
+   "side": "right",
+   "triangles": 900,
+   "sourcePolygons": 6164,
+   "sourceObjects": [
+    "Vastus intermedius muscle.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.133,
+     0.3989,
+     -0.0096
+    ],
+    "max": [
+     -0.0772,
+     0.8069,
+     0.0379
+    ]
+   }
+  },
+  {
+   "id": "muscle_vastus-intermedius_left",
+   "type": "muscle",
+   "name": "Vastus intermedius (left)",
+   "region": "Thigh",
+   "side": "left",
+   "triangles": 900,
+   "sourcePolygons": 6164,
+   "sourceObjects": [
+    "Vastus intermedius muscle.l"
+   ],
+   "bbox": {
+    "min": [
+     0.0772,
+     0.3989,
+     -0.0096
+    ],
+    "max": [
+     0.133,
+     0.8069,
+     0.0379
+    ]
+   }
+  },
+  {
+   "id": "muscle_biceps-femoris_right",
+   "type": "muscle",
+   "name": "Biceps femoris (right)",
+   "region": "Thigh",
+   "side": "right",
+   "triangles": 1200,
+   "sourcePolygons": 9734,
+   "sourceObjects": [
+    "Long head of biceps femoris.r",
+    "Short head of biceps femoris.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.1281,
+     0.3966,
+     -0.0764
+    ],
+    "max": [
+     -0.0499,
+     0.8198,
+     -0.0146
+    ]
+   }
+  },
+  {
+   "id": "muscle_biceps-femoris_left",
+   "type": "muscle",
+   "name": "Biceps femoris (left)",
+   "region": "Thigh",
+   "side": "left",
+   "triangles": 1200,
+   "sourcePolygons": 9734,
+   "sourceObjects": [
+    "Long head of biceps femoris.l",
+    "Short head of biceps femoris.l"
+   ],
+   "bbox": {
+    "min": [
+     0.0499,
+     0.3966,
+     -0.0764
+    ],
+    "max": [
+     0.1281,
+     0.8198,
+     -0.0146
+    ]
+   }
+  },
+  {
+   "id": "muscle_semitendinosus_right",
+   "type": "muscle",
+   "name": "Semitendinosus (right)",
+   "region": "Thigh",
+   "side": "right",
+   "triangles": 800,
+   "sourcePolygons": 4316,
+   "sourceObjects": [
+    "Semitendinosus muscle.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.0689,
+     0.352,
+     -0.0754
+    ],
+    "max": [
+     -0.0325,
+     0.8111,
+     -0.0175
+    ]
+   }
+  },
+  {
+   "id": "muscle_semitendinosus_left",
+   "type": "muscle",
+   "name": "Semitendinosus (left)",
+   "region": "Thigh",
+   "side": "left",
+   "triangles": 800,
+   "sourcePolygons": 4316,
+   "sourceObjects": [
+    "Semitendinosus muscle.l"
+   ],
+   "bbox": {
+    "min": [
+     0.0325,
+     0.352,
+     -0.0754
+    ],
+    "max": [
+     0.0689,
+     0.8111,
+     -0.0175
+    ]
+   }
+  },
+  {
+   "id": "muscle_semimembranosus_right",
+   "type": "muscle",
+   "name": "Semimembranosus (right)",
+   "region": "Thigh",
+   "side": "right",
+   "triangles": 1100,
+   "sourcePolygons": 7442,
+   "sourceObjects": [
+    "Semimembranosus muscle.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.0788,
+     0.3853,
+     -0.0691
+    ],
+    "max": [
+     -0.0148,
+     0.8018,
+     -0.0142
+    ]
+   }
+  },
+  {
+   "id": "muscle_semimembranosus_left",
+   "type": "muscle",
+   "name": "Semimembranosus (left)",
+   "region": "Thigh",
+   "side": "left",
+   "triangles": 1100,
+   "sourcePolygons": 7442,
+   "sourceObjects": [
+    "Semimembranosus muscle.l"
+   ],
+   "bbox": {
+    "min": [
+     0.0148,
+     0.3853,
+     -0.0691
+    ],
+    "max": [
+     0.0788,
+     0.8018,
+     -0.0142
+    ]
+   }
+  },
+  {
+   "id": "muscle_sartorius_right",
+   "type": "muscle",
+   "name": "Sartorius (right)",
+   "region": "Thigh",
+   "side": "right",
+   "triangles": 900,
+   "sourcePolygons": 4966,
+   "sourceObjects": [
+    "Sartorius muscle.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.1245,
+     0.3494,
+     -0.0325
+    ],
+    "max": [
+     -0.0212,
+     0.9479,
+     0.0576
+    ]
+   }
+  },
+  {
+   "id": "muscle_sartorius_left",
+   "type": "muscle",
+   "name": "Sartorius (left)",
+   "region": "Thigh",
+   "side": "left",
+   "triangles": 900,
+   "sourcePolygons": 4966,
+   "sourceObjects": [
+    "Sartorius muscle.l"
+   ],
+   "bbox": {
+    "min": [
+     0.0212,
+     0.3494,
+     -0.0325
+    ],
+    "max": [
+     0.1245,
+     0.9479,
+     0.0576
+    ]
+   }
+  },
+  {
+   "id": "muscle_tensor-fasciae-latae_right",
+   "type": "muscle",
+   "name": "Tensor fasciae latae (right)",
+   "region": "Hip",
+   "side": "right",
+   "triangles": 500,
+   "sourcePolygons": 1862,
+   "sourceObjects": [
+    "Tensor fasciae latae.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.152,
+     0.8032,
+     0.0131
+    ],
+    "max": [
+     -0.1127,
+     0.9644,
+     0.048
+    ]
+   }
+  },
+  {
+   "id": "muscle_tensor-fasciae-latae_left",
+   "type": "muscle",
+   "name": "Tensor fasciae latae (left)",
+   "region": "Hip",
+   "side": "left",
+   "triangles": 500,
+   "sourcePolygons": 1862,
+   "sourceObjects": [
+    "Tensor fasciae latae.l"
+   ],
+   "bbox": {
+    "min": [
+     0.1127,
+     0.8032,
+     0.0131
+    ],
+    "max": [
+     0.152,
+     0.9644,
+     0.048
+    ]
+   }
+  },
+  {
+   "id": "muscle_gastrocnemius_right",
+   "type": "muscle",
+   "name": "Gastrocnemius (right)",
+   "region": "Lower leg",
+   "side": "right",
+   "triangles": 1300,
+   "sourcePolygons": 11370,
+   "sourceObjects": [
+    "Lateral head of gastrocnemius.r",
+    "Medial head of gastrocnemius.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.1345,
+     0.2062,
+     -0.1065
+    ],
+    "max": [
+     -0.0349,
+     0.5061,
+     -0.0183
+    ]
+   }
+  },
+  {
+   "id": "muscle_gastrocnemius_left",
+   "type": "muscle",
+   "name": "Gastrocnemius (left)",
+   "region": "Lower leg",
+   "side": "left",
+   "triangles": 1300,
+   "sourcePolygons": 11370,
+   "sourceObjects": [
+    "Lateral head of gastrocnemius.l",
+    "Medial head of gastrocnemius.l"
+   ],
+   "bbox": {
+    "min": [
+     0.0349,
+     0.2062,
+     -0.1065
+    ],
+    "max": [
+     0.1345,
+     0.5061,
+     -0.0183
+    ]
+   }
+  },
+  {
+   "id": "muscle_soleus_right",
+   "type": "muscle",
+   "name": "Soleus (right)",
+   "region": "Lower leg",
+   "side": "right",
+   "triangles": 1000,
+   "sourcePolygons": 6774,
+   "sourceObjects": [
+    "Soleus muscle.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.1288,
+     0.1337,
+     -0.0789
+    ],
+    "max": [
+     -0.0435,
+     0.4088,
+     -0.0239
+    ]
+   }
+  },
+  {
+   "id": "muscle_soleus_left",
+   "type": "muscle",
+   "name": "Soleus (left)",
+   "region": "Lower leg",
+   "side": "left",
+   "triangles": 1000,
+   "sourcePolygons": 6774,
+   "sourceObjects": [
+    "Soleus muscle.l"
+   ],
+   "bbox": {
+    "min": [
+     0.0435,
+     0.1337,
+     -0.0789
+    ],
+    "max": [
+     0.1288,
+     0.4088,
+     -0.0239
+    ]
+   }
+  },
+  {
+   "id": "muscle_tibialis-anterior_right",
+   "type": "muscle",
+   "name": "Tibialis anterior (right)",
+   "region": "Lower leg",
+   "side": "right",
+   "triangles": 800,
+   "sourcePolygons": 3526,
+   "sourceObjects": [
+    "Tibialis anterior muscle.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.1174,
+     0.0426,
+     -0.0349
+    ],
+    "max": [
+     -0.0569,
+     0.4106,
+     0.0351
+    ]
+   }
+  },
+  {
+   "id": "muscle_tibialis-anterior_left",
+   "type": "muscle",
+   "name": "Tibialis anterior (left)",
+   "region": "Lower leg",
+   "side": "left",
+   "triangles": 800,
+   "sourcePolygons": 3526,
+   "sourceObjects": [
+    "Tibialis anterior muscle.l"
+   ],
+   "bbox": {
+    "min": [
+     0.0569,
+     0.0426,
+     -0.0349
+    ],
+    "max": [
+     0.1174,
+     0.4106,
+     0.0351
+    ]
+   }
+  },
+  {
+   "id": "ligament_acl_right",
+   "type": "ligament",
+   "name": "Anterior cruciate ligament (right)",
+   "region": "Knee",
+   "side": "right",
+   "triangles": 808,
+   "sourcePolygons": 808,
+   "sourceObjects": [
+    "Anterior cruciate ligament.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.0881,
+     0.4268,
+     -0.0463
+    ],
+    "max": [
+     -0.0669,
+     0.4566,
+     -0.0217
+    ]
+   }
+  },
+  {
+   "id": "ligament_acl_left",
+   "type": "ligament",
+   "name": "Anterior cruciate ligament (left)",
+   "region": "Knee",
+   "side": "left",
+   "triangles": 808,
+   "sourcePolygons": 808,
+   "sourceObjects": [
+    "Anterior cruciate ligament.l"
+   ],
+   "bbox": {
+    "min": [
+     0.0669,
+     0.4268,
+     -0.0463
+    ],
+    "max": [
+     0.0881,
+     0.4566,
+     -0.0217
+    ]
+   }
+  },
+  {
+   "id": "ligament_pcl_right",
+   "type": "ligament",
+   "name": "Posterior cruciate ligament (right)",
+   "region": "Knee",
+   "side": "right",
+   "triangles": 404,
+   "sourcePolygons": 404,
+   "sourceObjects": [
+    "Posterior cruciate ligament.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.0845,
+     0.4143,
+     -0.0549
+    ],
+    "max": [
+     -0.0612,
+     0.4522,
+     -0.0363
+    ]
+   }
+  },
+  {
+   "id": "ligament_pcl_left",
+   "type": "ligament",
+   "name": "Posterior cruciate ligament (left)",
+   "region": "Knee",
+   "side": "left",
+   "triangles": 404,
+   "sourcePolygons": 404,
+   "sourceObjects": [
+    "Posterior cruciate ligament.l"
+   ],
+   "bbox": {
+    "min": [
+     0.0612,
+     0.4143,
+     -0.0549
+    ],
+    "max": [
+     0.0845,
+     0.4522,
+     -0.0363
+    ]
+   }
+  },
+  {
+   "id": "ligament_tibial-collateral_right",
+   "type": "ligament",
+   "name": "Tibial collateral ligament (right)",
+   "region": "Knee",
+   "side": "right",
+   "triangles": 600,
+   "sourcePolygons": 376,
+   "sourceObjects": [
+    "Deep part of tibial collateral ligament.r",
+    "Superficial part of tibial collateral ligament.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.0668,
+     0.3916,
+     -0.0389
+    ],
+    "max": [
+     -0.0322,
+     0.4545,
+     -0.0128
+    ]
+   }
+  },
+  {
+   "id": "ligament_tibial-collateral_left",
+   "type": "ligament",
+   "name": "Tibial collateral ligament (left)",
+   "region": "Knee",
+   "side": "left",
+   "triangles": 204,
+   "sourcePolygons": 204,
+   "sourceObjects": [
+    "Deep part of tibial collateral ligament.l",
+    "Superficial part of tibial collateral ligament.l"
+   ],
+   "bbox": {
+    "min": [
+     0.0324,
+     0.3916,
+     -0.0389
+    ],
+    "max": [
+     0.0668,
+     0.4545,
+     -0.0129
+    ]
+   }
+  },
+  {
+   "id": "ligament_fibular-collateral_right",
+   "type": "ligament",
+   "name": "Fibular collateral ligament (right)",
+   "region": "Knee",
+   "side": "right",
+   "triangles": 40,
+   "sourcePolygons": 40,
+   "sourceObjects": [
+    "Fibular collateral ligament.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.1203,
+     0.4073,
+     -0.0438
+    ],
+    "max": [
+     -0.1115,
+     0.4598,
+     -0.0356
+    ]
+   }
+  },
+  {
+   "id": "ligament_fibular-collateral_left",
+   "type": "ligament",
+   "name": "Fibular collateral ligament (left)",
+   "region": "Knee",
+   "side": "left",
+   "triangles": 40,
+   "sourcePolygons": 40,
+   "sourceObjects": [
+    "Fibular collateral ligament.l"
+   ],
+   "bbox": {
+    "min": [
+     0.1115,
+     0.4073,
+     -0.0438
+    ],
+    "max": [
+     0.1203,
+     0.4598,
+     -0.0356
+    ]
+   }
+  },
+  {
+   "id": "ligament_iliofemoral_right",
+   "type": "ligament",
+   "name": "Iliofemoral ligament (right)",
+   "region": "Hip",
+   "side": "right",
+   "triangles": 600,
+   "sourcePolygons": 536,
+   "sourceObjects": [
+    "Descending part of iliofemoral ligament.r",
+    "Transverse part of iliofemoral ligament.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.119,
+     0.8106,
+     -0.0067
+    ],
+    "max": [
+     -0.092,
+     0.8874,
+     0.0179
+    ]
+   }
+  },
+  {
+   "id": "ligament_iliofemoral_left",
+   "type": "ligament",
+   "name": "Iliofemoral ligament (left)",
+   "region": "Hip",
+   "side": "left",
+   "triangles": 600,
+   "sourcePolygons": 536,
+   "sourceObjects": [
+    "Descending part of iliofemoral ligament.l",
+    "Transverse part of iliofemoral ligament.l"
+   ],
+   "bbox": {
+    "min": [
+     0.092,
+     0.8106,
+     -0.0067
+    ],
+    "max": [
+     0.119,
+     0.8874,
+     0.0179
+    ]
+   }
+  },
+  {
+   "id": "ligament_annular-radius_right",
+   "type": "ligament",
+   "name": "Annular ligament of radius (right)",
+   "region": "Elbow",
+   "side": "right",
+   "triangles": 188,
+   "sourcePolygons": 188,
+   "sourceObjects": [
+    "Annular ligament of radius.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.2502,
+     1.0723,
+     -0.042
+    ],
+    "max": [
+     -0.2253,
+     1.0896,
+     -0.02
+    ]
+   }
+  },
+  {
+   "id": "ligament_annular-radius_left",
+   "type": "ligament",
+   "name": "Annular ligament of radius (left)",
+   "region": "Elbow",
+   "side": "left",
+   "triangles": 188,
+   "sourcePolygons": 188,
+   "sourceObjects": [
+    "Annular ligament of radius.l"
+   ],
+   "bbox": {
+    "min": [
+     0.2255,
+     1.0722,
+     -0.042
+    ],
+    "max": [
+     0.2501,
+     1.0896,
+     -0.02
+    ]
+   }
+  },
+  {
+   "id": "ligament_glenohumeral_right",
+   "type": "ligament",
+   "name": "Glenohumeral ligaments (right)",
+   "region": "Shoulder",
+   "side": "right",
+   "triangles": 1000,
+   "sourcePolygons": 2016,
+   "sourceObjects": [
+    "Articular capsule of glenohumeral joint.r",
+    "Inferior glenohumeral ligament.r",
+    "Middle glenohumeral ligament.r",
+    "Superior glenohumeral ligament.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.1866,
+     1.3498,
+     -0.0516
+    ],
+    "max": [
+     -0.1378,
+     1.4082,
+     -0.0045
+    ]
+   }
+  },
+  {
+   "id": "ligament_glenohumeral_left",
+   "type": "ligament",
+   "name": "Glenohumeral ligaments (left)",
+   "region": "Shoulder",
+   "side": "left",
+   "triangles": 1000,
+   "sourcePolygons": 2016,
+   "sourceObjects": [
+    "Articular capsule of glenohumeral joint.l",
+    "Inferior glenohumeral ligament.l",
+    "Middle glenohumeral ligament.l",
+    "Superior glenohumeral ligament.l"
+   ],
+   "bbox": {
+    "min": [
+     0.1381,
+     1.3498,
+     -0.0516
+    ],
+    "max": [
+     0.1866,
+     1.4082,
+     -0.0045
+    ]
+   }
+  },
+  {
+   "id": "tendon_calcaneal_right",
+   "type": "tendon",
+   "name": "Calcaneal tendon (right)",
+   "region": "Ankle",
+   "side": "right",
+   "triangles": 1312,
+   "sourcePolygons": 4334,
+   "sourceObjects": [
+    "Calcaneal tendon.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.1154,
+     0.0253,
+     -0.0921
+    ],
+    "max": [
+     -0.0523,
+     0.2455,
+     -0.0652
+    ]
+   }
+  },
+  {
+   "id": "tendon_calcaneal_left",
+   "type": "tendon",
+   "name": "Calcaneal tendon (left)",
+   "region": "Ankle",
+   "side": "left",
+   "triangles": 1312,
+   "sourcePolygons": 4334,
+   "sourceObjects": [
+    "Calcaneal tendon.l"
+   ],
+   "bbox": {
+    "min": [
+     0.0523,
+     0.0253,
+     -0.0921
+    ],
+    "max": [
+     0.1154,
+     0.2455,
+     -0.0652
+    ]
+   }
+  },
+  {
+   "id": "skin_torso_head",
+   "type": "skin",
+   "name": "Body surface \u2014 head, neck & trunk",
+   "region": "Head, neck and trunk",
+   "side": "center",
+   "triangles": 16986,
+   "sourcePolygons": 21654,
+   "sourceObjects": [
+    "Anal region.l",
+    "Anal region.r",
+    "Angle of mouth.l",
+    "Angle of mouth.r",
+    "Anterior notch of auricle.l",
+    "Anterior notch of auricle.r",
+    "Antihelix.l",
+    "Antihelix.r",
+    "Antitragus.l",
+    "Antitragus.r",
+    "Apex of auricle.l",
+    "Apex of auricle.r",
+    "Auricular region.l",
+    "Auricular region.r",
+    "Auricular tubercle.l",
+    "Auricular tubercle.r",
+    "Buccal region.l",
+    "Buccal region.r",
+    "Carotid triangle.l",
+    "Carotid triangle.r",
+    "Cavity of concha.l",
+    "Cavity of concha.r",
+    "Concha of auricle.l",
+    "Concha of auricle.r",
+    "Crura of antihelix.l",
+    "Crura of antihelix.r",
+    "Cymba conchae.l",
+    "Cymba conchae.r",
+    "Deltopectoral triangle.l",
+    "Deltopectoral triangle.r",
+    "Eminentia conchae.l",
+    "Eminentia conchae.r",
+    "Eminentia fossae triangularis.l",
+    "Eminentia fossae triangularis.r",
+    "Eminentia scaphae.l",
+    "Eminentia scaphae.r",
+    "Epigastric region.l",
+    "Epigastric region.r",
+    "Eyebrow.l",
+    "Eyebrow.r",
+    "Fossa antihelica.l",
+    "Fossa antihelica.r",
+    "Frontal region.l",
+    "Frontal region.r",
+    "Gluteal fold.l",
+    "Gluteal fold.r",
+    "Gluteal region.l",
+    "Gluteal region.r",
+    "Greater supraclavicular fossa.l",
+    "Greater supraclavicular fossa.r",
+    "Helix.l",
+    "Helix.r",
+    "Hypochondriac region.l",
+    "Hypochondriac region.r",
+    "Hypogastric region.l",
+    "Hypogastric region.r",
+    "Infra-orbital region.l",
+    "Infra-orbital region.r",
+    "Infraclavicular fossa.l",
+    "Infraclavicular fossa.r",
+    "Inframammary region.l",
+    "Inframammary region.r",
+    "Infrascapular region.l",
+    "Infrascapular region.r",
+    "Inguinal region.l",
+    "Inguinal region.r",
+    "Interscapular region.l",
+    "Interscapular region.r",
+    "Intertragic incisure.l",
+    "Intertragic incisure.r",
+    "Labial commissure.l",
+    "Labial commissure.r",
+    "Lateral region of abdomen.l",
+    "Lateral region of abdomen.r",
+    "Lateral region of neck.l",
+    "Lateral region of neck.r",
+    "Lateral region of thorax.l",
+    "Lateral region of thorax.r",
+    "Lesser supraclavicular fossa.l",
+    "Lesser supraclavicular fossa.r",
+    "Lobule of auricle.l",
+    "Lobule of auricle.r",
+    "Lumbar region.l",
+    "Lumbar region.r",
+    "Mammary region.l",
+    "Mammary region.r",
+    "Mastoid region.l",
+    "Mastoid region.r",
+    "Mental region.l",
+    "Mental region.r",
+    "Muscular triangle.l",
+    "Muscular triangle.r",
+    "Nasal region.l",
+    "Nasal region.r",
+    "Occipital region.l",
+    "Occipital region.r",
+    "Oral region.l",
+    "Oral region.r",
+    "Orbital region.l",
+    "Orbital region.r",
+    "Parietal region.l",
+    "Parietal region.r",
+    "Parotideomasseteric region.l",
+    "Parotideomasseteric region.r",
+    "Pectoral region.l",
+    "Pectoral region.r",
+    "Posterior region of neck.l",
+    "Posterior region of neck.r",
+    "Presternal region.l",
+    "Presternal region.r",
+    "Hip region.l",
+    "Hip region.r",
+    "Mentolabial sulcus.l",
+    "Mentolabial sulcus.r",
+    "Nasolabial sulcus.l",
+    "Nasolabial sulcus.r",
+    "Philtrum.l",
+    "Philtrum.r",
+    "Posterior auricular groove.l",
+    "Posterior auricular groove.r",
+    "Sacral region.l",
+    "Sacral region.r",
+    "Scapha.l",
+    "Scapha.r",
+    "Scapular region.l",
+    "Scapular region.r",
+    "Sternocleidomastoid region.l",
+    "Sternocleidomastoid region.r",
+    "Submandibular triangle.l",
+    "Submandibular triangle.r",
+    "Submental triangle.l",
+    "Submental triangle.r",
+    "Temporal region.l",
+    "Temporal region.r",
+    "Tragus.l",
+    "Tragus.r",
+    "Triangle of auscultation.l",
+    "Triangle of auscultation.r",
+    "Triangular fossa.l",
+    "Triangular fossa.r",
+    "Tubercle of upper lip.l",
+    "Tubercle of upper lip.r",
+    "Umbilical region.l",
+    "Umbilical region.r",
+    "Umbilicus.l",
+    "Umbilicus.r",
+    "Urogenital region.l",
+    "Urogenital region.r",
+    "Vertebral region.l",
+    "Vertebral region.r",
+    "Zygomatic region.l",
+    "Zygomatic region.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.1933,
+     0.7236,
+     -0.1484
+    ],
+    "max": [
+     0.1933,
+     1.7091,
+     0.1321
+    ]
+   }
+  },
+  {
+   "id": "skin_upper_arm_right",
+   "type": "skin",
+   "name": "Body surface \u2014 upper arm (right)",
+   "region": "Upper arm",
+   "side": "right",
+   "triangles": 2222,
+   "sourcePolygons": 1417,
+   "sourceObjects": [
+    "Anterior region of arm.r",
+    "Deltoid region.r",
+    "Lateral bicipital groove.r",
+    "Medial bicipital groove.r",
+    "Posterior region of arm.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.2569,
+     1.1295,
+     -0.1113
+    ],
+    "max": [
+     -0.134,
+     1.436,
+     0.0318
+    ]
+   }
+  },
+  {
+   "id": "skin_upper_arm_left",
+   "type": "skin",
+   "name": "Body surface \u2014 upper arm (left)",
+   "region": "Upper arm",
+   "side": "left",
+   "triangles": 2222,
+   "sourcePolygons": 1417,
+   "sourceObjects": [
+    "Anterior region of arm.l",
+    "Deltoid region.l",
+    "Lateral bicipital groove.l",
+    "Medial bicipital groove.l",
+    "Posterior region of arm.l"
+   ],
+   "bbox": {
+    "min": [
+     0.134,
+     1.1295,
+     -0.1113
+    ],
+    "max": [
+     0.2569,
+     1.436,
+     0.0318
+    ]
+   }
+  },
+  {
+   "id": "skin_forearm_right",
+   "type": "skin",
+   "name": "Body surface \u2014 forearm (right)",
+   "region": "Forearm",
+   "side": "right",
+   "triangles": 2434,
+   "sourcePolygons": 1980,
+   "sourceObjects": [
+    "Anterior region of elbow.r",
+    "Anterior region of forearm.r",
+    "Cubital fossa.r",
+    "Lateral border of forearm.r",
+    "Posterior region of elbow.r",
+    "Posterior region of forearm.r",
+    "Medial border of forearm.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.2959,
+     0.8516,
+     -0.0821
+    ],
+    "max": [
+     -0.1778,
+     1.1421,
+     0.0387
+    ]
+   }
+  },
+  {
+   "id": "skin_forearm_left",
+   "type": "skin",
+   "name": "Body surface \u2014 forearm (left)",
+   "region": "Forearm",
+   "side": "left",
+   "triangles": 2434,
+   "sourcePolygons": 1980,
+   "sourceObjects": [
+    "Anterior region of elbow.l",
+    "Anterior region of forearm.l",
+    "Cubital fossa.l",
+    "Lateral border of forearm.l",
+    "Posterior region of elbow.l",
+    "Posterior region of forearm.l",
+    "Medial border of forearm.l"
+   ],
+   "bbox": {
+    "min": [
+     0.1777,
+     0.8516,
+     -0.0821
+    ],
+    "max": [
+     0.2959,
+     1.1421,
+     0.0387
+    ]
+   }
+  },
+  {
+   "id": "skin_hand_right",
+   "type": "skin",
+   "name": "Body surface \u2014 hand (right)",
+   "region": "Hand",
+   "side": "right",
+   "triangles": 3090,
+   "sourcePolygons": 4969,
+   "sourceObjects": [
+    "Anterior region of wrist.r",
+    "Dorsal surfaces of digits of hand.r",
+    "Dorsum of hand.r",
+    "Palmar surfaces of digits of hand.r",
+    "Posterior region of wrist.r",
+    "Radial foveola.r",
+    "Palm.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.3399,
+     0.6983,
+     -0.0022
+    ],
+    "max": [
+     -0.2236,
+     0.8626,
+     0.1001
+    ]
+   }
+  },
+  {
+   "id": "skin_hand_left",
+   "type": "skin",
+   "name": "Body surface \u2014 hand (left)",
+   "region": "Hand",
+   "side": "left",
+   "triangles": 3090,
+   "sourcePolygons": 4969,
+   "sourceObjects": [
+    "Anterior region of wrist.l",
+    "Dorsal surfaces of digits of hand.l",
+    "Dorsum of hand.l",
+    "Palmar surfaces of digits of hand.l",
+    "Posterior region of wrist.l",
+    "Radial foveola.l",
+    "Palm.l"
+   ],
+   "bbox": {
+    "min": [
+     0.2236,
+     0.6984,
+     -0.0022
+    ],
+    "max": [
+     0.3399,
+     0.8628,
+     0.1001
+    ]
+   }
+  },
+  {
+   "id": "skin_thigh_right",
+   "type": "skin",
+   "name": "Body surface \u2014 thigh (right)",
+   "region": "Thigh",
+   "side": "right",
+   "triangles": 1636,
+   "sourcePolygons": 1636,
+   "sourceObjects": [
+    "Anterior region of thigh.r",
+    "Femoral triangle.r",
+    "Posterior region of thigh.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.1818,
+     0.4997,
+     -0.1157
+    ],
+    "max": [
+     -0.0015,
+     1.0159,
+     0.0808
+    ]
+   }
+  },
+  {
+   "id": "skin_thigh_left",
+   "type": "skin",
+   "name": "Body surface \u2014 thigh (left)",
+   "region": "Thigh",
+   "side": "left",
+   "triangles": 1636,
+   "sourcePolygons": 1636,
+   "sourceObjects": [
+    "Anterior region of thigh.l",
+    "Femoral triangle.l",
+    "Posterior region of thigh.l"
+   ],
+   "bbox": {
+    "min": [
+     0.0015,
+     0.4997,
+     -0.1157
+    ],
+    "max": [
+     0.1818,
+     1.0159,
+     0.0808
+    ]
+   }
+  },
+  {
+   "id": "skin_lower_leg_right",
+   "type": "skin",
+   "name": "Body surface \u2014 lower leg (right)",
+   "region": "Lower leg",
+   "side": "right",
+   "triangles": 3016,
+   "sourcePolygons": 2732,
+   "sourceObjects": [
+    "Anterior region of ankle.r",
+    "Anterior region of knee.r",
+    "Anterior region of leg.r",
+    "Lateral malleolus.r",
+    "Lateral retromalleolar region.r",
+    "Medial malleolus.r",
+    "Medial retromalleolar region.r",
+    "Popliteal fossa.r",
+    "Posterior region of knee.r",
+    "Posterior region of leg.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.1494,
+     0.0423,
+     -0.1185
+    ],
+    "max": [
+     -0.0191,
+     0.5078,
+     0.0539
+    ]
+   }
+  },
+  {
+   "id": "skin_lower_leg_left",
+   "type": "skin",
+   "name": "Body surface \u2014 lower leg (left)",
+   "region": "Lower leg",
+   "side": "left",
+   "triangles": 3016,
+   "sourcePolygons": 2732,
+   "sourceObjects": [
+    "Anterior region of ankle.l",
+    "Anterior region of knee.l",
+    "Anterior region of leg.l",
+    "Lateral malleolus.l",
+    "Lateral retromalleolar region.l",
+    "Medial malleolus.l",
+    "Medial retromalleolar region.l",
+    "Popliteal fossa.l",
+    "Posterior region of knee.l",
+    "Posterior region of leg.l"
+   ],
+   "bbox": {
+    "min": [
+     0.019,
+     0.0423,
+     -0.1185
+    ],
+    "max": [
+     0.1494,
+     0.5078,
+     0.0539
+    ]
+   }
+  },
+  {
+   "id": "skin_foot_right",
+   "type": "skin",
+   "name": "Body surface \u2014 foot (right)",
+   "region": "Foot",
+   "side": "right",
+   "triangles": 2657,
+   "sourcePolygons": 3114,
+   "sourceObjects": [
+    "Distal transverse arch of foot.r",
+    "Dorsal surfaces of digits of foot.r",
+    "Dorsum of foot.r",
+    "Hallucial eminence.r",
+    "Heel region.r",
+    "Lateral border of foot.r",
+    "Medial border of foot.r",
+    "Medial part of longitudinal arch of foot.r",
+    "Metatarsal region.r",
+    "Plantar surfaces of digits of foot.r",
+    "Proximal transverse arch of foot.r",
+    "Lateral part of longitudinal arch of foot.r",
+    "Sole.r"
+   ],
+   "bbox": {
+    "min": [
+     -0.1495,
+     -0.0004,
+     -0.1088
+    ],
+    "max": [
+     -0.0424,
+     0.092,
+     0.1456
+    ]
+   }
+  },
+  {
+   "id": "skin_foot_left",
+   "type": "skin",
+   "name": "Body surface \u2014 foot (left)",
+   "region": "Foot",
+   "side": "left",
+   "triangles": 2656,
+   "sourcePolygons": 3114,
+   "sourceObjects": [
+    "Distal transverse arch of foot.l",
+    "Dorsal surfaces of digits of foot.l",
+    "Dorsum of foot.l",
+    "Hallucial eminence.l",
+    "Heel region.l",
+    "Lateral border of foot.l",
+    "Medial border of foot.l",
+    "Medial part of longitudinal arch of foot.l",
+    "Metatarsal region.l",
+    "Plantar surfaces of digits of foot.l",
+    "Proximal transverse arch of foot.l",
+    "Lateral part of longitudinal arch of foot.l",
+    "Sole.l"
+   ],
+   "bbox": {
+    "min": [
+     0.0424,
+     -0.0004,
+     -0.1088
+    ],
+    "max": [
+     0.1492,
+     0.0921,
+     0.1459
+    ]
+   }
+  }
+ ]
+}

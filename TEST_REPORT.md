@@ -2,82 +2,130 @@
 
 _Last updated: 2026-12-18_
 
-## Latest verified commands
+## Latest locally verified commands (upgrade working tree)
 
 | Command | Result | Notes |
 |---|---|---|
-| `npm run lint` | **Pass** | ESLint 10.17.0; 0 errors. |
-| `npm run typecheck` | **Pass** | TypeScript strict check including app, lib and e2e. |
-| `npm test` | **Pass** | 5 files, 20 tests: movements (5), concept motions (3), flashcard scheduling (4), rate limiter (2), AI request validation (6). |
-| `npm run test:e2e` | **Pass** | 29 passed, 1 skipped (desktop Chromium skips the mobile-navigation-only test). 30 total across desktop Chromium + Pixel 7 mobile. Runtime ~29s. |
-| `npm run db:validate` | **Pass** | PGlite applies 3 local migrations; 27 public tables all have RLS; public/student/admin, cross-user, answer-key, score-setting, assistant-message and Auth-trigger profile-role bootstrap boundaries verified. Not a full Supabase stack/pgTAP test. |
-| `npm run build` | **Pass** | Next.js 16.5.3 production build. All 15 app routes compile as dynamic/server-rendered plus proxy. |
+| `npm run lint` | **Pass** | ESLint 10.17.0; 0 errors/warnings. |
+| `npm run typecheck` | **Pass** | TypeScript strict check including app, components, lib and e2e. |
+| `npm test` | **Pass** | 8 files, 40 tests (Vitest 5.1.2, ~0.3s): anatomy catalog (7), anatomy motions (5), anatomy viewer tools (5), anatomy viewer state reducer (6), movement catalog/search (5), flashcard scheduling (4), rate limiter (2), AI request validation (6). |
+| `npm run test:e2e` | **Pass** | 35 passed, 1 skipped (36 cases; desktop Chromium skips the mobile-navigation-only test, Pixel 7 mobile passes it). Runtime ~51s. |
+| `npm run build` | **Pass** | Next.js 16.5.3 production build; 18 app routes compile (all dynamic/server-rendered) plus proxy. |
 | `npm audit` | **Pass** | 0 vulnerabilities. |
-| `npm run verify:integrations` | **Pass** | 6/6: environment variable presence, Supabase Auth health `HTTP 200`, `movements` public read `HTTP 200` (0 rows), owner-scoped `learning_events`/`study_plans`/`profiles` denied to anonymous (`HTTP 401`). |
-| `npm run verify:integrations -- --live` | **Pass** | 8/8 including the above plus minimal live Gemini and Rival calls. |
+| `npm run db:validate` | **Pass** | PGlite applies 3 local migrations; 27 public tables all have RLS; public/student/admin, cross-user, answer-key, score-setting, assistant-message and Auth-trigger profile-role bootstrap boundaries verified. Not a full Supabase stack/pgTAP test. |
+| `npm run verify:integrations` | **Pass** | 6/6: env presence (5/5 required), Supabase Auth health `HTTP 200`, `movements` public read `HTTP 200` (0 rows), anonymous reads on `learning_events`/`study_plans`/`profiles` denied (`HTTP 401`). |
+| `npm run verify:integrations -- --live` | **Pass (earlier 2026-12-18)** | 8/8 including minimal live Gemini (`gemini-3.5-flash-lite`, `READY`) and CortexOne Rival A2A (`completed`, `READY`) probes. Not rerun during the final upgrade test pass to avoid extra external AI calls; adapters/endpoints unchanged, prompt changed (see coverage gap below). |
+| Secret scan | **Pass** | 107 project source/public files + 27 `.next/static` files checked for actual values of all 5 configured environment variables: 0 matches. `.env.local` ignored/untracked, mode `0600`. |
 
-## Browser test coverage
+## Browser test coverage (`e2e/learning-flow.spec.ts`)
 
-Playwright runs an isolated project-owned Next dev server on `127.0.0.1:3107` with `reuseExistingServer: false`. It does not touch other local services.
+Playwright runs an isolated project-owned Next dev server on
+`127.0.0.1:3107` with `reuseExistingServer: false`, across desktop Chromium
+and mobile Pixel 7. 18 scenarios × 2 projects = 36 cases; the mobile-drawer
+scenario is skipped on desktop by design (1 skipped).
 
-Covered in `e2e/learning-flow.spec.ts` across desktop Chromium and Pixel 7 mobile:
+- **Dashboard:** hero heading, licensed anatomy studio viewer, explore-library
+  and anatomy-lab links, draft-status and not-medical-advice notices.
+- **Automated accessibility (Axe, `@axe-core/playwright`):** zero critical or
+  serious violations on dashboard light, dashboard dark (after theme toggle),
+  movement library, anatomy lab, login and register.
+- **Keyboard shortcut:** Ctrl+K on the dashboard routes to `/library`
+  (retried to tolerate hydration timing).
+- **Library search:** "palm up" surfaces "Forearm supination" and excludes
+  "Forearm pronation".
+- **Movement detail:** `/movements/knee-extension` shows its specific h1,
+  draft illustration viewer, no desktop side panel duplication, playback dock,
+  source-checked-unreviewed and not-measured-ROM notices, Z-Anatomy /
+  BodyParts3D attribution and license link.
+- **All 8 motion slugs (server HTML):** 200 responses each include their own
+  movement-specific draft description, draft notice, ROM limitation note,
+  Z-Anatomy / BodyParts3D credit and `/licenses/anatomy-license.txt` link.
+- **Detail viewer interactions:** starts in combined "Bones + muscles" mode;
+  timeline slider visible at 0 and scrubs to 40; Play → Pause → Play controls
+  work; switches to Skeleton mode; switches to Side view (`aria-pressed`);
+  Compare toggle shows opposing/reverse-phase description; labels toggle
+  flips `aria-pressed`.
+- **Anatomy lab:** heading, "151 structures", viewer region; X-ray layers mode
+  pill becomes "Transparent"; structure search "deltoid" selects "Deltoid
+  (left)" with shoulder-related draft description; advanced joint focus "Right
+  knee" sets mode pill "Joint focus"; motion select "Shoulder flexion" shows
+  timeline and "Compare: Shoulder extension"; license file request returns 200
+  containing BodyParts3D and CC BY-SA.
+- **Quizzes & viva practice:** page renders h1 and explicit "not implemented
+  yet" / "not yet available" wording.
+- **Guest redirects:** `/study`, `/flashcards`, `/tutor`, `/account` and
+  `/progress` each redirect to `/login?next=<encoded path>` with sign-in
+  heading.
+- **Auth pages:** login and register fields/buttons/links present plus Axe
+  scans; failed/incomplete `/auth/callback` redirects to
+  `/login?error=auth_callback_failed` with alert message.
+- **API auth gates:** unauthenticated `POST /api/ai/chat` and
+  `POST /api/learning-events` return 401 JSON errors.
+- **Mobile navigation (Pixel 7):** opens "Mobile navigation" drawer, clicks
+  "Movement library", lands on `/library` with library heading.
 
-- Guest dashboard content and Axe high-impact scan (light + dark theme).
-- Movement library search by everyday synonym and Axe scan; ⌘/Ctrl+K shortcut opens library; mobile menu navigation.
-- All 8 movement detail routes render their own conceptual motion label, draft disclosure, and viewer disclaimer (`lower leg straightening` etc.).
-- Viewer region/controls: play (timeline advances), side view toggle (`aria-pressed`), disclaimer visible; no "No movement-specific 3D demo yet" heading.
-- Guest redirects for `/study`, `/flashcards`, `/tutor`, `/account` to `/login?next=…`.
-- Login and register pages: expected fields, buttons, links, and Axe scans.
-- Incomplete auth callback `/auth/callback` redirects to `/login?error=auth_callback_failed` with the error message (scoped to `.form-message-error` because Next's route announcer also has `role="alert"`).
-- Unauthenticated `POST /api/ai/chat` and `POST /api/learning-events` return `401` with JSON error messages.
-- Mobile-only navigation test is intentionally skipped on the desktop project (1 skipped).
+## Local visual inspection
 
-## Integration verification detail
+Screenshots captured from the local dev server at desktop, tablet and mobile
+viewports were inspected during the upgrade:
 
-`scripts/verify-integrations.mjs` loads `.env.local` if present, never prints secret values, and performs no writes/migrations.
+- Home dashboard: desktop light (hero, mid sections), desktop dark mode,
+  mobile top.
+- Movement library: desktop, mobile non-drawer and mobile navigation drawer.
+- Movement detail (`/movements/shoulder-abduction`): desktop, tablet, mobile
+  normal play, mobile compare; layout/model framing verified after coordinate
+  and mobile camera fixes.
+- 3D anatomy lab: desktop normal, desktop compare, mobile normal, mobile
+  compare; model fits above dock with zero horizontal overflow and mode/search
+  interactions captured.
+- Login desktop; quizzes & viva practice desktop.
 
-Default mode result (2026-12-18):
+**Limits:** signed-in pages (`/tutor`, `/study`, `/flashcards`, `/progress`,
+`/account`) could not be visually inspected in a signed-in session because no
+confirmed hosted account exists. Full-page screenshots of WebGL pages can
+time out under headless SwiftShader; viewport screenshots and readiness waits
+(`.anatomy-viewer[data-ready="true"]`) were used instead.
 
-- Required variables present: 5/5 (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `RIVAL_AGENT_URL`, `RIVAL_API_KEY`, `GEMINI_API_KEY`); optional present: none.
-- Supabase Auth health: `HTTP 200`.
-- `movements?select=id,slug&limit=1`: `HTTP 200`, 0 rows returned anonymously.
-- `learning_events`, `study_plans`, `profiles` anonymous reads: `HTTP 401` each (expected denial; anon has no table grant).
+## Production smoke checks (post-upgrade deployment)
 
-Live mode additions (`--live`):
+_Pending deployment of the upgrade commit. Verified live checks are recorded
+here and in `DEPLOYMENT.md` after the Production redeploy completes._
 
-- **Gemini:** model `gemini-3.5-flash-lite`; `HTTP 200`; 2 SSE chunks; `totalTokenCount: 9`; reply `READY`.
-- **Rival A2A:** `HTTP 200`; state `completed`; reply `READY`.
+## Prior production smoke checks (commit `c9a2fd4`, superseded)
 
-## Production smoke checks
+The pre-upgrade deployment at <https://physiomotion-ai-nine.vercel.app>
+(`dpl_DZJNvHpULoNZiyGkLTG4BLmu8nrL`, commit `c9a2fd4`) returned 200 for public
+routes, 307 guest redirects for protected routes, 401 JSON for unauthenticated
+AI/learning-event APIs, and 0 secret matches in client assets.
 
-Verified against <https://physiomotion-ai-nine.vercel.app> after the Vercel Production deployment (`dpl_DZJNvHpULoNZiyGkLTG4BLmu8nrL`, commit `c9a2fd4`):
+## Hosted Supabase checks (read-only, earlier on 2026-12-18)
 
-| Request | Observed |
-|---|---|
-| `GET /` | 200, app HTML with title `PhysioMotion AI — Movement learning studio` |
-| `GET /library` | 200 |
-| `GET /login`, `/register`, `/forgot-password` | 200 |
-| `GET /movements/knee-extension` | 200; contains `Lower leg straightening` and `not been source-checked` |
-| `GET /study`, `/tutor`, `/flashcards`, `/account` | 307 to `/login?next=%2F...` |
-| `GET /reset-password` (signed out) | 307 to `/forgot-password` |
-| `GET /auth/callback` | 307 to `/login?error=auth_callback_failed` |
-| `POST /api/ai/chat` (unauthenticated) | 401 `{"error":"Sign in to use the AI study partner."}` |
-| `POST /api/learning-events` (unauthenticated) | 401 `{"error":"Sign in to record learning activity."}` |
-
-Secret scan: 83 tracked files, `.next/static`, and 11 production JS/CSS assets checked for the actual values of all five configured environment variables (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `RIVAL_AGENT_URL`, `RIVAL_API_KEY`, `GEMINI_API_KEY`): 0 matches. `.env.local` untracked, ignored, mode `0600`.
-
-## Hosted Supabase checks (read-only)
-
-- `list_migrations`: 3 applied migrations (`20261217215333_foundation`, `20261217215619_harden_content_policies_and_fk_indexes`, `20261217220002_auth_profile_bootstrap`).
-- SQL catalog check: 27 public tables, 27 with RLS enabled; row counts 0 for `auth.users`, `profiles`, `movements`, `study_plans`, `flashcards`, `learning_events`, `ai_messages`.
-- `GET /auth/v1/settings`: email provider enabled, signup enabled, `mailer_autoconfirm: false`.
-- Security advisors: 2 WARN findings for `public.rls_auto_enable()` (platform event-trigger helper, `SECURITY DEFINER`, executable by `anon` and `authenticated`). Recorded as an open remediation item; not changed because hosted MCP is read-only.
+- `list_migrations`: 3 applied migrations.
+- SQL catalog: 27 public tables, 27 with RLS enabled; row counts 0 for auth and
+  application tables.
+- `GET /auth/v1/settings`: email provider enabled, signup enabled,
+  `mailer_autoconfirm: false`.
+- Security advisors: 2 WARN findings for platform helper
+  `public.rls_auto_enable()` executable by `anon`/`authenticated`; recorded as
+  open remediation, not changed because hosted MCP is read-only.
 
 ## Environment and coverage limits
 
-- No confirmed hosted auth user/inbox was available. Therefore browser tests only cover guest states; signed-in server components/actions, persistence, and authenticated `/api/ai/chat` for Gemini and Rival are **not verified end-to-end**.
-- Production confirmation/reset email links were not sent/received; Supabase Auth production redirect URL configuration still needs owner verification.
-- PGlite uses a disposable PostgreSQL-compatible database with a minimal mocked `auth.uid()`/`auth.users`; it does not replace Supabase local stack, PostgREST, Auth, or pgTAP. Docker/psql are not installed.
-- R3F emits an upstream `THREE.Clock` deprecation warning during `next dev`; viewer functionality and tests pass.
-- No content or animation has source/license or qualified clinical review.
-- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` is designed for client use; RLS/grants restrict rows. The remaining provider credentials stay server-side and are not present in client bundles.
+- No confirmed hosted auth user/inbox was available. Therefore browser tests
+  cover guest states only; signed-in server components/actions, persistence,
+  and authenticated `/api/ai/chat` for Gemini and Rival (including AI viewer
+  tool commands) are **not verified end-to-end**.
+- Production confirmation/reset email links were not sent/received; Supabase
+  Auth production redirect URL configuration still needs owner verification.
+- PGlite uses a disposable PostgreSQL-compatible database with mocked
+  `auth.uid()`/`auth.users`; it is not a substitute for the full Supabase stack
+  or pgTAP. Docker/psql are not installed.
+- R3F emits an upstream `THREE.Clock` deprecation warning during `next dev`;
+  viewer functionality and tests pass.
+- No anatomy/motion content has source-checked review or qualified clinical
+  review; anatomy geometry license/attribution is documented (CC BY-SA 4.0).
+- Provider availability indicators in `/tutor` reflect server environment
+  configuration presence only; they are not live provider health checks.
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` is designed for client use; RLS and
+  grants restrict rows. Server-only provider credentials are absent from
+  client bundles per the secret scan.

@@ -1,24 +1,46 @@
-import { ArrowUpRight, Bookmark, CircleDot } from "lucide-react";
+import { ArrowUpRight, CircleDot } from "lucide-react";
 import Link from "next/link";
+import { InteractiveCard } from "@/components/interactive-card";
 import type { MovementRecord } from "@/lib/movements";
 
-const accents = ["mint", "violet", "peach", "blue"];
+const accents = ["mint", "teal", "aqua", "sky"];
 
 export function MovementCard({ movement, index = 0 }: { movement: MovementRecord; index?: number }) {
   return (
-    <article className="movement-card">
-      <Link className={`movement-card-art art-${accents[index % accents.length]}`} href={`/movements/${movement.slug}`} aria-label={`Open ${movement.name}`}>
-        <div className="art-grid" />
-        <div className="art-joint"><span className="art-joint-core" /><span className="art-bone art-bone-a" /><span className="art-bone art-bone-b" /></div>
+    <InteractiveCard as="article" className="movement-card" maxTilt={3.5} lift={5}>
+      <Link
+        className={`movement-card-art art-${accents[index % accents.length]}`}
+        href={`/movements/${movement.slug}`}
+      >
+        <span className="sr-only">Open {movement.name}</span>
+        <span className="art-grid" aria-hidden="true" />
+        <span className="art-glow" aria-hidden="true" />
+        <span className="art-ring" aria-hidden="true" />
+        <span className="art-ring art-ring-small" aria-hidden="true" />
+        <span className="art-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
         <span className="art-region">{movement.region}</span>
-        <span className="art-open"><ArrowUpRight size={17} /></span>
+        <span className="art-open" aria-hidden="true">
+          <ArrowUpRight size={17} />
+        </span>
       </Link>
       <div className="movement-card-copy">
-        <div className="movement-card-meta"><span><CircleDot size={12} /> {movement.category}</span><button aria-label={`Save ${movement.name} (not available in preview)`} title="Bookmarks are not available in this local preview" className="bookmark-button" disabled><Bookmark size={16} /></button></div>
-        <Link href={`/movements/${movement.slug}`} className="movement-card-title">{movement.name}</Link>
+        <div className="movement-card-meta">
+          <span>
+            <CircleDot size={13} aria-hidden="true" /> {movement.category}
+          </span>
+          <span className="movement-card-plane">{movement.plane?.split(" (")[0] ?? "Plane pending"}</span>
+        </div>
+        <Link href={`/movements/${movement.slug}`} className="movement-card-title">
+          {movement.name}
+        </Link>
         <p>{movement.shortDescription}</p>
-        <span className="draft-chip">Draft · source review pending</span>
+        <div className="movement-card-footer">
+          <span className="draft-chip">Draft · review pending</span>
+          <span className="movement-card-cta">
+            View movement <ArrowUpRight size={14} aria-hidden="true" />
+          </span>
+        </div>
       </div>
-    </article>
+    </InteractiveCard>
   );
 }

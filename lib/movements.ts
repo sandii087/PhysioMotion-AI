@@ -9,15 +9,16 @@ export type MovementRecord = {
   plane: string | null;
   synonyms: string[];
   contentStatus: "draft" | "reviewed" | "published";
-  animationStatus: "none" | "conceptual-only" | "reviewed";
+  animationStatus: "none" | "anatomical-draft" | "reviewed";
   muscles: string[];
   sources: string[];
 };
 
 // Starter vocabulary only. These records are drafts pending source review.
-// Conceptual motion mappings live in lib/movement-motion.ts as schematic
-// joint diagrams only. Neither the descriptions nor the viewer are clinical
-// validation, measured ranges of motion, or reviewed animations.
+// Movement-specific animations use the licensed Z-Anatomy / BodyParts3D model
+// through a draft rigid-segment rig (lib/anatomy-motions.ts). They are
+// educational illustrations, not measured ranges of motion or clinically
+// reviewed guidance.
 export const movements: MovementRecord[] = [
   {
     id: "movement-001",
@@ -30,9 +31,9 @@ export const movements: MovementRecord[] = [
     plane: "Frontal plane (introductory description; review pending)",
     synonyms: ["arm abduction", "lateral arm raise"],
     contentStatus: "draft",
-    animationStatus: "conceptual-only",
-    muscles: [],
-    sources: [],
+    animationStatus: "anatomical-draft",
+    muscles: ["Deltoid (acromial part emphasised)", "Supraspinatus", "Trapezius (scapular contributor)"],
+    sources: ["Anatomy geometry: Z-Anatomy / BodyParts3D (CC BY-SA 4.0). The muscle-role mapping is an unreviewed draft, not a cited clinical source."],
   },
   {
     id: "movement-002",
@@ -45,9 +46,9 @@ export const movements: MovementRecord[] = [
     plane: "Sagittal plane (introductory description; review pending)",
     synonyms: ["forward arm raise"],
     contentStatus: "draft",
-    animationStatus: "conceptual-only",
-    muscles: [],
-    sources: [],
+    animationStatus: "anatomical-draft",
+    muscles: ["Deltoid (clavicular part emphasised)", "Pectoralis major (clavicular head)", "Coracobrachialis", "Biceps brachii"],
+    sources: ["Anatomy geometry: Z-Anatomy / BodyParts3D (CC BY-SA 4.0). The muscle-role mapping is an unreviewed draft, not a cited clinical source."],
   },
   {
     id: "movement-003",
@@ -60,9 +61,9 @@ export const movements: MovementRecord[] = [
     plane: "Sagittal plane (introductory description; review pending)",
     synonyms: ["bend the elbow"],
     contentStatus: "draft",
-    animationStatus: "conceptual-only",
-    muscles: [],
-    sources: [],
+    animationStatus: "anatomical-draft",
+    muscles: ["Biceps brachii", "Brachialis", "Brachioradialis"],
+    sources: ["Anatomy geometry: Z-Anatomy / BodyParts3D (CC BY-SA 4.0). The muscle-role mapping is an unreviewed draft, not a cited clinical source."],
   },
   {
     id: "movement-004",
@@ -75,9 +76,9 @@ export const movements: MovementRecord[] = [
     plane: null,
     synonyms: ["palm down rotation"],
     contentStatus: "draft",
-    animationStatus: "conceptual-only",
-    muscles: [],
-    sources: [],
+    animationStatus: "anatomical-draft",
+    muscles: ["Pronator teres", "Pronator quadratus"],
+    sources: ["Anatomy geometry: Z-Anatomy / BodyParts3D (CC BY-SA 4.0). The muscle-role mapping is an unreviewed draft, not a cited clinical source."],
   },
   {
     id: "movement-005",
@@ -90,9 +91,9 @@ export const movements: MovementRecord[] = [
     plane: null,
     synonyms: ["palm up rotation"],
     contentStatus: "draft",
-    animationStatus: "conceptual-only",
-    muscles: [],
-    sources: [],
+    animationStatus: "anatomical-draft",
+    muscles: ["Supinator", "Biceps brachii"],
+    sources: ["Anatomy geometry: Z-Anatomy / BodyParts3D (CC BY-SA 4.0). The muscle-role mapping is an unreviewed draft, not a cited clinical source."],
   },
   {
     id: "movement-006",
@@ -105,9 +106,9 @@ export const movements: MovementRecord[] = [
     plane: "Sagittal plane (introductory description; review pending)",
     synonyms: ["raise the thigh", "hip bend"],
     contentStatus: "draft",
-    animationStatus: "conceptual-only",
-    muscles: [],
-    sources: [],
+    animationStatus: "anatomical-draft",
+    muscles: ["Psoas major", "Iliacus", "Rectus femoris", "Sartorius", "Tensor fasciae latae"],
+    sources: ["Anatomy geometry: Z-Anatomy / BodyParts3D (CC BY-SA 4.0). The muscle-role mapping is an unreviewed draft, not a cited clinical source."],
   },
   {
     id: "movement-007",
@@ -120,9 +121,9 @@ export const movements: MovementRecord[] = [
     plane: "Sagittal plane (introductory description; review pending)",
     synonyms: ["straighten the knee"],
     contentStatus: "draft",
-    animationStatus: "conceptual-only",
-    muscles: [],
-    sources: [],
+    animationStatus: "anatomical-draft",
+    muscles: ["Rectus femoris", "Vastus lateralis", "Vastus medialis", "Vastus intermedius"],
+    sources: ["Anatomy geometry: Z-Anatomy / BodyParts3D (CC BY-SA 4.0). The muscle-role mapping is an unreviewed draft, not a cited clinical source."],
   },
   {
     id: "movement-008",
@@ -135,9 +136,9 @@ export const movements: MovementRecord[] = [
     plane: "Sagittal plane (introductory description; review pending)",
     synonyms: ["toes toward shin", "ankle flexion"],
     contentStatus: "draft",
-    animationStatus: "conceptual-only",
-    muscles: [],
-    sources: [],
+    animationStatus: "anatomical-draft",
+    muscles: ["Tibialis anterior"],
+    sources: ["Anatomy geometry: Z-Anatomy / BodyParts3D (CC BY-SA 4.0). The muscle-role mapping is an unreviewed draft, not a cited clinical source."],
   },
 ];
 

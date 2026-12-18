@@ -1,20 +1,26 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { AppShell } from "@/components/app-shell";
 import { getSessionUser } from "@/lib/auth";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: "PhysioMotion AI — Movement learning studio",
-  description: "An interactive learning space for understanding physiotherapy movement terminology.",
+  description:
+    "Explore licensed 3D anatomy, draft movement illustrations and study tools for physiotherapy movement vocabulary. Educational prototype, not medical advice.",
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const user = await getSessionUser();
+  const [user, cookieStore] = await Promise.all([getSessionUser(), cookies()]);
+  const initialTheme = cookieStore.get("physiomotion-theme")?.value === "dark" ? "dark" : "light";
+  const initialCollapsed = cookieStore.get("physiomotion-nav-collapsed")?.value === "1";
 
   return (
-    <html lang="en" data-theme="light" data-scroll-behavior="smooth">
+    <html lang="en" data-theme={initialTheme} data-scroll-behavior="smooth">
       <body>
-        <AppShell user={user}>{children}</AppShell>
+        <AppShell user={user} initialTheme={initialTheme} initialCollapsed={initialCollapsed}>
+          {children}
+        </AppShell>
       </body>
     </html>
   );

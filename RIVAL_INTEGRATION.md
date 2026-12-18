@@ -28,16 +28,16 @@ The script reports only status/state/reply preview and never prints the API key.
 ## What is and is not verified
 
 - **Verified:** credential validity, host reachability, A2A v0.3 request format, response envelope, reply extraction path, and blocking behavior via the direct probe.
-- **Not yet verified:** `/api/ai/chat` with `provider: "rival"` through the signed-in web route (auth gate, rate limiter, and system-prompt assembly are untested end-to-end with a confirmed account). The same request shape is used in `askRival`, but this remains an end-to-end verification gap.
-- **Not implemented:** Rival streaming, Rival tool execution, database access for the agent, or chat transcript persistence.
+- **Not yet verified:** `/api/ai/chat` with `provider: "rival"` through the signed-in web route (auth gate, rate limiter, and system-prompt assembly are untested end-to-end with a confirmed account). The upgraded system prompt also offers a client-side viewer tool protocol (`[[viewer:{...}]]`) that the client validates and strips before display; Rival's adherence to that protocol is untested end-to-end. The same request shape is used in `askRival`, but this remains an end-to-end verification gap.
+- **Not implemented:** Rival streaming, upstream Rival tool execution, database access for the agent, or chat transcript persistence.
 
 ## Security boundary
 
 - Adapter is `server-only`; `RIVAL_API_KEY` and `RIVAL_AGENT_URL` are non-`NEXT_PUBLIC_` Vercel environment variables (Development/Preview/Production) and never reach the browser.
 - Only the approved HTTPS host is accepted; config errors return 503 without URL/key details.
-- The prompt includes only the 8 local draft movement terms and the learner's session transcript; no private user data, patient data, or database access is provided. The system prompt forbids diagnosis/treatment, invented citations/ranges, and requests for health information.
+- The prompt includes the 8 local draft movement terms, curated anatomy structure IDs, draft motion notes/limitations and the learner's session transcript; no patient data, medical records or database access are provided to the agent. The system prompt forbids diagnosis/treatment, invented citations/ranges, and requests for health information.
 - Rate limiting: `/api/ai/chat` enforces auth plus an in-memory per-user 12 requests/minute limiter (resets on cold start; see `SECURITY.md`).
-- Rival output is treated as untrusted text and rendered as plain text in the chat UI (no HTML injection), and never used to call tools.
+- Rival output is treated as untrusted text and rendered as plain text in the chat UI (no HTML injection). It is never granted upstream tool execution or database access; viewer control commands (`[[viewer:{...}]]`) in model text are validated client-side against fixed action/structure/muscle ID allowlists in `lib/anatomy-tools.ts` and can only update local viewer state.
 
 ## Remaining requirements
 

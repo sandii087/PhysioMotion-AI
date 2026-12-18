@@ -1,0 +1,61 @@
+PhysioMotion AI — Anatomy asset attribution and license notice
+===============================================================
+
+Asset files
+-----------
+- public/models/anatomy.glb (curated, decimated 3D human anatomy derivative)
+- public/models/anatomy-manifest.json (structure index generated alongside the GLB)
+
+Source works
+------------
+1. Z-Anatomy — The libre 3D atlas of anatomy
+   Source file used: Startup.blend (Z-Anatomy model release)
+   Repository: https://github.com/Z-Anatomy/Models-of-human-anatomy
+   Archive record: https://zenodo.org/records/4953712 (Zenodo record 4953712)
+   License: Creative Commons Attribution-ShareAlike 4.0 International
+            (CC BY-SA 4.0) — https://creativecommons.org/licenses/by-sa/4.0/
+
+2. BodyParts3D — The Database Center for Life Science (DBCLS), Japan
+   Download and license information:
+   https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html
+   License: Creative Commons Attribution-ShareAlike 2.1 Japan
+            (CC BY-SA 2.1 Japan)
+
+Required attribution
+--------------------
+BodyParts3D — The Database Center for Life Science — CC BY-SA 2.1 Japan.
+Z-Anatomy — The libre 3D atlas of anatomy — CC BY-SA 4.0.
+
+License of this derivative
+--------------------------
+Because the curated model is derived from Z-Anatomy (which in turn derives from
+BodyParts3D), the derivative anatomy asset in this repository is distributed
+under Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0).
+You may share and adapt the asset, including commercially, provided you give
+appropriate credit, indicate if changes were made, link to the license, and
+distribute your contributions under the same license.
+
+Modifications made for PhysioMotion AI
+--------------------------------------
+- Selected a curated subset of 151 structures (bones, selected skeletal muscles,
+  selected ligaments, the calcaneal tendon and grouped body-surface patches)
+  from the source Blender atlas using scripts/anatomy/build_anatomy_asset.py.
+- Decimated meshes to reduce file size for web and mobile delivery.
+- Replaced source materials with simple named materials for study rendering.
+- Grouped body-surface patches into 13 articulated skin segments.
+- Centered the model vertically and exported as glTF binary (anatomy.glb) with
+  a JSON manifest of structure names, types, regions and bounding boxes.
+- No anatomical geometry was invented or added; no source asset with a
+  non-compatible license (such as CC BY-NC material) was included.
+
+Use in PhysioMotion AI
+----------------------
+The licensed geometry is shown in a draft educational viewer with draft
+rigid-segment motion illustrations and general study notes. The anatomy content,
+muscle-role mappings and motion arcs have NOT been reviewed by a qualified
+clinician or anatomy educator and are not medical advice, diagnosis or treatment
+guidance. Motion arcs are presentational rig choices, not measured ranges of
+motion.
+
+Source-checking and clinical review remain pending. Verify anatomy details in a
+trusted anatomy text before relying on them.

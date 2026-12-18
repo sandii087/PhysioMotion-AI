@@ -2,10 +2,16 @@ import { describe, expect, it } from "vitest";
 import { getMovementBySlug, movements, searchMovements } from "./movements";
 
 describe("movement catalog helpers", () => {
-  it("returns the starter records as drafts with no unsupported validation claims", () => {
+  it("keeps every starter record as an unreviewed draft with honest licensing notes", () => {
     expect(movements.length).toBeGreaterThan(0);
     expect(movements.every((movement) => movement.contentStatus === "draft")).toBe(true);
-    expect(movements.every((movement) => movement.sources.length === 0)).toBe(true);
+    expect(movements.every((movement) => movement.animationStatus === "anatomical-draft")).toBe(true);
+    for (const movement of movements) {
+      expect(movement.sources.length, `${movement.slug} should cite its anatomy source`).toBeGreaterThan(0);
+      const joined = movement.sources.join(" ").toLowerCase();
+      expect(joined).toContain("cc by-sa");
+      expect(joined).toContain("unreviewed draft");
+    }
   });
 
   it("searches movement names and synonyms case-insensitively", () => {

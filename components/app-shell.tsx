@@ -3,16 +3,18 @@
 import {
   Activity,
   BookOpen,
+  CalendarDays,
   ChevronDown,
   CircleHelp,
-  Compass,
   Home,
   Layers,
   ListChecks,
+  Lock,
   LogIn,
   LogOut,
   Menu,
   Moon,
+  Rotate3D,
   Search,
   Settings2,
   Sparkles,
@@ -21,21 +23,66 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { signOutAction } from "@/app/auth/actions";
+import { PageTransition } from "@/components/page-transition";
 import type { SessionUser } from "@/lib/auth-types";
 
-const learningNavigation = [
-  { label: "Overview", href: "/", icon: Home },
-  { label: "Movement library", href: "/library", icon: BookOpen },
-  { label: "3D movement lab", href: "/movements/shoulder-abduction", icon: Compass },
+type NavItem = {
+  label: string;
+  href: string;
+  icon: typeof Home;
+  requiresAuth?: boolean;
+  soon?: boolean;
+  match?: string[];
+};
+
+type NavSection = {
+  caption: string;
+  items: NavItem[];
+};
+
+const navigation: NavSection[] = [
+  {
+    caption: "Learn",
+    items: [
+      { label: "Overview", href: "/", icon: Home },
+      { label: "Movement library", href: "/library", icon: BookOpen, match: ["/library", "/movements"] },
+      { label: "3D anatomy lab", href: "/anatomy", icon: Rotate3D },
+    ],
+  },
+  {
+    caption: "Practice",
+    items: [
+      { label: "AI study partner", href: "/tutor", icon: Sparkles, requiresAuth: true },
+      { label: "Flashcards", href: "/flashcards", icon: Layers, requiresAuth: true },
+      { label: "Quizzes & viva practice", href: "/quiz-viva", icon: CircleHelp, soon: true },
+    ],
+  },
+  {
+    caption: "Plan",
+    items: [
+      { label: "Study planner", href: "/study", icon: CalendarDays, requiresAuth: true },
+      { label: "Learning progress", href: "/progress", icon: ListChecks, requiresAuth: true },
+      { label: "Account settings", href: "/account", icon: Settings2, requiresAuth: true },
+    ],
+  },
 ];
 
-const practiceNavigation = [
-  { label: "AI study partner", href: "/tutor", icon: Sparkles },
-  { label: "Flashcards", href: "/flashcards", icon: Layers },
-  { label: "Study planner", href: "/study", icon: ListChecks },
+const routeLabels: Array<[string, string]> = [
+  ["/library", "Movement library"],
+  ["/movements", "Movement detail"],
+  ["/anatomy", "3D anatomy lab"],
+  ["/tutor", "AI study partner"],
+  ["/flashcards", "Flashcards"],
+  ["/study", "Study planner"],
+  ["/progress", "Learning progress"],
+  ["/account", "Account settings"],
+  ["/quiz-viva", "Quizzes & viva practice"],
+  ["/", "Overview"],
 ];
+
+const AUTH_ROUTES = ["/login", "/register", "/forgot-password", "/reset-password"];
 
 function displayNameFor(user: SessionUser) {
   if (user.displayName) return user.displayName;
@@ -47,15 +94,75 @@ function initialFor(value: string) {
   return value.trim().charAt(0).toLocaleUpperCase() || "S";
 }
 
-export function AppShell({ children, user }: { children: ReactNode; user: SessionUser | null }) {
-  const pathname = usePathname();
+function routeLabelFor(pathname: string) {
+  if (pathname.startsWith("/movements/")) return "Movement detail";
+  const match = routeLabels.find(([prefix]) => prefix !== "/" && (pathname === prefix || pathname.startsWith(`${prefix}/`)));
+  return match?.[1] ?? "Overview";
+}
+
+function isItemActive(item: NavItem, pathname: string) {
+  if (item.href === "/") return pathname === "/";
+  if (item.match?.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))) return true;
+  return pathname === item.href || pathname.startsWith(`${item.href}/`);
+}
+
+function persistPreference(name: string, value: string) {
+  try {
+    window.localStorage.setItem(name, value);
+  } catch {
+    // Storage can be unavailable in hardened browsing modes.
+  }
+  document.cookie = `${name}=${encodeURIComponent(value)}; path=/; max-age=31536000; samesite=lax`;
+}
+
+export function AppShell({
+  children,
+  user,
+  initialTheme = "light",
+  initialCollapsed = false,
+}: {
+  children: ReactNode;
+  user: SessionUser | null;
+  initialTheme?: "light" | "dark";
+  initialCollapsed?: boolean;
+}) {
+  const pathname = usePathname() || "/";
   const router = useRouter();
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [darkMode, setDarkMode] = useState(false);
+  const [mobilePath, setMobilePath] = useState<string | null>(null);
+  const mobileOpen = mobilePath === pathname;
+  const setMobileOpen = (open: boolean) => setMobilePath(open ? pathname : null);
+  const [collapsed, setCollapsed] = useState(initialCollapsed);
+  const [theme, setTheme] = useState<"light" | "dark">(initialTheme);
+  const mobileCloseRef = useRef<HTMLButtonElement | null>(null);
+
+  const isAuthRoute = AUTH_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`));
+  const accountLabel = user ? displayNameFor(user) : "Guest learner";
+  const workspaceLabel = user ? (user.role === "content_admin" ? "Content admin" : "Student workspace") : "Guest preview";
 
   useEffect(() => {
-    document.documentElement.dataset.theme = darkMode ? "dark" : "light";
-  }, [darkMode]);
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
+  }, [theme]);
+
+  function changeTheme(next: "light" | "dark") {
+    persistPreference("physiomotion-theme", next);
+    setTheme(next);
+  }
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    mobileCloseRef.current?.focus();
+    function handleKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setMobilePath(null);
+    }
+    window.addEventListener("keydown", handleKey);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKey);
+    };
+  }, [mobileOpen]);
 
   useEffect(() => {
     function handleShortcut(event: KeyboardEvent) {
@@ -68,124 +175,301 @@ export function AppShell({ children, user }: { children: ReactNode; user: Sessio
     return () => window.removeEventListener("keydown", handleShortcut);
   }, [router]);
 
-  const accountLabel = user ? displayNameFor(user) : "Guest learner";
-  const workspaceLabel = user ? (user.role === "content_admin" ? "Content admin" : "Student workspace") : "Guest preview";
+  function toggleCollapsed() {
+    setCollapsed((current) => {
+      const next = !current;
+      persistPreference("physiomotion-nav-collapsed", next ? "1" : "0");
+      return next;
+    });
+  }
 
-  const sidebar = (
-    <>
-      <Link className="brand-lockup" href="/" onClick={() => setMobileOpen(false)}>
-        <span className="brand-mark"><Activity size={21} strokeWidth={2.4} /></span>
-        <span className="brand-copy"><strong>physiomotion</strong><small>AI learning studio</small></span>
-      </Link>
-
-      <div className="workspace-switcher">
-        <span className="workspace-avatar">{initialFor(accountLabel)}</span>
-        <span className="workspace-copy">
-          <strong>{workspaceLabel}</strong>
-          <small>{user ? "Signed in" : "Sign in to save progress"}</small>
-        </span>
-        <ChevronDown size={15} aria-hidden="true" />
-      </div>
-
-      <nav className="side-nav" aria-label="Main navigation">
-        <p className="nav-caption">LEARN</p>
-        {learningNavigation.map(({ label, href, icon: Icon }) => {
-          const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
-          return (
-            <Link
-              aria-current={active ? "page" : undefined}
-              className={`nav-link${active ? " active" : ""}`}
-              href={href}
-              key={href}
-              onClick={() => setMobileOpen(false)}
-            >
-              <Icon size={18} strokeWidth={1.8} />
-              <span>{label}</span>
-              {label === "3D movement lab" && <span className="nav-live-dot" aria-label="Concept preview available" />}
-            </Link>
-          );
-        })}
-
-        <p className="nav-caption nav-caption-spaced">YOUR PRACTICE</p>
-        {practiceNavigation.map(({ label, href, icon: Icon }) => {
-          const active = pathname.startsWith(href);
-          return (
-            <Link
-              aria-current={active ? "page" : undefined}
-              className={`nav-link${active ? " active" : ""}`}
-              href={href}
-              key={href}
-              onClick={() => setMobileOpen(false)}
-            >
-              <Icon size={18} strokeWidth={1.8} />
-              <span>{label}</span>
-              {!user && <span className="soon-label" aria-hidden="true">SIGN IN</span>}
-            </Link>
-          );
-        })}
+  function renderNav(onNavigate?: () => void) {
+    return (
+      <nav className="dock-nav" aria-label="Main navigation">
+        {navigation.map((section) => (
+          <div className="nav-section" key={section.caption}>
+            <p className="nav-caption">{section.caption}</p>
+            <ul>
+              {section.items.map((item) => {
+                const Icon = item.icon;
+                if (item.soon) {
+                  return (
+                    <li key={item.href}>
+                      <span
+                        className="nav-link nav-link-soon"
+                        role="link"
+                        aria-disabled="true"
+                        title="Quizzes & viva practice — coming soon"
+                      >
+                        <Icon size={19} strokeWidth={1.8} aria-hidden="true" />
+                        <span className="nav-label">{item.label}</span>
+                        <span className="soon-label">Soon</span>
+                      </span>
+                    </li>
+                  );
+                }
+                const active = isItemActive(item, pathname);
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      className={`nav-link${active ? " active" : ""}`}
+                      aria-current={active ? "page" : undefined}
+                      aria-label={collapsed && !mobileOpen ? item.label : undefined}
+                      title={collapsed ? item.label : undefined}
+                      onClick={onNavigate}
+                    >
+                      <Icon size={19} strokeWidth={1.8} aria-hidden="true" />
+                      <span className="nav-label">{item.label}</span>
+                      {item.requiresAuth && !user && (
+                        <Lock className="nav-lock" size={13} aria-label="Sign in required" />
+                      )}
+                      {active && <span className="nav-active-dot" aria-hidden="true" />}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
       </nav>
+    );
+  }
 
-      <div className="sidebar-bottom">
-        <div className="sidebar-note">
-          <div className="sidebar-note-icon"><CircleHelp size={17} /></div>
-          <div><strong>Learning, not diagnosis</strong><p>For educational use only.</p></div>
-        </div>
-        {user ? (
+  function renderProfile(onNavigate?: () => void) {
+    if (user) {
+      return (
+        <div className="dock-profile">
           <div className="profile-row">
             <div className="profile-avatar">{initialFor(accountLabel)}</div>
             <div className="profile-copy">
               <strong>{accountLabel}</strong>
               <small>{user.email ?? "Signed in"}</small>
             </div>
-            <Link className="profile-settings" href="/account" aria-label="Account settings"><Settings2 size={17} /></Link>
+            <Link className="profile-settings" href="/account" aria-label="Account settings" onClick={onNavigate}>
+              <Settings2 size={17} />
+            </Link>
             <form action={signOutAction}>
-              <button className="profile-signout" type="submit" aria-label="Sign out" title="Sign out"><LogOut size={16} /></button>
+              <button className="profile-signout" type="submit" aria-label="Sign out" title="Sign out">
+                <LogOut size={16} />
+              </button>
             </form>
           </div>
-        ) : (
-          <div className="profile-row">
-            <div className="profile-avatar">G</div>
-            <div className="profile-copy"><strong>Guest learner</strong><small>Progress is not saved</small></div>
-            <Link className="profile-settings" href="/login" aria-label="Sign in"><LogIn size={17} /></Link>
+          <p className="dock-workspace">{workspaceLabel} · signed in</p>
+        </div>
+      );
+    }
+    return (
+      <div className="dock-profile">
+        <div className="profile-row">
+          <div className="profile-avatar">G</div>
+          <div className="profile-copy">
+            <strong>Guest learner</strong>
+            <small>Progress is not saved</small>
           </div>
-        )}
+          <Link className="profile-settings" href="/login" aria-label="Sign in" onClick={onNavigate}>
+            <LogIn size={17} />
+          </Link>
+        </div>
+        <Link className="dock-signin-link" href="/login" onClick={onNavigate}>
+          Sign in to save progress
+        </Link>
       </div>
-    </>
-  );
+    );
+  }
+
+  function renderBrand(onNavigate?: () => void) {
+    return (
+      <Link className="brand-lockup" href="/" onClick={onNavigate}>
+        <span className="brand-mark" aria-hidden="true">
+          <Activity size={21} strokeWidth={2.4} />
+        </span>
+        <span className="brand-copy">
+          <strong>physiomotion</strong>
+          <small>AI anatomy studio</small>
+        </span>
+      </Link>
+    );
+  }
+
+  if (isAuthRoute) {
+    return (
+      <div className="app-frame app-frame-auth">
+        <a className="skip-link" href="#main">
+          Skip to main content
+        </a>
+        <div className="ambient-field" aria-hidden="true">
+          <span className="ambient-orb orb-one" />
+          <span className="ambient-orb orb-two" />
+          <span className="ambient-orb orb-three" />
+        </div>
+        <header className="auth-topbar">
+          {renderBrand()}
+          <div className="auth-topbar-actions">
+            <span className="preview-badge">
+              <span aria-hidden="true" /> Educational prototype
+            </span>
+            <button
+              className="icon-button theme-toggle"
+              type="button"
+              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+              onClick={() => changeTheme(theme === "dark" ? "light" : "dark")}
+            >
+              {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
+          </div>
+        </header>
+        <main className="auth-page-content" id="main">
+          <PageTransition>{children}</PageTransition>
+        </main>
+        <footer className="app-footer app-footer-auth">
+          <span>PhysioMotion AI</span>
+          <span>Educational prototype · not medical advice</span>
+        </footer>
+      </div>
+    );
+  }
 
   return (
-    <div className="app-frame">
-      <a className="sr-only skip-link" href="#main">Skip to main content</a>
-      <aside className="desktop-sidebar">{sidebar}</aside>
-      {mobileOpen && <button className="mobile-scrim" aria-label="Close navigation" onClick={() => setMobileOpen(false)} />}
-      <aside className={`mobile-sidebar${mobileOpen ? " mobile-sidebar-open" : ""}`} aria-label="Mobile navigation">
-        <button className="mobile-close icon-button" aria-label="Close navigation" onClick={() => setMobileOpen(false)}><X size={20} /></button>
-        {sidebar}
+    <div className={`app-frame${collapsed ? " nav-collapsed" : ""}`}>
+      <a className="skip-link" href="#main">
+        Skip to main content
+      </a>
+      <div className="ambient-field" aria-hidden="true">
+        <span className="ambient-orb orb-one" />
+        <span className="ambient-orb orb-two" />
+        <span className="ambient-orb orb-three" />
+      </div>
+
+      <aside className="desktop-dock glass-panel" aria-label="Primary sidebar">
+        <div className="dock-head">
+          {renderBrand()}
+          <button
+            className="dock-collapse icon-button"
+            type="button"
+            aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
+            title={collapsed ? "Expand navigation" : "Collapse navigation"}
+            onClick={toggleCollapsed}
+          >
+            <ChevronDown size={17} className={collapsed ? "collapse-icon collapse-icon-reversed" : "collapse-icon"} />
+          </button>
+        </div>
+        <div className="dock-workspace-chip">
+          <span className="workspace-avatar">{initialFor(accountLabel)}</span>
+          <span className="workspace-copy">
+            <strong>{workspaceLabel}</strong>
+            <small>{user ? "Signed in" : "Sign in to save progress"}</small>
+          </span>
+        </div>
+        {renderNav()}
+        <div className="dock-bottom">
+          <div className="sidebar-note">
+            <div className="sidebar-note-icon">
+              <CircleHelp size={17} />
+            </div>
+            <div>
+              <strong>Learning, not diagnosis</strong>
+              <p>Educational draft content only.</p>
+            </div>
+          </div>
+          {renderProfile()}
+        </div>
       </aside>
+
+      {mobileOpen && (
+        <>
+          <button
+            className="mobile-scrim"
+            type="button"
+            aria-label="Dismiss navigation overlay"
+            onClick={() => setMobileOpen(false)}
+          />
+          <aside className="mobile-drawer glass-panel" aria-label="Mobile navigation">
+            <div className="mobile-drawer-head">
+              {renderBrand(() => setMobileOpen(false))}
+              <button
+                ref={mobileCloseRef}
+                className="mobile-close icon-button"
+                type="button"
+                aria-label="Close navigation"
+                onClick={() => setMobileOpen(false)}
+              >
+                <X size={20} />
+              </button>
+            </div>
+            <div className="dock-workspace-chip">
+              <span className="workspace-avatar">{initialFor(accountLabel)}</span>
+              <span className="workspace-copy">
+                <strong>{workspaceLabel}</strong>
+                <small>{user ? "Signed in" : "Sign in to save progress"}</small>
+              </span>
+            </div>
+            {renderNav(() => setMobileOpen(false))}
+            <div className="dock-bottom">{renderProfile(() => setMobileOpen(false))}</div>
+          </aside>
+        </>
+      )}
 
       <div className="app-main-column">
         <header className="topbar">
           <div className="topbar-left">
-            <button className="mobile-menu icon-button" aria-label="Open navigation" onClick={() => setMobileOpen(true)}><Menu size={20} /></button>
-            <div className="topbar-breadcrumb"><span>Workspace</span><span className="breadcrumb-slash">/</span><strong>Learning studio</strong></div>
+            <button
+              className="mobile-menu icon-button"
+              type="button"
+              aria-label="Open navigation"
+              onClick={() => setMobileOpen(true)}
+            >
+              <Menu size={20} />
+            </button>
+            <div className="topbar-breadcrumb">
+              <span>Workspace</span>
+              <span className="breadcrumb-slash" aria-hidden="true">
+                /
+              </span>
+              <strong>{routeLabelFor(pathname)}</strong>
+            </div>
           </div>
           <div className="topbar-actions">
-            <div className="preview-badge"><span /> Educational prototype</div>
-            {user ? (
-              <Link className="topbar-account" href="/account">{accountLabel}</Link>
-            ) : (
-              <Link className="topbar-account topbar-signin" href="/login"><LogIn size={14} /> Sign in</Link>
-            )}
-            <button className="icon-button theme-toggle" aria-label={`Switch to ${darkMode ? "light" : "dark"} theme`} onClick={() => setDarkMode((current) => !current)}>
-              {darkMode ? <Sun size={18} /> : <Moon size={18} />}
+            <span className="preview-badge">
+              <span aria-hidden="true" /> Educational prototype
+            </span>
+            <button
+              className="topbar-search"
+              type="button"
+              onClick={() => router.push("/library")}
+              title="Find a movement (Ctrl/⌘ K)"
+            >
+              <Search size={16} aria-hidden="true" />
+              <span>Find a movement</span>
+              <kbd>⌘ K</kbd>
             </button>
-            <button className="topbar-search" onClick={() => router.push("/library")}>
-              <Search size={16} /><span>Find a movement</span><kbd>⌘ K</kbd>
+            {user ? (
+              <Link className="topbar-account" href="/account" aria-label={`Account settings for ${accountLabel}`}>
+                <span className="topbar-avatar">{initialFor(accountLabel)}</span>
+                <span className="topbar-account-name">{accountLabel}</span>
+              </Link>
+            ) : (
+              <Link className="topbar-account topbar-signin" href="/login">
+                <LogIn size={15} /> Sign in
+              </Link>
+            )}
+            <button
+              className="icon-button theme-toggle"
+              type="button"
+              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+              onClick={() => changeTheme(theme === "dark" ? "light" : "dark")}
+            >
+              {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
             </button>
           </div>
         </header>
-        <main className="page-content" id="main">{children}</main>
-        <footer className="app-footer"><span>PhysioMotion AI</span><span>Educational prototype · not medical advice</span></footer>
+        <main className="page-content" id="main">
+          <PageTransition>{children}</PageTransition>
+        </main>
+        <footer className="app-footer">
+          <span>PhysioMotion AI</span>
+          <span>Educational prototype · licensed anatomy (CC BY-SA 4.0) · draft content · not medical advice</span>
+        </footer>
       </div>
     </div>
   );

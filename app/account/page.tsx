@@ -99,7 +99,7 @@ export default async function AccountPage() {
             </Link>
             <Link href="/tutor" className="account-stat">
               <Sparkles size={17} />
-              <strong>Live</strong>
+              <strong>Open</strong>
               <span>AI study partner</span>
             </Link>
           </div>
@@ -109,7 +109,7 @@ export default async function AccountPage() {
           <div className="panel-title-row">
             <div>
               <h2>Recent learning activity</h2>
-              <p>Only recorded when you are signed in and open a movement term or play its concept preview.</p>
+              <p>Only recorded when you are signed in and open a movement term, play its draft movement illustration or compare movements.</p>
             </div>
           </div>
           {recentEvents.length > 0 ? (
@@ -120,7 +120,7 @@ export default async function AccountPage() {
                   <li key={`${event.created_at}-${index}`}>
                     <span className="activity-dot" />
                     <span>
-                      <strong>{event.event_type === "animation_play" ? "Played concept preview" : event.event_type === "comparison" ? "Compared movement" : "Viewed draft term"}</strong>
+                      <strong>{event.event_type === "animation_play" ? "Played draft movement illustration" : event.event_type === "comparison" ? "Compared movement" : "Viewed draft term"}</strong>
                       <small>{movementName} · {formatDate(event.created_at)}</small>
                     </span>
                   </li>
