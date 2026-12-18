@@ -11,7 +11,7 @@ describe("movement catalog helpers", () => {
     for (const movement of movements) {
       expect(movement.sources.length, `${movement.slug} should cite its anatomy source`).toBeGreaterThan(0);
       const joined = movement.sources.join(" ").toLowerCase();
-      expect(joined).toContain("cc by-sa");
+      expect(joined.includes("cc by-sa") || joined.includes("cc by 4.0")).toBe(true);
       expect(joined).toContain("unreviewed draft");
     }
   });

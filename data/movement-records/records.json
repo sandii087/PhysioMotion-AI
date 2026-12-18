@@ -8,7 +8,11 @@
     "animationStatus": "unreviewed",
     "plane": "Sagittal plane",
     "axis": "Mediolateral axis",
-    "primaryMuscles": ["Sternocleidomastoid", "Longus colli", "Longus capitis"],
+    "primaryMuscles": [
+      "Sternocleidomastoid",
+      "Longus colli",
+      "Longus capitis"
+    ],
     "source": {
       "title": "Neck flexion - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_movements_of_the_human_body",
@@ -25,7 +29,11 @@
     "animationStatus": "unreviewed",
     "plane": "Sagittal plane",
     "axis": "Mediolateral axis",
-    "primaryMuscles": ["Splenius capitis", "Semispinalis capitis", "Upper trapezius"],
+    "primaryMuscles": [
+      "Splenius capitis",
+      "Semispinalis capitis",
+      "Upper trapezius"
+    ],
     "source": {
       "title": "Neck extension - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_movements_of_the_human_body",
@@ -42,7 +50,11 @@
     "animationStatus": "unreviewed",
     "plane": "Transverse plane",
     "axis": "Longitudinal (vertical) axis of humerus",
-    "primaryMuscles": ["Infraspinatus", "Teres minor", "Posterior deltoid"],
+    "primaryMuscles": [
+      "Infraspinatus",
+      "Teres minor",
+      "Posterior deltoid"
+    ],
     "source": {
       "title": "Shoulder external rotation - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_movements_of_the_human_body",
@@ -59,7 +71,11 @@
     "animationStatus": "unreviewed",
     "plane": "Transverse plane",
     "axis": "Longitudinal (vertical) axis of humerus",
-    "primaryMuscles": ["Subscapularis", "Pectoralis major", "Latissimus dorsi"],
+    "primaryMuscles": [
+      "Subscapularis",
+      "Pectoralis major",
+      "Latissimus dorsi"
+    ],
     "source": {
       "title": "Shoulder internal rotation - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_movements_of_the_human_body",
@@ -76,7 +92,10 @@
     "animationStatus": "unreviewed",
     "plane": "Sagittal plane",
     "axis": "Mediolateral axis",
-    "primaryMuscles": ["Gluteus maximus", "Hamstrings"],
+    "primaryMuscles": [
+      "Gluteus maximus",
+      "Hamstrings"
+    ],
     "source": {
       "title": "Hip extension - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_movements_of_the_human_body",
@@ -93,7 +112,10 @@
     "animationStatus": "unreviewed",
     "plane": "Sagittal plane",
     "axis": "Mediolateral axis",
-    "primaryMuscles": ["Hamstrings", "Gastrocnemius"],
+    "primaryMuscles": [
+      "Hamstrings",
+      "Gastrocnemius"
+    ],
     "source": {
       "title": "Knee flexion - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_movements_of_the_human_body",
@@ -110,7 +132,10 @@
     "animationStatus": "unreviewed",
     "plane": "Sagittal plane",
     "axis": "Mediolateral axis",
-    "primaryMuscles": ["Gastrocnemius", "Soleus"],
+    "primaryMuscles": [
+      "Gastrocnemius",
+      "Soleus"
+    ],
     "source": {
       "title": "Plantarflexion - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/Anatomical_terms_of_motion",
@@ -127,12 +152,178 @@
     "animationStatus": "unreviewed",
     "plane": "Sagittal plane",
     "axis": "Mediolateral axis",
-    "primaryMuscles": ["Rectus abdominis", "External oblique"],
+    "primaryMuscles": [
+      "Rectus abdominis",
+      "External oblique"
+    ],
     "source": {
       "title": "Trunk flexion - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_movements_of_the_human_body",
       "license": "CC BY-SA 4.0",
       "note": "Unreviewed draft. Basic movement definition only; not a clinical ROM or treatment source."
+    }
+  },
+  {
+    "slug": "shoulder-adduction",
+    "name": "Shoulder Adduction",
+    "region": "Shoulder",
+    "shortDescription": "Moving the arm toward or across the body's midline at the shoulder.",
+    "contentStatus": "draft",
+    "animationStatus": "unreviewed",
+    "plane": "Frontal (coronal) plane",
+    "axis": "Anteroposterior axis",
+    "primaryMuscles": [
+      "Pectoralis major",
+      "Latissimus dorsi",
+      "Teres major"
+    ],
+    "source": {
+      "title": "Types of Body Movements - Anatomy and Physiology 2e (OpenStax)",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/9-5-types-of-body-movements",
+      "license": "CC BY 4.0",
+      "note": "Unreviewed draft. General anatomy reference; not a clinical ROM or treatment source."
+    }
+  },
+  {
+    "slug": "hip-abduction",
+    "name": "Hip Abduction",
+    "region": "Hip",
+    "shortDescription": "Moving the thigh laterally away from the midline of the body.",
+    "contentStatus": "draft",
+    "animationStatus": "unreviewed",
+    "plane": "Frontal (coronal) plane",
+    "axis": "Anteroposterior axis",
+    "primaryMuscles": [
+      "Gluteus medius",
+      "Gluteus minimus",
+      "Tensor fasciae latae"
+    ],
+    "source": {
+      "title": "Types of Body Movements - Anatomy and Physiology 2e (OpenStax)",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/9-5-types-of-body-movements",
+      "license": "CC BY 4.0",
+      "note": "Unreviewed draft. General anatomy reference; not a clinical ROM or treatment source."
+    }
+  },
+  {
+    "slug": "hip-adduction",
+    "name": "Hip Adduction",
+    "region": "Hip",
+    "shortDescription": "Moving the thigh medially toward or across the midline of the body.",
+    "contentStatus": "draft",
+    "animationStatus": "unreviewed",
+    "plane": "Frontal (coronal) plane",
+    "axis": "Anteroposterior axis",
+    "primaryMuscles": [
+      "Adductor longus",
+      "Adductor brevis",
+      "Adductor magnus",
+      "Gracilis"
+    ],
+    "source": {
+      "title": "Types of Body Movements - Anatomy and Physiology 2e (OpenStax)",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/9-5-types-of-body-movements",
+      "license": "CC BY 4.0",
+      "note": "Unreviewed draft. General anatomy reference; not a clinical ROM or treatment source."
+    }
+  },
+  {
+    "slug": "scapular-elevation",
+    "name": "Scapular Elevation",
+    "region": "Shoulder",
+    "shortDescription": "Upward movement of the scapula and shoulder.",
+    "contentStatus": "draft",
+    "animationStatus": "unreviewed",
+    "plane": "Frontal plane (scapular movement)",
+    "axis": "Variable/complex",
+    "primaryMuscles": [
+      "Upper trapezius",
+      "Levator scapulae"
+    ],
+    "source": {
+      "title": "Types of Body Movements - Anatomy and Physiology 2e (OpenStax)",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/9-5-types-of-body-movements",
+      "license": "CC BY 4.0",
+      "note": "Unreviewed draft. General anatomy reference; not a clinical ROM or treatment source."
+    }
+  },
+  {
+    "slug": "scapular-depression",
+    "name": "Scapular Depression",
+    "region": "Shoulder",
+    "shortDescription": "Downward movement of the scapula and shoulder.",
+    "contentStatus": "draft",
+    "animationStatus": "unreviewed",
+    "plane": "Frontal plane (scapular movement)",
+    "axis": "Variable/complex",
+    "primaryMuscles": [
+      "Lower trapezius",
+      "Latissimus dorsi"
+    ],
+    "source": {
+      "title": "Types of Body Movements - Anatomy and Physiology 2e (OpenStax)",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/9-5-types-of-body-movements",
+      "license": "CC BY 4.0",
+      "note": "Unreviewed draft. General anatomy reference; not a clinical ROM or treatment source."
+    }
+  },
+  {
+    "slug": "foot-inversion",
+    "name": "Foot Inversion",
+    "region": "Foot/Ankle",
+    "shortDescription": "Turning the sole of the foot toward the midline.",
+    "contentStatus": "draft",
+    "animationStatus": "unreviewed",
+    "plane": "Multiplanar (intertarsal joints)",
+    "axis": "Oblique/complex",
+    "primaryMuscles": [
+      "Tibialis anterior",
+      "Tibialis posterior"
+    ],
+    "source": {
+      "title": "Types of Body Movements - Anatomy and Physiology 2e (OpenStax)",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/9-5-types-of-body-movements",
+      "license": "CC BY 4.0",
+      "note": "Unreviewed draft. General anatomy reference; not a clinical ROM or treatment source."
+    }
+  },
+  {
+    "slug": "foot-eversion",
+    "name": "Foot Eversion",
+    "region": "Foot/Ankle",
+    "shortDescription": "Turning the sole of the foot away from the midline.",
+    "contentStatus": "draft",
+    "animationStatus": "unreviewed",
+    "plane": "Multiplanar (intertarsal joints)",
+    "axis": "Oblique/complex",
+    "primaryMuscles": [
+      "Fibularis longus",
+      "Fibularis brevis"
+    ],
+    "source": {
+      "title": "Types of Body Movements - Anatomy and Physiology 2e (OpenStax)",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/9-5-types-of-body-movements",
+      "license": "CC BY 4.0",
+      "note": "Unreviewed draft. General anatomy reference; not a clinical ROM or treatment source."
+    }
+  },
+  {
+    "slug": "thumb-opposition",
+    "name": "Thumb Opposition",
+    "region": "Hand",
+    "shortDescription": "Movement of the thumb tip to contact the tip of a finger.",
+    "contentStatus": "draft",
+    "animationStatus": "unreviewed",
+    "plane": "Multiplanar (saddle joint)",
+    "axis": "Complex",
+    "primaryMuscles": [
+      "Opponens pollicis"
+    ],
+    "source": {
+      "title": "Types of Body Movements - Anatomy and Physiology 2e (OpenStax)",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/9-5-types-of-body-movements",
+      "license": "CC BY 4.0",
+      "note": "Unreviewed draft. General anatomy reference; not a clinical ROM or treatment source."
     }
   }
 ]

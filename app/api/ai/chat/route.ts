@@ -5,6 +5,7 @@ import { buildSystemPrompt } from "@/lib/ai/prompt";
 import { askRival } from "@/lib/ai/rival";
 import { parseAiChatRequest } from "@/lib/ai/validate";
 import { getEntitlements } from "@/lib/entitlements";
+import { recordAiUsageEvent } from "@/lib/ai/usage";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -125,6 +126,7 @@ export async function POST(request: NextRequest) {
         system,
         signal: request.signal,
       });
+      void recordAiUsageEvent({ userId: user.id, provider: "rival", tier: entitlements.tier });
       return new Response(reply, { status: 200, headers: baseHeaders });
     }
 
@@ -133,6 +135,7 @@ export async function POST(request: NextRequest) {
       system,
       signal: request.signal,
     });
+    void recordAiUsageEvent({ userId: user.id, provider: "gemini", tier: entitlements.tier });
     return new Response(stream, { status: 200, headers: baseHeaders });
   } catch (error) {
     if (error instanceof AiProviderError) {
