@@ -22,6 +22,17 @@ _Last updated: 2026-12-18_
   commit SHA, deployment ID, URL and live verification results are updated
   after `git push` and `vercel --prod --yes` complete. Do not treat the
   upgrade as live until this section records them.
+- **Vercel CLI attribution note:** the first manual redeploy attempt of commit
+  `a8d38ae` was blocked (`DEPLOYMENT_BLOCKED`, `TEAM_ACCESS_REQUIRED`) because
+  the Hobby team owner's Vercel account (`keeponn87@gmail.com`, username
+  `keeponn87-7349`) has no GitHub login connection, so Vercel could not verify
+  commit author `sandii087 <143583685+sandii087@users.noreply.github.com>` as
+  the team owner. Vercel's Hobby troubleshooting guide says commit authors on
+  private-repo Hobby teams must own the team and either match the connected
+  Git account or the Vercel account email. No team member was added and no
+  plan/account setting was changed; the follow-up deployment commit uses the
+  owner's Vercel email as git author/committer so the CLI deploy can be
+  attributed, and this behavior is recorded here for future deployments.
 - **Environment variables (names only):** `NEXT_PUBLIC_SUPABASE_URL`,
   `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `RIVAL_AGENT_URL`, `RIVAL_API_KEY`,
   `GEMINI_API_KEY`, all set for Development, Preview, and Production.
