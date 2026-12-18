@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isPaymentProcessingEnabled, loadPaymentConfig } from "@/lib/payments/config";
-import { getPayment, getSubscription, verifySubscriptionCheckoutSignature } from "@/lib/payments/razorpay";
+import { getPayment, getSubscription, verifySubscriptionCheckoutSignature, formatRazorpayErrorForLog, formatRazorpayErrorForClient } from "@/lib/payments/razorpay";
 import { activateSubscriptionRecord, getSubscriptionById } from "@/lib/payments/subscriptions";
 import { processVerifiedPaymentAtomically } from "@/lib/payments/activate-verified";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -93,6 +93,7 @@ export async function POST(request: NextRequest) {
 
     return jsonError("Payment verification could not be recorded durably.", 503);
   } catch (error) {
-    return jsonError(error instanceof Error ? error.message : "Payment verification failed.", 502);
+    console.error("[payments/verify-checkout] failed:", formatRazorpayErrorForLog(error));
+    return jsonError(formatRazorpayErrorForClient(error), 502);
   }
 }

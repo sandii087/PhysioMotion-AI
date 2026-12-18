@@ -73,7 +73,9 @@ export async function getSubscriptionStore(): Promise<SubscriptionStore> {
         .select("amount_usd")
         .eq("id", planId)
         .maybeSingle();
-      if (plan && typeof plan.amount_usd === "number") cents = plan.amount_usd;
+      const amountUsd = plan?.amount_usd;
+      const parsed = typeof amountUsd === "number" ? amountUsd : typeof amountUsd === "string" ? Number(amountUsd) : NaN;
+      if (Number.isFinite(parsed)) cents = Math.round(parsed * 100);
     }
     return {
       id: String(row.razorpay_subscription_id),

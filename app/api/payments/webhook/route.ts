@@ -8,6 +8,7 @@ import {
 import { isPaymentProcessingEnabled, loadPaymentConfig } from "@/lib/payments/config";
 import { applyEventToRegistry } from "@/lib/payments/subscriptions";
 import { getWebhookEventStore } from "@/lib/payments/webhook-store";
+import { formatRazorpayErrorForLog } from "@/lib/payments/razorpay";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -69,6 +70,7 @@ export async function POST(request: NextRequest) {
   if (new TextEncoder().encode(raw).byteLength > MAX_BODY_BYTES) return jsonError("The request is too large.", 413);
   const signature = request.headers.get("x-razorpay-signature");
   if (!verifyWebhookSignature(raw, signature, config.webhookSecret)) {
+    console.error("[payments/webhook] signature verification failed (missing/invalid signature)");
     return jsonError("Invalid or missing webhook signature.", 401);
   }
 
@@ -87,14 +89,36 @@ export async function POST(request: NextRequest) {
   if (!eventId) return jsonError("Webhook event has no event id.", 400);
 
   const payload = getObject(record.payload) ?? record;
-  const subscriptionId = extractSubscriptionId(record);
+  let subscriptionId = extractSubscriptionId(record);
   const payment = extractPayment(payload);
   const paymentId = typeof payment?.id === "string" ? payment.id : null;
   const paymentStatus = typeof payment?.status === "string" ? payment.status : null;
   const amountCents = toCents(payment?.amount);
   const currency = typeof payment?.currency === "string" ? payment.currency : "USD";
-  const planId = extractPlanId(payload);
+  let planId = extractPlanId(payload);
   const environment = config.paymentsEnabled ? "live" : "test";
+
+  // Fallback: some payment/invoice events omit subscription_id in payload.
+  // Resolve via trusted Razorpay API using invoice_id (no client trust).
+  if (!subscriptionId && paymentId && config.razorpayKeyId && config.razorpayKeySecret) {
+    const invoiceId = payment && typeof (payment as Record<string, unknown>).invoice_id === "string" ? String((payment as Record<string, unknown>).invoice_id) : null;
+    if (invoiceId) {
+      try {
+        const auth = "Basic " + Buffer.from(`${config.razorpayKeyId}:${config.razorpayKeySecret}`).toString("base64");
+        const invRes = await fetch(`https://api.razorpay.com/v1/invoices/${encodeURIComponent(invoiceId)}`, { headers: { Authorization: auth } });
+        const inv = await invRes.json().catch(() => null) as Record<string, unknown> | null;
+        const invSub = typeof inv?.subscription_id === "string" ? inv.subscription_id : null;
+        if (invSub) subscriptionId = invSub;
+        if (!planId) {
+          const lineItems = Array.isArray(inv?.line_items) ? (inv?.line_items as Array<Record<string, unknown>>) : [];
+          const p = lineItems?.[0]?.plan_id;
+          if (typeof p === "string") planId = p;
+        }
+      } catch (e) {
+        console.error("[payments/webhook] invoice lookup fallback failed:", formatRazorpayErrorForLog(e));
+      }
+    }
+  }
 
   // Atomic durable path when service-role DB is configured.
   const service = getServiceClient();
@@ -116,6 +140,7 @@ export async function POST(request: NextRequest) {
       p_event_created_at: eventCreatedAt,
     });
     if (error) {
+      console.error("[payments/webhook] atomic processing failed:", typeof (error as any)?.message === "string" ? (error as any).message.slice(0,200) : "unknown");
       // Fallback-safe failure: do not acknowledge as processed.
       return jsonError("Webhook processing failed.", 500);
     }
