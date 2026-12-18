@@ -12,9 +12,11 @@ export interface SubscriptionRecord {
   userId: string;
   planId: string;
   cents: number;
-  status: "pending" | "active" | "cancelled";
+  status: "pending" | "active" | "cancelled" | "expired" | "halted";
   createdAt: string;
   environment?: "test" | "live";
+  paidThroughAt?: string | null;
+  lastPaymentId?: string | null;
 }
 
 export interface SubscriptionStore {
@@ -76,6 +78,8 @@ export async function getSubscriptionStore(): Promise<SubscriptionStore> {
       status: (row.status as SubscriptionRecord["status"]) ?? "pending",
       createdAt: String(row.created_at),
       environment: (row.environment as "test" | "live" | undefined) ?? "test",
+      paidThroughAt: typeof row.paid_through_at === "string" ? row.paid_through_at : null,
+      lastPaymentId: typeof row.last_payment_id === "string" ? row.last_payment_id : null,
     };
   }
 
@@ -101,7 +105,7 @@ export async function getSubscriptionStore(): Promise<SubscriptionStore> {
     async getById(id: string): Promise<SubscriptionRecord | null> {
       const { data } = await client
         .from("user_subscriptions")
-        .select("razorpay_subscription_id, user_id, plan_id, status, created_at, environment")
+        .select("razorpay_subscription_id, user_id, plan_id, status, created_at, environment, paid_through_at, last_payment_id")
         .eq("razorpay_subscription_id", id)
         .maybeSingle();
       return data ? loadRecord(data as Record<string, unknown>) : null;
@@ -109,7 +113,7 @@ export async function getSubscriptionStore(): Promise<SubscriptionStore> {
     async getForUser(userId: string): Promise<SubscriptionRecord | null> {
       const { data } = await client
         .from("user_subscriptions")
-        .select("razorpay_subscription_id, user_id, plan_id, status, created_at, environment")
+        .select("razorpay_subscription_id, user_id, plan_id, status, created_at, environment, paid_through_at, last_payment_id")
         .eq("user_id", userId)
         .order("updated_at", { ascending: false })
         .limit(1)

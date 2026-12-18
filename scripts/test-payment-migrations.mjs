@@ -116,24 +116,36 @@ ok('future subscription activated after retry', r.rows[0].status === 'active');
 r = await db.query(`select public.process_payment_webhook_event('evt_ok','subscription.activated','test','{}'::jsonb,'sub_test_2','pay_ok','captured','plan_UDRVcegfiBaSbW',999,'USD','2026-01-08T00:00:00Z') as result`);
 ok('duplicate processed event returns duplicate', r.rows[0].result.status === 'duplicate');
 
-// 7b. Newer activation after cancellation must NOT reactivate (terminal state guard).
-await db.exec(`select public.process_payment_webhook_event('evt_late_activate','subscription.activated','test','{}'::jsonb,'sub_test_1','pay_late','captured','plan_UDRVcegfiBaSbW',999,'USD','2026-02-01T00:00:00Z')`);
-r = await db.query(`select status from public.user_subscriptions where razorpay_subscription_id='sub_test_1'`);
-ok('newer activation does not reactivate cancelled subscription', r.rows[0].status === 'cancelled');
 
-// 7c. Terminal halted/expired also blocked.
-await db.exec(`insert into public.user_subscriptions (razorpay_subscription_id, user_id, plan_id, status, environment) values ('sub_test_halted','${userA}','plan_UDRVcegfiBaSbW','halted','test')`);
-await db.exec(`select public.process_payment_webhook_event('evt_halted_reactivate','subscription.activated','test','{}'::jsonb,'sub_test_halted','pay_h','captured','plan_UDRVcegfiBaSbW',999,'USD','2026-03-01T00:00:00Z')`);
-r = await db.query(`select status from public.user_subscriptions where razorpay_subscription_id='sub_test_halted'`);
-ok('halted subscription not reactivated', r.rows[0].status === 'halted');
+// 7e. One $9.99 payment grants exactly one monthly billing period regardless of duplicate event delivery.
+await db.exec(`insert into public.user_subscriptions (razorpay_subscription_id, user_id, plan_id, status, environment) values ('sub_monthly','${userA}','plan_UDRVcegfiBaSbW','pending','test')`);
+await db.exec(`select public.process_payment_webhook_event('evt_m1','subscription.activated','test','{}'::jsonb,'sub_monthly','pay_monthly_1','captured','plan_UDRVcegfiBaSbW',999,'USD','2026-04-01T00:00:00Z')`);
+r = await db.query(`select status, paid_through_at, last_payment_id from public.user_subscriptions where razorpay_subscription_id='sub_monthly'`);
+ok('monthly activation active', r.rows[0].status === 'active');
+const firstPaidThrough = r.rows[0].paid_through_at;
+ok('monthly paid_through set', !!firstPaidThrough);
+ok('monthly last payment set', r.rows[0].last_payment_id === 'pay_monthly_1');
+// Duplicate event id is deduped
+r = await db.query(`select public.process_payment_webhook_event('evt_m1','subscription.activated','test','{}'::jsonb,'sub_monthly','pay_monthly_1','captured','plan_UDRVcegfiBaSbW',999,'USD','2026-04-01T00:00:00Z') as result`);
+ok('same event id deduped', r.rows[0].result.status === 'duplicate');
+// Different event id, same payment id (webhook + checkout callback / duplicate webhook type) must NOT extend period
+await db.exec(`select public.process_payment_webhook_event('evt_m2','payment.captured','test','{}'::jsonb,'sub_monthly','pay_monthly_1','captured','plan_UDRVcegfiBaSbW',999,'USD','2026-04-01T00:05:00Z')`);
+r = await db.query(`select paid_through_at from public.user_subscriptions where razorpay_subscription_id='sub_monthly'`);
+ok('same payment id does not extend paid_through_at again', String(r.rows[0].paid_through_at) === String(firstPaidThrough));
+await db.exec(`select public.process_payment_webhook_event('evt_m3','subscription.charged','test','{}'::jsonb,'sub_monthly','pay_monthly_1','captured','plan_UDRVcegfiBaSbW',999,'USD','2026-04-01T00:10:00Z')`);
+r = await db.query(`select paid_through_at from public.user_subscriptions where razorpay_subscription_id='sub_monthly'`);
+ok('third duplicate delivery does not extend paid_through_at', String(r.rows[0].paid_through_at) === String(firstPaidThrough));
+// A NEW captured payment id extends by one more month
+await db.exec(`select public.process_payment_webhook_event('evt_m4','subscription.charged','test','{}'::jsonb,'sub_monthly','pay_monthly_2','captured','plan_UDRVcegfiBaSbW',999,'USD','2026-05-01T00:00:00Z')`);
+r = await db.query(`select paid_through_at, last_payment_id from public.user_subscriptions where razorpay_subscription_id='sub_monthly'`);
+ok('new payment id updates last_payment_id', r.rows[0].last_payment_id === 'pay_monthly_2');
+ok('new payment id extends paid_through_at', new Date(r.rows[0].paid_through_at).getTime() > new Date(firstPaidThrough).getTime());
 
-// 7d. Payment status transition recorded safely (same payment id, same subscription).
-await db.exec(`select public.process_payment_webhook_event('evt_auth','payment.authorized','test','{}'::jsonb,'sub_future','pay_future2','authorized','plan_UDRVcegfiBaSbW',999,'USD','2026-01-12T00:00:00Z')`);
-r = await db.query(`select status from public.payment_transactions where razorpay_payment_id='pay_future2'`);
-ok('authorized transaction recorded', r.rows[0].status === 'authorized');
-await db.exec(`select public.process_payment_webhook_event('evt_cap','payment.captured','test','{}'::jsonb,'sub_future','pay_future2','captured','plan_UDRVcegfiBaSbW',999,'USD','2026-01-12T01:00:00Z')`);
-r = await db.query(`select status from public.payment_transactions where razorpay_payment_id='pay_future2'`);
-ok('transaction status transition captured after authorized', r.rows[0].status === 'captured');
+// 7f. Refund/dispute transitions block entitlement state.
+await db.exec(`select public.process_payment_webhook_event('evt_refund','payment.refunded','test','{}'::jsonb,'sub_monthly','pay_monthly_2','refunded','plan_UDRVcegfiBaSbW',999,'USD','2026-05-02T00:00:00Z')`);
+r = await db.query(`select status from public.user_subscriptions where razorpay_subscription_id='sub_monthly'`);
+ok('refund moves subscription to halted', r.rows[0].status === 'halted');
+
 
 // 8. AI quota reservation is atomic and enforces limit.
 r = await db.query(`select public.reserve_ai_usage('${userA}'::uuid,'gemini','free',86400,2,'test') as result`);

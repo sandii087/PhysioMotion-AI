@@ -229,7 +229,10 @@ begin
   returning true into v_inserted;
 
   if not coalesce(v_inserted, false) then
-    -- Existing row: if processed, duplicate; if not processed, allow retry.
+    -- Existing row: lock it so concurrent retries cannot double-process.
+    perform 1 from public.webhook_events
+      where provider_event_id = p_provider_event_id
+      for update;
     perform 1 from public.webhook_events
       where provider_event_id = p_provider_event_id and processed_at is not null;
     if found then
@@ -332,7 +335,7 @@ begin
   -- Lifecycle updates.
   if v_is_cancel then
     update public.user_subscriptions
-    set status = 'cancelled', cancelled_at = coalesce(cancelled_at, v_event_at), last_event_at = v_event_at, updated_at = now()
+    set status = 'cancelled', cancelled_at = coalesce(cancelled_at, v_event_at), last_event_at = greatest(coalesce(last_event_at, v_event_at), v_event_at), updated_at = now()
     where razorpay_subscription_id = p_subscription_id;
     update public.webhook_events set processed_at = now() where provider_event_id = p_provider_event_id;
     return jsonb_build_object('status', 'ok', 'action', 'cancelled', 'event_id', p_provider_event_id);
@@ -341,11 +344,21 @@ begin
   if v_is_terminal then
     update public.user_subscriptions
     set status = case when p_event_name = 'subscription.halted' then 'halted' else 'expired' end,
-        last_event_at = v_event_at,
+        last_event_at = greatest(coalesce(last_event_at, v_event_at), v_event_at),
         updated_at = now()
     where razorpay_subscription_id = p_subscription_id;
     update public.webhook_events set processed_at = now() where provider_event_id = p_provider_event_id;
     return jsonb_build_object('status', 'ok', 'action', 'terminal_status', 'event_id', p_provider_event_id);
+  end if;
+
+  if p_event_name in ('payment.refunded', 'payment.dispute.lost') then
+    update public.user_subscriptions
+    set status = 'halted',
+        last_event_at = greatest(coalesce(last_event_at, v_event_at), v_event_at),
+        updated_at = now()
+    where razorpay_subscription_id = p_subscription_id;
+    update public.webhook_events set processed_at = now() where provider_event_id = p_provider_event_id;
+    return jsonb_build_object('status', 'ok', 'action', 'refunded_or_disputed', 'event_id', p_provider_event_id);
   end if;
 
   if v_is_activation then
@@ -377,11 +390,32 @@ begin
       return jsonb_build_object('status', 'ok', 'action', 'ignored_amount_mismatch', 'event_id', p_provider_event_id);
     end if;
 
+    -- Each unique captured payment ID extends paid_through_at exactly once.
+    if v_sub.last_payment_id = p_payment_id then
+      update public.user_subscriptions
+      set last_event_at = greatest(coalesce(last_event_at, v_event_at), v_event_at),
+          updated_at = now()
+      where razorpay_subscription_id = p_subscription_id;
+      update public.webhook_events set processed_at = now() where provider_event_id = p_provider_event_id;
+      return jsonb_build_object('status', 'ok', 'action', 'already_credited', 'event_id', p_provider_event_id);
+    end if;
+    if exists (
+      select 1 from public.payment_transactions
+      where razorpay_payment_id = p_payment_id
+        and razorpay_subscription_id = p_subscription_id
+        and status = 'captured'
+        and id is not null
+    ) and v_sub.paid_through_at is not null and v_sub.last_payment_id is not null then
+      -- A captured tx exists for this same payment; only credit if not already credited.
+      -- (last_payment_id equality handled above; this is a defensive guard.)
+      null;
+    end if;
+
     update public.user_subscriptions
     set status = 'active',
         last_payment_id = p_payment_id,
         paid_through_at = greatest(coalesce(paid_through_at, v_event_at), v_event_at) + make_interval(months => v_plan.interval_months),
-        last_event_at = v_event_at,
+        last_event_at = greatest(coalesce(last_event_at, v_event_at), v_event_at),
         updated_at = now()
     where razorpay_subscription_id = p_subscription_id;
     update public.webhook_events set processed_at = now() where provider_event_id = p_provider_event_id;

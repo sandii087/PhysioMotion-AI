@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { isPaymentProcessingEnabled, loadPaymentConfig } from "@/lib/payments/config";
 import { getPayment, getSubscription, verifySubscriptionCheckoutSignature } from "@/lib/payments/razorpay";
 import { activateSubscriptionRecord, getSubscriptionById } from "@/lib/payments/subscriptions";
+import { processVerifiedPaymentAtomically } from "@/lib/payments/activate-verified";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isAuthorizedTestPayer } from "@/lib/entitlements";
 
@@ -11,8 +12,6 @@ export const dynamic = "force-dynamic";
 function jsonError(message: string, status: number) {
   return NextResponse.json({ error: message }, { status, headers: { "cache-control": "no-store" } });
 }
-
-
 
 export async function POST(request: NextRequest) {
   const config = loadPaymentConfig();
@@ -61,11 +60,38 @@ export async function POST(request: NextRequest) {
     if (amount !== record.cents) return jsonError("Payment amount mismatch.", 400);
 
     const sub = await getSubscription(config, subscriptionId) as Record<string, unknown>;
-    const planId = typeof sub.plan_id === "string" ? sub.plan_id : "";
-    if (planId && planId !== record.planId) return jsonError("Subscription plan mismatch.", 400);
+    const planId = typeof sub.plan_id === "string" ? sub.plan_id : record.planId;
+    if (planId !== record.planId) return jsonError("Subscription plan mismatch.", 400);
 
-    await activateSubscriptionRecord(subscriptionId, { lastPaymentId: paymentId });
-    return NextResponse.json({ ok: true, status: "active" }, { headers: { "cache-control": "no-store" } });
+    const environment = config.paymentsEnabled ? "live" : "test";
+
+    // Atomic durable path (same logic as webhook). Dedupes by stable payment-id event key.
+    const atomic = await processVerifiedPaymentAtomically({
+      providerEventId: `checkout:payment:${paymentId}`,
+      eventName: "payment.captured",
+      environment,
+      subscriptionId,
+      paymentId,
+      paymentStatus: "captured",
+      planId,
+      amountCents: amount,
+      currency,
+      payload: { source: "checkout_verification", payment, subscription: sub },
+    });
+
+    if (atomic.ok) {
+      if (atomic.action === "ignored_terminal_state") return jsonError("Subscription is no longer eligible for activation.", 409);
+      if (atomic.action?.startsWith("ignored_")) return jsonError("Payment verification did not satisfy activation rules.", 402);
+      return NextResponse.json({ ok: true, status: "active" }, { headers: { "cache-control": "no-store" } });
+    }
+
+    // Fallback only when durable store is unavailable and real payments are disabled.
+    if (atomic.status === "unavailable" && !config.paymentsEnabled) {
+      await activateSubscriptionRecord(subscriptionId, { lastPaymentId: paymentId });
+      return NextResponse.json({ ok: true, status: "active", mode: "local-fallback" }, { headers: { "cache-control": "no-store" } });
+    }
+
+    return jsonError("Payment verification could not be recorded durably.", 503);
   } catch (error) {
     return jsonError(error instanceof Error ? error.message : "Payment verification failed.", 502);
   }
