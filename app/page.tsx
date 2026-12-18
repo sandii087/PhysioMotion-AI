@@ -126,7 +126,10 @@ export default async function DashboardPage() {
   const continueMotion = getAnatomyMotion(continueMovement.slug);
   const continueIsRecent = Boolean(latestEventSlug);
 
-  const starterMovements = [movements[1], movements[2], movements[6]].filter(Boolean);
+  const starterMovements = [
+    movementOfDay,
+    ...movements.filter((m) => m.slug !== movementOfDay.slug).slice(0, 5),
+  ].slice(0, 6);
 
   return (
     <div className="dashboard-page">
@@ -314,29 +317,43 @@ export default async function DashboardPage() {
         </article>
       </section>
 
-      <div className="dashboard-content-grid">
-        <section className="section-block movement-section">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">A PLACE TO BEGIN</p>
-              <h2>Explore movement</h2>
-              <p>Start with a foundational term. Every entry is a draft and carries the licensed anatomy viewer.</p>
-            </div>
-            <Link className="section-link" href="/library">
-              View all terms <ArrowRight size={15} />
+      <section className="section-block movement-section movement-section-primary" aria-label="Explore movement">
+        <div className="section-heading section-heading-explore">
+          <div>
+            <p className="eyebrow">EXPLORE MOVEMENT</p>
+            <h2>Discover how the body <em>moves.</em></h2>
+            <p>Browse draft movement terms with 3D anatomical previews. Open any card to study the motion, plane, and muscles involved.</p>
+          </div>
+          <div className="explore-heading-meta">
+            <span className="explore-count-pill"><BookOpen size={14} /> {movements.length} movements available</span>
+            <Link className="button-primary button-compact" href="/library">
+              View all {movements.length} terms <ArrowRight size={15} />
             </Link>
           </div>
-          <div className="movement-grid dashboard-movement-grid">
-            {starterMovements.map((movement, index) => (
-              <MovementCard key={movement.id} movement={movement} index={index + 1} />
-            ))}
-          </div>
-        </section>
+        </div>
+        <div className="movement-grid dashboard-movement-grid dashboard-movement-grid-wide">
+          {starterMovements.map((movement, index) => (
+            <MovementCard key={movement.id} movement={movement} index={index + 1} preview="3d" />
+          ))}
+        </div>
+        <div className="explore-footer-cta">
+          <p>Showing {starterMovements.length} of {movements.length} draft movement terms across shoulder, elbow, wrist, hip, knee, ankle, spine, and more.</p>
+          <Link className="section-link" href="/library">
+            Browse the full movement library <ArrowRight size={15} />
+          </Link>
+        </div>
+      </section>
 
-        <aside className="dashboard-side-column">
-          <InteractiveCard className="continue-card glass-panel" maxTilt={2.5}>
-            <p className="eyebrow">CONTINUE LEARNING</p>
-            <h2>{continueIsRecent ? "Pick up where you left off." : "Begin with a guided illustration."}</h2>
+      <div className="dashboard-content-grid dashboard-content-grid-secondary">
+        <InteractiveCard className="continue-card glass-panel continue-card-compact" maxTilt={2.5}>
+          <div className="continue-card-compact-head">
+            <div>
+              <p className="eyebrow">CONTINUE LEARNING</p>
+              <h2>{continueIsRecent ? "Pick up where you left off" : "Start with a guided illustration"}</h2>
+            </div>
+            <Link className="section-link" href="/library">All terms <ArrowRight size={14} /></Link>
+          </div>
+          <div className="continue-card-compact-body">
             <div className="continue-movement">
               <span className="continue-thumb" aria-hidden="true">
                 <Rotate3D size={20} />
@@ -348,7 +365,6 @@ export default async function DashboardPage() {
                 </small>
               </div>
             </div>
-            <p>{continueMotion?.description ?? continueMovement.shortDescription}</p>
             <div className="continue-actions">
               <Link className="button-primary button-compact" href={`/movements/${continueMovement.slug}`}>
                 <PlayCircle size={16} /> {continueIsRecent ? "Continue in 3D" : "Open illustration"}
@@ -357,9 +373,10 @@ export default async function DashboardPage() {
                 Open lab <ArrowUpRight size={14} />
               </Link>
             </div>
-          </InteractiveCard>
+          </div>
+        </InteractiveCard>
 
-          <InteractiveCard className="progress-card glass-panel" maxTilt={2.5}>
+        <InteractiveCard className="progress-card glass-panel progress-card-secondary" maxTilt={2.5}>
             <div className="progress-card-head">
               <div>
                 <p className="eyebrow">STUDY PROGRESS</p>
@@ -451,7 +468,6 @@ export default async function DashboardPage() {
               </>
             )}
           </InteractiveCard>
-        </aside>
       </div>
 
       <section className="lab-spotlight glass-panel">
