@@ -24,8 +24,7 @@ export default function LibraryPage() {
             of movement.
           </h1>
           <p className="library-lede">
-            Browse {movements.length} draft movement records. {movements.filter((m) => m.animationStatus === "anatomical-draft").length} include a draft 3D
-            anatomical illustration on the licensed Z-Anatomy rig; the rest are sourced draft records without 3D animation yet.
+            Browse {movements.length} draft movement records. Every record includes a licensed 3D anatomical preview. {movements.filter((m) => m.animationStatus === "anatomical-draft").length} include a draft rigid-segment motion on the Z-Anatomy rig; the rest show a static anatomical preview (no motion yet).
             Search by technical name, region, joint or everyday phrase.
           </p>
           <div className="hero-actions">
@@ -63,9 +62,7 @@ export default function LibraryPage() {
         <span className="draft-notice-dot" />
         <p>
           <strong>Educational draft.</strong> Entries are unreviewed vocabulary for study. Anatomy geometry is sourced
-          from Z-Anatomy / BodyParts3D (CC BY-SA 4.0). Records marked “3D illustration” have a draft rigid-segment animation;
-          records marked “No 3D animation yet” are sourced text records only. Motion arcs and muscle-role mappings are not
-          measured ranges or clinical guidance.
+          from Z-Anatomy / BodyParts3D (CC BY-SA 4.0). Every card shows a licensed 3D anatomical preview. Records marked “Draft 3D motion” have a draft rigid-segment animation; “Static 3D preview” means no motion is available yet. Motion arcs and muscle-role mappings are not measured ranges or clinical guidance.
         </p>
       </div>
       <MovementSearch />

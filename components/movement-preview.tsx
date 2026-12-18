@@ -7,16 +7,17 @@ import type { MovementRecord } from "@/lib/movements";
 
 const AnatomyViewer = dynamic(() => import("@/components/anatomy-viewer"), { ssr: false });
 
-function previewViewFor(movement: MovementRecord): "front" | "side" | "posterior" | "threeQuarter" {
+export function previewViewFor(movement: MovementRecord): "front" | "side" | "posterior" | "threeQuarter" {
   const region = movement.region.toLowerCase();
   const name = movement.name.toLowerCase();
+  if (region.includes("jaw") || region.includes("mandib")) return "front";
   if (region.includes("spine") || name.includes("trunk") || name.includes("neck")) return "side";
   if (region.includes("ankle") || region.includes("foot") || name.includes("inversion") || name.includes("eversion")) return "front";
   if (name.includes("extension") || name.includes("flexion")) return "side";
   return "threeQuarter";
 }
 
-function previewJointFor(movement: MovementRecord): "shoulder-right" | "elbow-right" | "wrist-right" | "hip-right" | "knee-right" | "ankle-right" | "spine" | null {
+export function previewJointFor(movement: MovementRecord): "shoulder-right" | "elbow-right" | "wrist-right" | "hip-right" | "knee-right" | "ankle-right" | "spine" | null {
   const motion = getAnatomyMotion(movement.slug);
   const active = motion?.activeJoint?.toLowerCase();
   const region = movement.region.toLowerCase();
