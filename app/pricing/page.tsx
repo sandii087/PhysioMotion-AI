@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Check, Minus } from "lucide-react";
 import { PricingCheckout } from "@/components/pricing-checkout";
 import { loadPaymentConfig, PLAN_DEFINITIONS, type PlanKey } from "@/lib/payments/config";
+import { isPaymentProcessingEnabled } from "@/lib/payments/config";
 
 export const metadata: Metadata = {
   title: "Plans & pricing | PhysioMotion AI",
@@ -10,13 +10,19 @@ export const metadata: Metadata = {
 };
 
 const COMPARISON = [
-  { feature: "Movement library (draft records)", free: "Yes", premium: "Yes", professional: "Yes", institutional: "Yes" },
-  { feature: "3D anatomy viewer (draft)", free: "Yes", premium: "Yes", professional: "Yes", institutional: "Yes" },
+  { feature: "Draft movement library & 3D anatomy viewer", free: "Yes", premium: "Yes", professional: "Yes", institutional: "Yes" },
   { feature: "Quizzes & viva practice (draft)", free: "Yes", premium: "Yes", professional: "Yes", institutional: "Yes" },
-  { feature: "Flashcards / study planner", free: "Signed in", premium: "Signed in", professional: "Signed in", institutional: "Signed in" },
-  { feature: "AI study partner (Gemini/Rival when configured)", free: "8/min · 30/day", premium: "20/min · 200/day", professional: "40/min · 500/day", institutional: "60/min · 1500/day" },
-  { feature: "Priority support / admin controls", free: "No", premium: "No", professional: "Planned", institutional: "Planned" },
-] as const;
+  { feature: "Flashcards & study planner (signed in)", free: "Yes", premium: "Yes", professional: "Yes", institutional: "Yes" },
+  { feature: "AI study partner", free: "8/min · 30/day", premium: "20/min · 200/day", professional: "40/min · 500/day", institutional: "60/min · 1500/day" },
+  { feature: "Advanced workflows / priority support", free: "—", premium: "—", professional: "Planned", institutional: "Planned" },
+];
+
+const FAQS = [
+  { q: "Are real payments enabled?", a: "No. Real payments remain disabled until security, hosting eligibility, and end-to-end testing are complete. Test-mode checkout is only available when explicitly enabled by the owner." },
+  { q: "What currency do you use?", a: "All prices are shown in US dollars (USD). Payment processing uses integer cents internally for accuracy." },
+  { q: "Can I cancel?", a: "Yes. Subscription management and cancellation controls are available in Account settings (and will reflect verified subscription status once enabled)." },
+  { q: "Is this medical advice?", a: "No. PhysioMotion AI is an educational draft tool. Content is not clinically validated and must not be used for diagnosis or treatment." },
+];
 
 export default function PricingPage() {
   const config = loadPaymentConfig();
@@ -28,56 +34,35 @@ export default function PricingPage() {
     period: PLAN_DEFINITIONS[key].period,
     configured: Boolean(config.plans[key]?.id),
   }));
+  const paymentsEnabled = isPaymentProcessingEnabled(config);
 
   return (
     <div className="pricing-page">
-      <section className="glass-panel pricing-hero">
-        <p className="eyebrow">
-          <span className="eyebrow-line" /> PLANS &amp; PRICING
-        </p>
-        <h1>
-          Clear USD plans. <em>No hidden math.</em>
-        </h1>
+      <section className="pricing-hero-v2">
+        <p className="eyebrow"><span className="eyebrow-line" /> PLANS &amp; PRICING</p>
+        <h1>Learn anatomy with a <em>plan that fits.</em></h1>
         <p className="pricing-lede">
-          All prices are in US dollars. Real payments are disabled (<code>PAYMENTS_ENABLED=false</code>). Checkout
-          works only when server-side Test Mode is explicitly enabled.
+          Clear USD pricing for students, professionals, and institutions. Start free, upgrade when you need more AI
+          study capacity.
         </p>
       </section>
 
-      <section aria-label="Free plan" className="mt-6">
-        <div className="glass-panel rounded-2xl p-6" style={{maxWidth: 420}}>
-          <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Free</p>
-          <h2 className="mt-2 text-2xl font-semibold text-slate-900">$0 <span className="text-sm font-normal text-slate-500">USD</span></h2>
-          <p className="mt-2 text-sm text-slate-700">Access draft learning tools with free-tier AI limits. No payment required.</p>
-        </div>
+      <section aria-label="Subscription plans" className="mt-6">
+        <PricingCheckout plans={plans} paymentsEnabled={paymentsEnabled} />
       </section>
 
-      <section aria-label="Paid subscription plans" className="mt-6">
-        <PricingCheckout plans={plans} />
-      </section>
-
-      <section className="glass-panel mt-8 rounded-2xl p-6" aria-label="Feature comparison">
-        <h2 className="text-lg font-semibold text-slate-900">Feature comparison (implemented / honest)</h2>
-        <p className="mt-2 text-sm text-slate-600">Only implemented or clearly planned items are shown. No clinical validation claims.</p>
-        <div className="mt-4 overflow-x-auto">
-          <table className="min-w-full text-left text-sm">
-            <thead className="text-xs uppercase tracking-wide text-slate-500">
-              <tr>
-                <th className="py-2 pr-4">Feature</th>
-                <th className="py-2 pr-4">Free</th>
-                <th className="py-2 pr-4">Premium</th>
-                <th className="py-2 pr-4">Professional</th>
-                <th className="py-2">Institutional</th>
-              </tr>
+      <section className="glass-panel pricing-compare" aria-label="Feature comparison">
+        <h2>Feature comparison</h2>
+        <p className="pricing-compare-lede">Only features that exist now (or are clearly marked planned) are listed.</p>
+        <div className="pricing-table-wrap">
+          <table className="pricing-table">
+            <thead>
+              <tr><th>Feature</th><th>Free</th><th>Premium</th><th>Professional</th><th>Institutional</th></tr>
             </thead>
-            <tbody className="divide-y divide-slate-200/80">
+            <tbody>
               {COMPARISON.map((row) => (
                 <tr key={row.feature}>
-                  <td className="py-2 pr-4 font-medium text-slate-800">{row.feature}</td>
-                  <td className="py-2 pr-4 text-slate-700">{row.free}</td>
-                  <td className="py-2 pr-4 text-slate-700">{row.premium}</td>
-                  <td className="py-2 pr-4 text-slate-700">{row.professional}</td>
-                  <td className="py-2 text-slate-700">{row.institutional}</td>
+                  <td>{row.feature}</td><td>{row.free}</td><td>{row.premium}</td><td>{row.professional}</td><td>{row.institutional}</td>
                 </tr>
               ))}
             </tbody>
@@ -85,10 +70,20 @@ export default function PricingPage() {
         </div>
       </section>
 
+      <section className="pricing-faq" aria-label="Frequently asked questions">
+        <h2>Questions &amp; answers</h2>
+        <div className="pricing-faq-grid">
+          {FAQS.map((item) => (
+            <details key={item.q} className="pricing-faq-item glass-panel">
+              <summary>{item.q}</summary>
+              <p>{item.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
       <div className="mt-8">
-        <Link href="/" className="back-link">
-          ← Overview
-        </Link>
+        <Link href="/" className="back-link">← Overview</Link>
       </div>
     </div>
   );

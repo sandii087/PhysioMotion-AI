@@ -102,8 +102,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       url: checkoutUrl,
       subscriptionId,
+      keyId: config.razorpayKeyId,
+      planKey,
       planId: plan.id,
-      plan: { id: plan.id, cents: plan.cents, period: plan.period, price: formatUsd(plan.cents) },
+      plan: { id: plan.id, cents: plan.cents, period: plan.period, price: formatUsd(plan.cents), name: planKey },
+      prefill: { email: user.email ?? undefined, name: (user.user_metadata?.name as string | undefined) ?? undefined },
+      notes: { app_user_id: user.id, plan_key: planKey },
     });
   } catch (error) {
     return jsonError(error instanceof Error ? error.message : "Razorpay subscription creation failed.", 502);

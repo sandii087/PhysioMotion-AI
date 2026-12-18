@@ -105,3 +105,15 @@ export async function getPlan(config: PaymentConfig, planId: string): Promise<Re
   }
   return data as Record<string, unknown>;
 }
+
+export async function getPayment(
+  config: PaymentConfig,
+  paymentId: string,
+): Promise<Record<string, unknown>> {
+  const { status, data } = await razorpayFetch(`payments/${encodeURIComponent(paymentId)}`, { config });
+  if (status < 200 || status >= 300) {
+    const err = (data as Record<string, unknown> | null)?.error as Record<string, unknown> | undefined;
+    throw new Error(typeof err?.description === "string" ? err.description : `Razorpay payment lookup failed (${status}).`);
+  }
+  return (data ?? {}) as Record<string, unknown>;
+}

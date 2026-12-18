@@ -100,3 +100,18 @@ function eventMatchesRegisteredPlan(
   }
   return true;
 }
+
+export async function activateSubscriptionRecord(
+  subscriptionId: string,
+  evidence: { lastPaymentId?: string },
+): Promise<SubscriptionRecord | null> {
+  const store = await getSubscriptionStore();
+  const existing = await store.getById(subscriptionId);
+  if (!existing) return null;
+  const updated: SubscriptionRecord = {
+    ...existing,
+    status: "active",
+  };
+  await store.save(updated);
+  return updated;
+}
