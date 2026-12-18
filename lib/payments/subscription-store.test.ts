@@ -3,6 +3,7 @@ import { getSubscriptionStore, InMemorySubscriptionStore } from "@/lib/payments/
 
 describe("getSubscriptionStore", () => {
   afterEach(() => {
+    delete process.env.SUPABASE_SECRET_KEY;
     delete process.env.SUPABASE_SERVICE_ROLE_KEY;
     delete process.env.NEXT_PUBLIC_SUPABASE_URL;
     delete process.env.SUPABASE_URL;

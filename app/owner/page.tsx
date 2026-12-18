@@ -28,7 +28,7 @@ export default async function OwnerPage() {
 
   const config = loadPaymentConfig();
   const subscription = await getSubscriptionForUser(user.id).catch(() => null);
-  const hasServiceRole = Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY);
+  const hasServiceRole = Boolean(process.env.SUPABASE_SECRET_KEY?.trim() || process.env.SUPABASE_SERVICE_ROLE_KEY?.trim());
   const hasSupabaseUrl = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL);
 
   const planKeys = Object.keys(PLAN_DEFINITIONS) as PlanKey[];

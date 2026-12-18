@@ -1,10 +1,12 @@
 // Persistent webhook event deduplication store.
 // Default is an in-process store (sufficient for single-instance
-// deployments). If SUPABASE_SERVICE_ROLE_KEY (and a Supabase URL) are
-// configured, deduplication is durable via the public.webhook_events
-// table. No credentials are ever printed or exposed to the frontend.
+// deployments). If a Supabase secret key (and URL) are configured,
+// deduplication is durable via the public.webhook_events table.
+// Preferred env: SUPABASE_SECRET_KEY (new sb_secret_... format).
+// Backward-compatible fallback: SUPABASE_SERVICE_ROLE_KEY.
+// No credentials are ever printed or exposed to the frontend.
 
-import { createClient } from "@supabase/supabase-js";
+import { createSupabaseAdminClient, getSupabaseSecretKey, getSupabaseUrl } from "@/lib/supabase/admin";
 
 export interface StoredWebhookEvent {
   provider_event_id: string;
@@ -34,19 +36,21 @@ export class InMemoryWebhookEventStore implements WebhookEventStore {
 const defaultStore = new InMemoryWebhookEventStore();
 
 export async function getWebhookEventStore(): Promise<WebhookEventStore> {
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.SUPABASE_URL;
+  const serviceKey = getSupabaseSecretKey();
+  const url = getSupabaseUrl();
   if (!serviceKey || !url) {
     // Never silently fall back to in-memory storage for production
     // payment processing.
     if (process.env.PAYMENTS_ENABLED === "true") {
       throw new Error(
-        "Durable webhook event storage requires SUPABASE_SERVICE_ROLE_KEY and a Supabase URL for production payment processing.",
+        "Durable webhook event storage requires SUPABASE_SECRET_KEY (or legacy SUPABASE_SERVICE_ROLE_KEY) and a Supabase URL for production payment processing.",
       );
     }
     return defaultStore;
   }
-  const client = createClient(url, serviceKey, { auth: { persistSession: false } });
+  const _client = createSupabaseAdminClient();
+  if (!_client) return defaultStore;
+  const client = _client;
   return {
     async hasEventId(eventId: string): Promise<boolean> {
       const { data } = await client

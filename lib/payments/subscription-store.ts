@@ -1,11 +1,13 @@
 // Persistent subscription storage.
 // Default is an in-process store (sufficient for single-instance
-// deployments and local Test Mode). If SUPABASE_SERVICE_ROLE_KEY (and a
-// Supabase URL) are configured, the public.user_subscriptions table is
-// used. For production payment processing (PAYMENTS_ENABLED=true) a
-// durable store is mandatory; silent in-memory fallback is not allowed.
+// deployments and local Test Mode). If a Supabase secret key (and URL)
+// are configured, the public.user_subscriptions table is used.
+// Preferred env: SUPABASE_SECRET_KEY (new sb_secret_... format).
+// Backward-compatible fallback: SUPABASE_SERVICE_ROLE_KEY.
+// For production payment processing (PAYMENTS_ENABLED=true) a durable
+// store is mandatory; silent in-memory fallback is not allowed.
 
-import { createClient } from "@supabase/supabase-js";
+import { createSupabaseAdminClient, getSupabaseSecretKey, getSupabaseUrl } from "@/lib/supabase/admin";
 
 export interface SubscriptionRecord {
   id: string;
@@ -47,17 +49,19 @@ export class InMemorySubscriptionStore implements SubscriptionStore {
 const defaultStore = new InMemorySubscriptionStore();
 
 export async function getSubscriptionStore(): Promise<SubscriptionStore> {
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.SUPABASE_URL;
+  const serviceKey = getSupabaseSecretKey();
+  const url = getSupabaseUrl();
   if (!serviceKey || !url) {
     if (process.env.PAYMENTS_ENABLED === "true") {
       throw new Error(
-        "Durable subscription storage requires SUPABASE_SERVICE_ROLE_KEY and a Supabase URL for production payment processing.",
+        "Durable subscription storage requires SUPABASE_SECRET_KEY (or legacy SUPABASE_SERVICE_ROLE_KEY) and a Supabase URL for production payment processing.",
       );
     }
     return defaultStore;
   }
-  const client = createClient(url, serviceKey, { auth: { persistSession: false } });
+  const _client = createSupabaseAdminClient();
+  if (!_client) return defaultStore;
+  const client = _client;
 
   async function loadRecord(row: Record<string, unknown>): Promise<SubscriptionRecord> {
     const planId = (row.plan_id as string) ?? "";
