@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Crown, Shield, Sparkles, Building2 } from "lucide-react";
+import { isCurrentPaidPlan, planKeyFor, type TierId } from "@/lib/payments/plan-ui";
 
 type Plan = {
   key: string;
@@ -89,15 +90,9 @@ const TIERS = [
   },
 ] as const;
 
-type TierId = (typeof TIERS)[number]["tier"];
 
-function planKeyFor(tier: TierId, yearly: boolean): string | null {
-  if (tier === "free") return null;
-  const period = yearly ? "annual" : "monthly";
-  return `${tier}_${period}`;
-}
 
-export function PricingCheckout({ plans, paymentsEnabled }: { plans: Plan[]; paymentsEnabled: boolean }) {
+export function PricingCheckout({ plans, paymentsEnabled, currentTier, currentPlanKey, isActivePaid }: { plans: Plan[]; paymentsEnabled: boolean; currentTier: "free" | "premium" | "professional" | "institutional"; currentPlanKey: string | null; isActivePaid: boolean; }) {
   const router = useRouter();
   const [yearly, setYearly] = useState(false);
   const [loading, setLoading] = useState<string | null>(null);
@@ -109,6 +104,10 @@ export function PricingCheckout({ plans, paymentsEnabled }: { plans: Plan[]; pay
     const planKey = planKeyFor(tier, yearly);
     if (!planKey) {
       router.push("/register");
+      return;
+    }
+    if (isActivePaid && currentPlanKey === planKey) {
+      setMessage({ type: "info", text: "This is already your current active plan." });
       return;
     }
     const plan = byKey.get(planKey);
@@ -179,8 +178,8 @@ export function PricingCheckout({ plans, paymentsEnabled }: { plans: Plan[]; pay
   return (
     <div>
       <div className="pricing-toggle" role="radiogroup" aria-label="Billing period">
-        <button type="button" className={`pricing-toggle-btn${!yearly ? " active" : ""}`} onClick={() => setYearly(false)} aria-pressed={!yearly}>Monthly</button>
-        <button type="button" className={`pricing-toggle-btn${yearly ? " active" : ""}`} onClick={() => setYearly(true)} aria-pressed={yearly}>
+        <button type="button" className={`pricing-toggle-btn${!yearly ? " active" : ""}`} onClick={() => { setYearly(false); setMessage(null); }} aria-pressed={!yearly}>Monthly</button>
+        <button type="button" className={`pricing-toggle-btn${yearly ? " active" : ""}`} onClick={() => { setYearly(true); setMessage(null); }} aria-pressed={yearly}>
           Annual <span className="pricing-save">Save ~17%</span>
         </button>
       </div>
@@ -193,9 +192,11 @@ export function PricingCheckout({ plans, paymentsEnabled }: { plans: Plan[]; pay
           const configured = planKey ? Boolean(byKey.get(planKey)?.configured) : true;
           const unavailable = planKey ? (!configured || !paymentsEnabled) : false;
           const isLoading = planKey !== null && loading === planKey;
+          const isCurrentPlan = isActivePaid && planKey !== null && currentPlanKey === planKey;
+          const isCurrentFree = !isActivePaid && t.tier === "free";
           return (
-            <article key={t.tier} className={`pricing-card${t.featured ? " pricing-card-featured" : ""}`}>
-              {t.featured ? <div className="pricing-badge">Recommended for students</div> : null}
+            <article key={t.tier} className={`pricing-card${t.featured ? " pricing-card-featured" : ""}${isCurrentPlan || isCurrentFree ? " pricing-card-current" : ""}`}>
+              {isCurrentPlan ? <div className="pricing-badge">Current plan</div> : t.featured ? <div className="pricing-badge">Recommended for students</div> : null}
               <div className="pricing-card-head">
                 <div className="pricing-card-icon"><t.icon size={20} /></div>
                 <h2>{t.name}</h2>
@@ -214,12 +215,16 @@ export function PricingCheckout({ plans, paymentsEnabled }: { plans: Plan[]; pay
               <button
                 type="button"
                 className={t.featured ? "button-primary pricing-cta" : "button-secondary pricing-cta"}
-                disabled={isLoading}
-                onClick={() => startCheckout(t.tier)}
+                disabled={isLoading || isCurrentPlan}
+                onClick={() => {
+                  if (isCurrentPlan) return;
+                  if (isCurrentFree) { router.push("/register"); return; }
+                  void startCheckout(t.tier);
+                }}
               >
-                {isLoading ? "Starting checkout..." : t.cta}
+                {isLoading ? "Starting checkout..." : isCurrentPlan ? "Current plan" : isCurrentFree ? (currentTier === "free" ? "Current free plan" : t.cta) : t.cta}
               </button>
-              {t.tier !== "free" && unavailable ? <p className="pricing-unavailable">Test checkout not enabled on this deployment yet.</p> : null}
+              {isCurrentPlan ? <p className="pricing-unavailable"><a href="/account">Manage subscription in Account</a></p> : t.tier !== "free" && unavailable ? <p className="pricing-unavailable">Test checkout not enabled on this deployment yet.</p> : null}
             </article>
           );
         })}

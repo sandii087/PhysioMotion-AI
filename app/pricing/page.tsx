@@ -3,6 +3,8 @@ import Link from "next/link";
 import { PricingCheckout } from "@/components/pricing-checkout";
 import { loadPaymentConfig, PLAN_DEFINITIONS, type PlanKey } from "@/lib/payments/config";
 import { isPaymentProcessingEnabled } from "@/lib/payments/config";
+import { getSessionUser } from "@/lib/auth";
+import { getEntitlements } from "@/lib/entitlements";
 
 export const metadata: Metadata = {
   title: "Plans & pricing | PhysioMotion AI",
@@ -24,8 +26,9 @@ const FAQS = [
   { q: "Is this medical advice?", a: "No. PhysioMotion AI is an educational draft tool. Content is not clinically validated and must not be used for diagnosis or treatment." },
 ];
 
-export default function PricingPage() {
-  const config = loadPaymentConfig();
+export default async function PricingPage() {
+  const [config, user] = [loadPaymentConfig(), await getSessionUser()];
+  const entitlements = await getEntitlements(user).catch(() => ({ tier: "free" as const, planKey: null, isActivePaid: false, isOwner: false, aiChatLimitPerMinute: 8 }));
   const keys = Object.keys(PLAN_DEFINITIONS) as PlanKey[];
   const plans = keys.map((key) => ({
     key,
@@ -48,7 +51,7 @@ export default function PricingPage() {
       </section>
 
       <section aria-label="Subscription plans" className="mt-6">
-        <PricingCheckout plans={plans} paymentsEnabled={paymentsEnabled} />
+        <PricingCheckout plans={plans} paymentsEnabled={paymentsEnabled} currentTier={entitlements.tier} currentPlanKey={entitlements.planKey} isActivePaid={entitlements.isActivePaid} />
       </section>
 
       <section className="glass-panel pricing-compare" aria-label="Feature comparison">

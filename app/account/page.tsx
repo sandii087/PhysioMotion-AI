@@ -120,8 +120,10 @@ export default async function AccountPage() {
           </div>
           <div className="account-subscription">
             <p><strong>Current tier:</strong> {entitlements.tier.charAt(0).toUpperCase() + entitlements.tier.slice(1)}</p>
-            <p><strong>Status:</strong> {subscription ? subscription.status : "No active paid subscription"}</p>
-            {subscription?.planId ? <p><strong>Plan ID:</strong> {subscription.planId}</p> : null}
+            <p><strong>Status:</strong> {entitlements.isActivePaid ? "Active" : subscription?.status === "cancelled" ? "Cancelled" : subscription?.status === "expired" || subscription?.status === "halted" ? subscription.status : subscription?.status === "pending" ? "Pending verification" : "No active paid subscription"}</p>
+            {subscription?.planId ? <p><strong>Plan:</strong> {subscription.planId}</p> : null}
+            {subscription?.paidThroughAt ? <p><strong>Access through:</strong> {formatDate(subscription.paidThroughAt)}</p> : null}
+            {subscription && !entitlements.isActivePaid && subscription.status === "active" ? <p className="field-hint">Subscription record exists but is not currently entitled (expired or not eligible in this environment).</p> : null}
             <p className="field-hint">Upgrades use Razorpay Test Mode only when explicitly enabled on the server. Live payments are disabled.</p>
           </div>
         </section>

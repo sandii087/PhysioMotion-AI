@@ -29,6 +29,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { signOutAction } from "@/app/auth/actions";
 import { PageTransition } from "@/components/page-transition";
 import type { SessionUser } from "@/lib/auth-types";
+import type { Entitlements } from "@/lib/entitlements";
 
 type NavItem = {
   label: string;
@@ -122,11 +123,13 @@ function persistPreference(name: string, value: string) {
 export function AppShell({
   children,
   user,
+  entitlements,
   initialTheme = "light",
   initialCollapsed = false,
 }: {
   children: ReactNode;
   user: SessionUser | null;
+  entitlements: Entitlements;
   initialTheme?: "light" | "dark";
   initialCollapsed?: boolean;
 }) {
@@ -367,11 +370,11 @@ export function AppShell({
         </div>
         {renderNav()}
         <div className="dock-bottom">
-          <Link className="dock-upgrade" href="/pricing" onClick={undefined}>
+          <Link className="dock-upgrade" href={entitlements.isActivePaid ? "/account" : "/pricing"} onClick={undefined}>
             <span className="dock-upgrade-icon" aria-hidden="true"><Crown size={16} /></span>
             <span className="dock-upgrade-copy">
-              <strong>Upgrade to Premium</strong>
-              <small>Plans from $9.99 USD/mo</small>
+              <strong>{entitlements.isActivePaid ? `${entitlements.tier.charAt(0).toUpperCase() + entitlements.tier.slice(1)} active` : "Upgrade to Premium"}</strong>
+              <small>{entitlements.isActivePaid ? "Manage subscription" : "Plans from $9.99 USD/mo"}</small>
             </span>
           </Link>
           <div className="sidebar-note">
@@ -417,11 +420,11 @@ export function AppShell({
             </div>
             {renderNav(() => setMobileOpen(false))}
             <div className="dock-bottom">
-              <Link className="dock-upgrade" href="/pricing" onClick={() => setMobileOpen(false)}>
+              <Link className="dock-upgrade" href={entitlements.isActivePaid ? "/account" : "/pricing"} onClick={() => setMobileOpen(false)}>
                 <span className="dock-upgrade-icon" aria-hidden="true"><Crown size={16} /></span>
                 <span className="dock-upgrade-copy">
-                  <strong>Upgrade to Premium</strong>
-                  <small>Plans from $9.99 USD/mo</small>
+                  <strong>{entitlements.isActivePaid ? `${entitlements.tier.charAt(0).toUpperCase() + entitlements.tier.slice(1)} active` : "Upgrade to Premium"}</strong>
+                  <small>{entitlements.isActivePaid ? "Manage subscription" : "Plans from $9.99 USD/mo"}</small>
                 </span>
               </Link>
               <div className="sidebar-note">
