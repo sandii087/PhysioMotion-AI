@@ -5,7 +5,7 @@
     "region": "Neck",
     "shortDescription": "Bending the neck forward so the chin moves toward the chest.",
     "contentStatus": "draft",
-    "animationStatus": "unreviewed",
+    "animationStatus": "anatomical-draft",
     "plane": "Sagittal plane",
     "axis": "Mediolateral axis",
     "primaryMuscles": [
@@ -26,7 +26,7 @@
     "region": "Neck",
     "shortDescription": "Moving the neck backward from neutral, bringing the head away from the chest.",
     "contentStatus": "draft",
-    "animationStatus": "unreviewed",
+    "animationStatus": "anatomical-draft",
     "plane": "Sagittal plane",
     "axis": "Mediolateral axis",
     "primaryMuscles": [
@@ -149,7 +149,7 @@
     "region": "Trunk",
     "shortDescription": "Bending the trunk forward, decreasing the angle between thorax and pelvis.",
     "contentStatus": "draft",
-    "animationStatus": "unreviewed",
+    "animationStatus": "anatomical-draft",
     "plane": "Sagittal plane",
     "axis": "Mediolateral axis",
     "primaryMuscles": [
@@ -273,7 +273,7 @@
     "region": "Foot/Ankle",
     "shortDescription": "Turning the sole of the foot toward the midline.",
     "contentStatus": "draft",
-    "animationStatus": "unreviewed",
+    "animationStatus": "anatomical-draft",
     "plane": "Multiplanar (intertarsal joints)",
     "axis": "Oblique/complex",
     "primaryMuscles": [
@@ -392,7 +392,7 @@
     "region": "Trunk",
     "shortDescription": "Bending the trunk to the side.",
     "contentStatus": "draft",
-    "animationStatus": "unreviewed",
+    "animationStatus": "anatomical-draft",
     "plane": "Frontal (coronal) plane",
     "axis": "Anteroposterior axis",
     "primaryMuscles": [

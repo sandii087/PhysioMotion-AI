@@ -82,10 +82,16 @@ type RigMesh = {
 };
 
 type RigPivotGroups = {
+  neck: THREE.Group;
+  spine: THREE.Group;
+  jaw: THREE.Group;
+  scapulaR: THREE.Group;
+  scapulaL: THREE.Group;
   shoulderR: THREE.Group;
   elbowR: THREE.Group;
   twistR: THREE.Group;
   wristR: THREE.Group;
+  fingersR: THREE.Group;
   hipR: THREE.Group;
   kneeR: THREE.Group;
   ankleR: THREE.Group;
@@ -259,6 +265,21 @@ function buildRig(
 
   const pivot = (joint: JointKey, side: "right" | "left") => new THREE.Vector3(...RIG_PIVOTS[side][joint]);
 
+  const spine = new THREE.Group();
+  spine.position.copy(pivot("spine", "right"));
+  const neck = new THREE.Group();
+  neck.position.copy(pivot("neck", "right").sub(pivot("spine", "right")));
+  const jaw = new THREE.Group();
+  jaw.position.copy(pivot("jaw", "right").sub(pivot("neck", "right")));
+  neck.add(jaw);
+  spine.add(neck);
+
+  const scapulaR = new THREE.Group();
+  scapulaR.position.copy(pivot("scapula", "right").sub(pivot("spine", "right")));
+  const scapulaL = new THREE.Group();
+  scapulaL.position.copy(pivot("scapula", "left").sub(pivot("spine", "left")));
+  spine.add(scapulaR, scapulaL);
+
   const shoulderR = new THREE.Group();
   shoulderR.position.copy(pivot("shoulder", "right"));
   const elbowR = new THREE.Group();
@@ -266,6 +287,10 @@ function buildRig(
   const twistR = new THREE.Group();
   const wristR = new THREE.Group();
   wristR.position.copy(pivot("wrist", "right").sub(pivot("elbow", "right")));
+  const fingersR = new THREE.Group();
+  // approximate finger MCP pivot slightly distal to wrist
+  fingersR.position.set(0, -0.06, 0.01);
+  wristR.add(fingersR);
   elbowR.add(twistR);
   twistR.add(wristR);
   shoulderR.add(elbowR);
@@ -277,6 +302,9 @@ function buildRig(
   const twistL = new THREE.Group();
   const wristL = new THREE.Group();
   wristL.position.copy(pivot("wrist", "left").sub(pivot("elbow", "left")));
+  const fingersL = new THREE.Group();
+  fingersL.position.set(0, -0.06, 0.01);
+  wristL.add(fingersL);
   elbowL.add(twistL);
   twistL.add(wristL);
   shoulderL.add(elbowL);
@@ -299,7 +327,7 @@ function buildRig(
   kneeL.add(ankleL);
   hipL.add(kneeL);
 
-  root.add(shoulderR, shoulderL, hipR, hipL);
+  root.add(spine, shoulderR, shoulderL, hipR, hipL);
 
   const meshes: RigMesh[] = [];
 
@@ -314,10 +342,23 @@ function buildRig(
     mesh.castShadow = false;
     mesh.receiveShadow = false;
 
-    if (segment === "root" || !side) {
+    if (segment === "root" || (!side && segment !== "neck" && segment !== "jaw" && segment !== "spine")) {
       root.add(mesh);
-    } else {
-      const baseSegment = segment.slice(0, -1) as "upperArm" | "forearm" | "hand" | "thigh" | "shin" | "foot";
+    } else if (segment === "neck") {
+      mesh.position.copy(pivot("neck", "right")).negate();
+      neck.add(mesh);
+    } else if (segment === "jaw") {
+      mesh.position.copy(pivot("jaw", "right")).negate();
+      jaw.add(mesh);
+    } else if (segment === "spine") {
+      mesh.position.copy(pivot("spine", "right")).negate();
+      spine.add(mesh);
+    } else if (segment === "scapulaR" || segment === "scapulaL") {
+      const s = segment === "scapulaR" ? "right" : "left";
+      mesh.position.copy(pivot("scapula", s)).negate();
+      (s === "right" ? scapulaR : scapulaL).add(mesh);
+    } else if (side) {
+      const baseSegment = segment.slice(0, -1) as "upperArm" | "forearm" | "hand" | "fingers" | "thigh" | "shin" | "foot";
       switch (baseSegment) {
         case "upperArm":
           mesh.position.copy(pivot("shoulder", side)).negate();
@@ -331,6 +372,11 @@ function buildRig(
           mesh.position.copy(pivot("wrist", side)).negate();
           (side === "right" ? wristR : wristL).add(mesh);
           break;
+        case "fingers":
+          // fingers pivot is local to wrist group
+          mesh.position.copy(pivot("wrist", side)).negate().add(new THREE.Vector3(0, 0.06, -0.01));
+          (side === "right" ? fingersR : fingersL).add(mesh);
+          break;
         case "thigh":
           mesh.position.copy(pivot("hip", side)).negate();
           (side === "right" ? hipR : hipL).add(mesh);
@@ -343,7 +389,11 @@ function buildRig(
           mesh.position.copy(pivot("ankle", side)).negate();
           (side === "right" ? ankleR : ankleL).add(mesh);
           break;
+        default:
+          root.add(mesh);
       }
+    } else {
+      root.add(mesh);
     }
 
     const box = geometry.boundingBox ?? new THREE.Box3().setFromBufferAttribute(geometry.getAttribute("position") as THREE.BufferAttribute);
@@ -353,7 +403,7 @@ function buildRig(
 
   return {
     root,
-    pivots: { shoulderR, elbowR, twistR, wristR, hipR, kneeR, ankleR },
+    pivots: { neck, spine, jaw, scapulaR, scapulaL, shoulderR, elbowR, twistR, wristR, fingersR, hipR, kneeR, ankleR },
     meshes,
   };
 }
@@ -375,10 +425,16 @@ function setCanvasCursor(dom: HTMLCanvasElement, cursor: string) {
 }
 
 function applyPose(pivots: RigPivotGroups, pose: RigPose) {
+  pivots.neck.rotation.set(pose.neck[0], pose.neck[1], pose.neck[2]);
+  pivots.spine.rotation.set(pose.spine[0], pose.spine[1], pose.spine[2]);
+  pivots.jaw.rotation.set(pose.jaw[0], pose.jaw[1], pose.jaw[2]);
+  pivots.scapulaR.rotation.set(pose.scapula[0], pose.scapula[1], pose.scapula[2]);
+  pivots.scapulaL.rotation.set(-pose.scapula[0], -pose.scapula[1], -pose.scapula[2]);
   pivots.shoulderR.rotation.set(pose.shoulder[0], pose.shoulder[1], pose.shoulder[2]);
   pivots.elbowR.rotation.set(pose.elbow[0], pose.elbow[1], pose.elbow[2]);
   pivots.twistR.rotation.set(pose.forearmTwist[0], pose.forearmTwist[1], pose.forearmTwist[2]);
   pivots.wristR.rotation.set(pose.hand[0], pose.hand[1], pose.hand[2]);
+  pivots.fingersR.rotation.set(pose.fingers[0], pose.fingers[1], pose.fingers[2]);
   pivots.hipR.rotation.set(pose.hip[0], pose.hip[1], pose.hip[2]);
   pivots.kneeR.rotation.set(pose.knee[0], pose.knee[1], pose.knee[2]);
   pivots.ankleR.rotation.set(pose.ankle[0], pose.ankle[1], pose.ankle[2]);

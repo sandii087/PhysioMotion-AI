@@ -1,18 +1,25 @@
 import type { AnatomyStructure, Vec3 } from "@/lib/anatomy";
 
-export type JointKey = "shoulder" | "elbow" | "wrist" | "hip" | "knee" | "ankle";
+export type JointKey = "neck" | "spine" | "shoulder" | "elbow" | "wrist" | "hip" | "knee" | "ankle" | "jaw" | "scapula";
 
 export type SegmentKey =
   | "root"
+  | "spine"
+  | "neck"
+  | "jaw"
+  | "scapulaR"
+  | "scapulaL"
   | "upperArmR"
   | "forearmR"
   | "handR"
+  | "fingersR"
   | "thighR"
   | "shinR"
   | "footR"
   | "upperArmL"
   | "forearmL"
   | "handL"
+  | "fingersL"
   | "thighL"
   | "shinL"
   | "footL";
@@ -20,20 +27,28 @@ export type SegmentKey =
 /** Pivot points in source-glTF coordinates (meters, Y up, +Z anterior, +X = subject's left). */
 export const RIG_PIVOTS: Record<"right" | "left", Record<JointKey, Vec3>> = {
   right: {
+    neck: [0, 1.48, -0.01],
+    spine: [0, 1.05, -0.02],
     shoulder: [-0.185, 1.396, -0.024],
     elbow: [-0.206, 1.099, -0.024],
     wrist: [-0.25, 0.851, 0.006],
     hip: [-0.086, 0.881, -0.02],
     knee: [-0.086, 0.433, -0.03],
     ankle: [-0.086, 0.082, -0.006],
+    jaw: [0, 1.56, 0.02],
+    scapula: [-0.1, 1.35, -0.06],
   },
   left: {
+    neck: [0, 1.48, -0.01],
+    spine: [0, 1.05, -0.02],
     shoulder: [0.185, 1.396, -0.024],
     elbow: [0.206, 1.099, -0.024],
     wrist: [0.25, 0.851, 0.006],
     hip: [0.086, 0.881, -0.02],
     knee: [0.086, 0.433, -0.03],
     ankle: [0.086, 0.082, -0.006],
+    jaw: [0, 1.56, 0.02],
+    scapula: [0.1, 1.35, -0.06],
   },
 };
 
@@ -108,9 +123,24 @@ export function baseMuscleName(id: string): string {
 
 export function segmentForStructure(structure: AnatomyStructure): SegmentKey {
   const side = sideOf(structure);
-  if (!side) return "root";
-  const suffix = side === "right" ? "R" : "L";
   const idBase = structure.id.replace(/_(right|left)$/, "");
+
+  // Centerline structures (no side) can still belong to neck/spine/jaw segments.
+  if (!side) {
+    switch (idBase) {
+      case "bone_skull":
+      case "bone_cervical_spine":
+        return "neck";
+      case "bone_mandible":
+        return "jaw";
+      case "bone_thoracic_spine":
+      case "bone_lumbar_spine":
+        return "spine";
+      default:
+        return "root";
+    }
+  }
+  const suffix = side === "right" ? "R" : "L";
 
   if (structure.type === "skin") {
     // skin_upper_arm_right, skin_forearm_left, skin_hand_right, skin_torso_head, ...
@@ -133,8 +163,9 @@ export function segmentForStructure(structure: AnatomyStructure): SegmentKey {
       return `forearm${suffix}`;
     case "bone_carpals":
     case "bone_metacarpals":
-    case "bone_hand_phalanges":
       return `hand${suffix}`;
+    case "bone_hand_phalanges":
+      return `fingers${suffix}` as SegmentKey;
     case "bone_femur":
     case "bone_patella":
       return `thigh${suffix}`;
@@ -150,6 +181,17 @@ export function segmentForStructure(structure: AnatomyStructure): SegmentKey {
     case "bone_metatarsals":
     case "bone_foot_phalanges":
       return `foot${suffix}`;
+    case "bone_scapula":
+    case "bone_clavicle":
+      return `scapula${suffix}` as SegmentKey;
+    case "bone_skull":
+    case "bone_cervical_spine":
+      return "neck";
+    case "bone_mandible":
+      return "jaw";
+    case "bone_thoracic_spine":
+    case "bone_lumbar_spine":
+      return "spine";
     default:
       break;
   }

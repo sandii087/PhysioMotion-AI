@@ -15,17 +15,27 @@ export type MotionKind =
   | "shoulder-external-rotation"
   | "shoulder-internal-rotation"
   | "hip-internal-rotation"
-  | "hip-external-rotation";
+  | "hip-external-rotation"
+  | "neck-flexion"
+  | "neck-extension"
+  | "trunk-flexion"
+  | "trunk-lateral-flexion"
+  | "foot-inversion";
 
 export type MotionCameraView = "front" | "posterior" | "side" | "threeQuarter";
 
 export type RigTriple = [number, number, number];
 
 export type RigPose = {
+  neck: RigTriple;
+  spine: RigTriple;
+  jaw: RigTriple;
+  scapula: RigTriple;
   shoulder: RigTriple;
   elbow: RigTriple;
   forearmTwist: RigTriple;
   hand: RigTriple;
+  fingers: RigTriple;
   hip: RigTriple;
   knee: RigTriple;
   ankle: RigTriple;
@@ -62,10 +72,15 @@ export type AnatomyMotion = {
 };
 
 export const REST_POSE: RigPose = {
+  neck: [0, 0, 0],
+  spine: [0, 0, 0],
+  jaw: [0, 0, 0],
+  scapula: [0, 0, 0],
   shoulder: [0, 0, 0],
   elbow: [0, 0, 0],
   forearmTwist: [0, 0, 0],
   hand: [0, 0, 0],
+  fingers: [0, 0, 0],
   hip: [0, 0, 0],
   knee: [0, 0, 0],
   ankle: [0, 0, 0],
@@ -519,6 +534,106 @@ export const anatomyMotions: Record<MotionKind, AnatomyMotion> = {
     limitation: "Simplified single-segment rotation; deep external rotators not in curated highlight set.",
     compare: { opposingSlug: "hip-internal-rotation", opposingName: "Hip internal rotation", label: "Internal rotation", mode: "opposing", description: "Opposing axial rotation direction (draft)." },
   },
+  "neck-flexion": {
+    kind: "neck-flexion",
+    slug: "neck-flexion",
+    label: "Neck bends forward",
+    shortLabel: "Neck flexion",
+    description: "The head and cervical region tilt forward in the sagittal plane (draft rigid-segment).",
+    movementNote: "Draft simplified neck pivot; skull and cervical spine move as one segment. Deep neck flexors not in curated highlight set.",
+    preferredView: "side",
+    activeJoint: "neck",
+    jointLabel: "Cervical spine (draft pivot)",
+    plane: "Sagittal plane",
+    axis: "Mediolateral axis",
+    primaryMuscles: ["sternocleidomastoid"] as unknown as string[],
+    highlightStructureIds: [rightMuscle("trapezius")],
+    startLabel: "Neutral neck",
+    endLabel: "Neck flexed",
+    draftRangeLabel: "Draft visual arc ≈ 35° (not a measured norm)",
+    limitation: "Simplified single-pivot neck; no segmental cervical motion, no deep flexor model. Highlight uses nearby trapezius region only (draft).",
+    compare: { opposingSlug: "neck-extension", opposingName: "Neck extension", label: "Extension", mode: "opposite-arc", description: "Opposing sagittal arc (draft)." },
+  },
+  "neck-extension": {
+    kind: "neck-extension",
+    slug: "neck-extension",
+    label: "Neck bends backward",
+    shortLabel: "Neck extension",
+    description: "The head and cervical region tilt backward in the sagittal plane (draft rigid-segment).",
+    movementNote: "Draft simplified neck pivot; skull and cervical spine move as one segment.",
+    preferredView: "side",
+    activeJoint: "neck",
+    jointLabel: "Cervical spine (draft pivot)",
+    plane: "Sagittal plane",
+    axis: "Mediolateral axis",
+    primaryMuscles: ["trapezius"],
+    highlightStructureIds: [rightMuscle("trapezius")],
+    startLabel: "Neutral neck",
+    endLabel: "Neck extended",
+    draftRangeLabel: "Draft visual arc ≈ 35° (not a measured norm)",
+    limitation: "Simplified single-pivot neck; no segmental cervical motion or deep extensor modeling.",
+    compare: { opposingSlug: "neck-flexion", opposingName: "Neck flexion", label: "Flexion", mode: "opposite-arc", description: "Opposing sagittal arc (draft)." },
+  },
+  "trunk-flexion": {
+    kind: "trunk-flexion",
+    slug: "trunk-flexion",
+    label: "Trunk bends forward",
+    shortLabel: "Trunk flexion",
+    description: "The trunk bends forward in the sagittal plane (draft rigid-segment).",
+    movementNote: "Draft simplified spine pivot; thoracic/lumbar regions move as one segment.",
+    preferredView: "side",
+    activeJoint: "spine",
+    jointLabel: "Thoracolumbar spine (draft pivot)",
+    plane: "Sagittal plane",
+    axis: "Mediolateral axis",
+    primaryMuscles: ["rectus-abdominis", "external-oblique"],
+    highlightStructureIds: [rightMuscle("rectus-abdominis"), rightMuscle("external-oblique")],
+    startLabel: "Upright trunk",
+    endLabel: "Trunk flexed",
+    draftRangeLabel: "Draft visual arc ≈ 30° (not a measured norm)",
+    limitation: "Simplified single-pivot trunk; no segmental spinal motion or pelvic contribution modeled.",
+    compare: { opposingSlug: "trunk-extension", opposingName: "Trunk extension", label: "Extension", mode: "opposite-arc", description: "Opposing sagittal arc (draft)." },
+  },
+  "trunk-lateral-flexion": {
+    kind: "trunk-lateral-flexion",
+    slug: "trunk-lateral-flexion",
+    label: "Trunk bends sideways",
+    shortLabel: "Trunk lateral flexion",
+    description: "The trunk bends to the side in the frontal plane (draft rigid-segment).",
+    movementNote: "Draft simplified spine pivot; lateral bend shown as one segment.",
+    preferredView: "front",
+    activeJoint: "spine",
+    jointLabel: "Thoracolumbar spine (draft pivot)",
+    plane: "Frontal (coronal) plane",
+    axis: "Anteroposterior axis",
+    primaryMuscles: ["external-oblique"],
+    highlightStructureIds: [rightMuscle("external-oblique")],
+    startLabel: "Upright trunk",
+    endLabel: "Laterally flexed",
+    draftRangeLabel: "Draft visual arc ≈ 20° (not a measured norm)",
+    limitation: "Simplified single-pivot trunk; no segmental or pelvic contribution modeled.",
+    compare: { opposingSlug: "trunk-lateral-flexion", opposingName: "Return to neutral", label: "Return", mode: "reverse", description: "Reverse-phase return to neutral (draft)." },
+  },
+  "foot-inversion": {
+    kind: "foot-inversion",
+    slug: "foot-inversion",
+    label: "Sole turns inward",
+    shortLabel: "Foot inversion",
+    description: "The foot turns so the sole faces medially (draft approximation at ankle/foot segment).",
+    movementNote: "Draft simplified foot rotation; subtalar joint not modeled separately.",
+    preferredView: "front",
+    activeJoint: "ankle",
+    jointLabel: "Right ankle/foot (draft)",
+    plane: "Frontal plane (approx.)",
+    axis: "Anteroposterior axis (approx.)",
+    primaryMuscles: ["tibialis-anterior"],
+    highlightStructureIds: [rightMuscle("tibialis-anterior")],
+    startLabel: "Neutral foot",
+    endLabel: "Inverted foot",
+    draftRangeLabel: "Draft visual arc ≈ 20° (not a measured norm)",
+    limitation: "Simplified single-segment rotation; subtalar/midtarsal contributions not modeled.",
+    compare: { opposingSlug: "foot-eversion", opposingName: "Foot eversion", label: "Eversion", mode: "reverse", description: "Opposing direction shown as reverse arc (draft)." },
+  },
 };
 
 export const anatomyMotionList: AnatomyMotion[] = Object.values(anatomyMotions);
@@ -535,10 +650,15 @@ const clamp = (value: number) => Math.max(0, Math.min(1, value));
 
 function basePose(): RigPose {
   return {
+    neck: [...REST_POSE.neck],
+    spine: [...REST_POSE.spine],
+    jaw: [...REST_POSE.jaw],
+    scapula: [...REST_POSE.scapula],
     shoulder: [...REST_POSE.shoulder],
     elbow: [...REST_POSE.elbow],
     forearmTwist: [...REST_POSE.forearmTwist],
     hand: [...REST_POSE.hand],
+    fingers: [...REST_POSE.fingers],
     hip: [...REST_POSE.hip],
     knee: [...REST_POSE.knee],
     ankle: [...REST_POSE.ankle],
@@ -607,6 +727,21 @@ export function poseForMotion(kind: MotionKind, rawProgress: number): RigPose {
     case "hip-external-rotation":
       pose.hip = [0, -p * 0.62, 0];
       break;
+    case "neck-flexion":
+      pose.neck = [p * 0.6, 0, 0];
+      break;
+    case "neck-extension":
+      pose.neck = [-p * 0.6, 0, 0];
+      break;
+    case "trunk-flexion":
+      pose.spine = [p * 0.45, 0, 0];
+      break;
+    case "trunk-lateral-flexion":
+      pose.spine = [0, 0, p * 0.3];
+      break;
+    case "foot-inversion":
+      pose.ankle = [0, 0, p * 0.35];
+      break;
   }
 
   return pose;
@@ -645,6 +780,15 @@ export function poseForComparison(kind: MotionKind, rawProgress: number): RigPos
       break;
     case "ankle-plantarflexion":
       pose.ankle = [-p * 0.38, 0, 0];
+      break;
+    case "neck-flexion":
+      pose.neck = [-p * 0.6, 0, 0];
+      break;
+    case "neck-extension":
+      pose.neck = [p * 0.6, 0, 0];
+      break;
+    case "trunk-flexion":
+      pose.spine = [-p * 0.25, 0, 0];
       break;
     default:
       return poseForMotion(kind, p);
