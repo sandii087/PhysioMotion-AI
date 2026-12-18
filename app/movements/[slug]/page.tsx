@@ -12,6 +12,7 @@ import {
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { InteractiveCard } from "@/components/interactive-card";
+import { MovementCard } from "@/components/movement-card";
 import { MovementViewer } from "@/components/movement-viewer";
 import { ANATOMY_SOURCE } from "@/lib/anatomy";
 import { getAnatomyMotion, isMotionKind } from "@/lib/anatomy-motions";
@@ -245,15 +246,11 @@ export default async function MovementDetailPage({ params }: PageProps) {
           <div className="related-card glass-panel">
             <p className="eyebrow">KEEP EXPLORING</p>
             <h3>Related draft terms</h3>
-            {related.map((item) => (
-              <Link className="related-link" key={item.id} href={`/movements/${item.slug}`}>
-                <span>
-                  {item.name}
-                  <small>{item.region} · draft</small>
-                </span>
-                <ArrowRight size={15} />
-              </Link>
-            ))}
+            <div className="related-movement-cards">
+              {related.map((item, i) => (
+                <MovementCard key={item.id} movement={item} index={i} preview="lazy" />
+              ))}
+            </div>
           </div>
           <div className="detail-disclaimer">
             PhysioMotion AI is an educational project in development. It does not provide medical advice.

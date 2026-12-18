@@ -77,7 +77,7 @@ const AnatomyScene = dynamic(() => import("@/components/anatomy-scene"), {
 export type AnatomyVariant = "lab" | "detail" | "compact" | "hero";
 
 export type AnatomyViewerProps = {
-  variant?: AnatomyVariant;
+  variant?: AnatomyVariant | "thumbnail";
   initialMotion?: MotionKind | null;
   initialView?: CameraView;
   initialMode?: ViewerMode;
@@ -228,6 +228,7 @@ export default function AnatomyViewer({
 
   const isHero = variant === "hero";
   const isCompact = variant === "compact";
+  const isThumb = variant === "thumbnail";
   const showSide = variant === "lab" && panelsOpen;
   const showModes = variant === "lab" || variant === "detail";
   const meta = currentMotionMeta(state) ?? null;
@@ -437,7 +438,7 @@ export default function AnatomyViewer({
             planes={state.planes}
             labels={state.labels && !isHero}
             autoRotate={autoRotate && (variant === "lab" || variant === "hero")}
-            variant={variant}
+            variant={variant as any}
             cameraNonce={state.cameraNonce}
             onSelect={handleSceneSelect}
             onHover={handleHover}
@@ -451,7 +452,7 @@ export default function AnatomyViewer({
         {!sceneReady && <SceneSkeleton label={isHero ? "Loading licensed anatomy…" : "Loading licensed anatomy model…"} />}
       </div>
 
-      {!isHero && (
+      {!isHero && !isThumb && (
         <div className="anatomy-topline">
           <div className="anatomy-badge-group">
             <span className="anatomy-status-pill">
@@ -510,7 +511,7 @@ export default function AnatomyViewer({
         </div>
       )}
 
-      {!isHero && visibleLabels.length > 0 && (
+      {!isHero && !isThumb && visibleLabels.length > 0 && (
         <div className="anatomy-labels" aria-label="Floating structure labels">
           {visibleLabels.map((label) => {
             const structure = getStructure(label.id);
@@ -719,6 +720,49 @@ export default function AnatomyViewer({
       )}
     </div>
   );
+
+  if (isThumb) {
+    return (
+      <div
+        ref={containerRef as any}
+        id={domId}
+        className={`anatomy-viewer anatomy-viewer-thumbnail ${className}`.trim()}
+        aria-label={meta ? `${meta.shortLabel} anatomical preview` : "3D anatomical preview"}
+        data-ready={sceneReady ? "true" : "false"}
+      >
+        <div className="anatomy-thumb-canvas">
+          <SceneErrorBoundary onRetry={() => { setSceneKey((k) => k + 1); setSceneReady(false); }} key={sceneKey}>
+            <AnatomyScene
+              mode={state.mode}
+              selectedId={null}
+              jointId={state.jointId}
+              hiddenIds={state.hiddenIds}
+              highlightIds={activeHighlights}
+              motion={state.motion}
+              progress={state.progress}
+              playing={state.playing}
+              speed={state.speed}
+              compare={false}
+              view={state.view}
+              planes={false}
+              labels={false}
+              autoRotate={false}
+              variant="compact"
+              cameraNonce={state.cameraNonce}
+              onSelect={() => {}}
+              onHover={() => {}}
+              onReady={handleReady}
+              onProgressTick={handleProgressTick}
+              onPlaybackEnd={handlePlaybackEnd}
+              onLabels={() => {}}
+              onInteractionChange={() => {}}
+            />
+          </SceneErrorBoundary>
+          {!sceneReady && <SceneSkeleton label="Loading anatomy…" />}
+        </div>
+      </div>
+    );
+  }
 
   const side = showSide ? (
     <aside className="anatomy-side" aria-label="Anatomy controls and structures">

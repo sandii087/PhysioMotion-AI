@@ -16,6 +16,7 @@ import Link from "next/link";
 import AnatomyViewer from "@/components/anatomy-viewer";
 import { InteractiveCard } from "@/components/interactive-card";
 import { MovementCard } from "@/components/movement-card";
+import { MovementPreview } from "@/components/movement-preview";
 import { STRUCTURE_COUNTS } from "@/lib/anatomy";
 import { getAnatomyMotion } from "@/lib/anatomy-motions";
 import { getSessionUser, type SessionUser } from "@/lib/auth";
@@ -333,7 +334,7 @@ export default async function DashboardPage() {
         </div>
         <div className="movement-grid dashboard-movement-grid dashboard-movement-grid-wide">
           {starterMovements.map((movement, index) => (
-            <MovementCard key={movement.id} movement={movement} index={index + 1} preview="3d" />
+            <MovementCard key={movement.id} movement={movement} index={index + 1} preview="eager" />
           ))}
         </div>
         <div className="explore-footer-cta">
@@ -354,9 +355,9 @@ export default async function DashboardPage() {
             <Link className="section-link" href="/library">All terms <ArrowRight size={14} /></Link>
           </div>
           <div className="continue-card-compact-body">
-            <div className="continue-movement">
-              <span className="continue-thumb" aria-hidden="true">
-                <Rotate3D size={20} />
+            <div className="continue-movement continue-movement-with-preview">
+              <span className="continue-thumb continue-thumb-preview" aria-hidden="true">
+                <MovementPreview movement={continueMovement} eager />
               </span>
               <div>
                 <strong>{continueMovement.name}</strong>

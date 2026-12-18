@@ -7367,3 +7367,26 @@ p {
 .movement-card-preview-svg { position:absolute; inset:0; width:100%; height:100%; }
 .movement-card-preview-fallback-badge { position:absolute; right:12px; top:12px; z-index:2; padding:5px 9px; border-radius:999px; background:rgba(255,255,255,.82); color:var(--ink-strong); font-size:10px; font-weight:700; }
 .movement-card-preview-fallback-text { position:absolute; left:12px; bottom:42px; z-index:2; padding:6px 10px; border-radius:999px; background:rgba(255,255,255,.82); color:var(--teal); font-size:11px; font-weight:700; }
+
+/* Movement preview (lazy 3D thumbnail) */
+.movement-preview { position:absolute; inset:0; background: radial-gradient(ellipse 70% 60% at 50% 35%, rgba(188,232,222,.45), transparent 70%), linear-gradient(180deg, rgba(244,251,250,.95), rgba(230,244,244,.9)); }
+.movement-preview-viewer,
+.movement-preview .anatomy-viewer-thumbnail,
+.movement-preview .anatomy-thumb-canvas { width:100%; height:100%; }
+.movement-preview .anatomy-thumb-canvas { position:relative; }
+.movement-preview .anatomy-viewer-thumbnail { border:0; box-shadow:none; background:transparent; min-height:100%; padding:0; }
+.movement-preview .anatomy-canvas-wrap,
+.movement-preview .anatomy-canvas { width:100%; height:100%; min-height:100%; }
+.movement-preview canvas { width:100% !important; height:100% !important; display:block; pointer-events:none !important; }
+.movement-preview-placeholder { position:absolute; inset:0; display:grid; place-items:center; }
+.movement-preview-placeholder-inner { width:56px; height:56px; border-radius:18px; background:rgba(255,255,255,.7); border:1px solid rgba(15,118,110,.12); box-shadow:0 8px 24px rgba(15,23,42,.06); }
+.movement-preview-overlay { position:absolute; left:10px; bottom:10px; z-index:3; pointer-events:none; }
+.movement-preview-joint { display:inline-flex; padding:5px 9px; border-radius:999px; background:rgba(255,255,255,.78); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,.7); color:var(--ink-strong); font-size:10px; font-weight:700; letter-spacing:.01em; box-shadow:0 4px 12px rgba(15,23,42,.06); max-width: calc(100% - 20px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.movement-card-art-preview .art-grid { opacity:.35; }
+.movement-card-rich .art-open { top:10px; right:10px; width:30px; height:30px; }
+.movement-card-rich .art-region { display:none; } /* replaced by compact joint label */
+.continue-thumb-preview { width:72px; height:72px; border-radius:16px; overflow:hidden; position:relative; padding:0; background:transparent; }
+.continue-thumb-preview .movement-preview { border-radius:16px; }
+.continue-thumb-preview .movement-preview-overlay { display:none; }
+.related-movement-cards { display:grid; gap:14px; margin-top:12px; }
+.related-movement-cards .movement-card { min-width:0; }
