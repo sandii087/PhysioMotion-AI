@@ -3,16 +3,15 @@ import {
   extractEventId,
   extractEventName,
   verifyWebhookSignature,
-  WebhookEventDeduper,
 } from "@/lib/payments/webhook";
 import { isPaymentProcessingEnabled, loadPaymentConfig } from "@/lib/payments/config";
 import { applyEventToRegistry } from "@/lib/payments/subscriptions";
+import { getWebhookEventStore } from "@/lib/payments/webhook-store";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MAX_BODY_BYTES = 256 * 1024;
-const eventDeduper = new WebhookEventDeduper();
 
 function jsonError(message: string, status: number) {
   return NextResponse.json({ error: message }, { status, headers: { "cache-control": "no-store", "x-content-type-options": "nosniff" } });
@@ -61,15 +60,27 @@ export async function POST(request: NextRequest) {
   const eventId = extractEventId(body);
   if (!eventId) return jsonError("Webhook event has no event id.", 400);
 
-  if (eventDeduper.has(eventId)) {
+  // Persistent deduplication: duplicate event ids are acknowledged as
+  // duplicates and never reprocessed, whatever the delivery timing.
+  const store = await getWebhookEventStore();
+  if (await store.hasEventId(eventId)) {
     return NextResponse.json({ status: "duplicate", event: eventName, id: eventId });
   }
-  eventDeduper.add(eventId);
 
   const subscriptionId = extractSubscriptionId(body as Record<string, unknown>);
   if (subscriptionId) {
-    applyEventToRegistry(eventName, subscriptionId);
+    const record = body as Record<string, unknown>;
+    const payload = record.payload && typeof record.payload === "object" ? record.payload as Record<string, unknown> : record;
+    applyEventToRegistry(eventName, subscriptionId, payload);
   }
+
+  const storedBody = body as Record<string, unknown>;
+  await store.insertEvent({
+    provider_event_id: eventId,
+    event_name: eventName,
+    payload: storedBody,
+    received_at: new Date().toISOString(),
+  });
 
   return NextResponse.json({ status: "ok", event: eventName, id: eventId });
 }

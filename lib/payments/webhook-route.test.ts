@@ -67,6 +67,7 @@ describe("webhook route", () => {
       id: "sub_1",
       userId: "user_1",
       planId: "plan_UDRVcegfiBaSbW",
+    cents: 999,
       status: "cancelled",
       createdAt: new Date().toISOString(),
     });

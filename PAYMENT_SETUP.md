@@ -158,3 +158,36 @@ never stores banking information and does not configure settlement
 accounts. Settlement status for real revenue must be read from the
 owner's Razorpay merchant account/dashboard; no settlement data is
 fabricated in this repository.
+
+## Payment security corrections (2026-12-18)
+
+- Internal pricing now uses integer cents only
+  (`lib/payments/config.ts`: 999, 9900, 1999, 19900, 9900, 99900).
+  Display always goes through `formatUsd`, so raw cent values are never
+  shown as dollar prices.
+- `POST /api/payments/create-subscription` verifies the Razorpay plan
+  against the server configuration before creating a subscription
+  (plan id, `item.amount` cents, `item.currency = USD`, `interval = 1`,
+  matching `period`), then registers the subscription as **pending**.
+  Access is never granted merely because the subscription object was
+  created; it requires a verified activation event.
+- Webhook deduplication is persistent: event ids are stored via
+  `lib/payments/webhook-store.ts`. The default store is in-process; if
+  `SUPABASE_SERVICE_ROLE_KEY` (and a Supabase URL) are configured, the
+  `public.webhook_events` table is used (upsert on
+  `provider_event_id`). Duplicate event ids are acknowledged as
+  `duplicate` and never reprocessed.
+- Activation is rejected unless the event payload matches the
+  registered plan (plan id), payment amount (integer cents) and
+  currency (USD).
+- Webhook signature verification remains HMAC-SHA256 over the exact raw
+  request body with the `t=<ts>,v1=<hex>` header format; timestamps
+  outside a 10-minute window are rejected.
+
+## Razorpay verification result (2026-12-18)
+
+`node scripts/verify-razorpay.mjs` now validates the official plan
+schema: `interval === 1`, `period` monthly/yearly, `item.amount` in
+integer cents (999/9900/1999/19900/9900/99900) and `item.currency =
+USD`, for all six existing plans (no duplicates created). Result:
+**51/51 checks passed**.

@@ -9,12 +9,14 @@ export type PlanKey =
   | "institutional_monthly"
   | "institutional_annual";
 
-export type PlanFrequency = "monthly" | "yearly";
+export type PlanPeriod = "monthly" | "yearly";
 
+// Internal pricing uses integer cents only. Display always goes through
+// formatUsd so raw cent values are never shown as dollar prices.
 export interface PaymentPlanConfig {
   id: string;
-  amount: number;
-  frequency: PlanFrequency;
+  cents: number;
+  period: PlanPeriod;
 }
 
 export interface PaymentConfig {
@@ -36,14 +38,18 @@ export const PLAN_ENV_KEYS: Record<PlanKey, string> = {
   institutional_annual: "RAZORPAY_INSTITUTIONAL_ANNUAL_PLAN_ID",
 };
 
-export const PLAN_DEFINITIONS: Record<PlanKey, { name: string; amount: number; frequency: PlanFrequency }> = {
-  premium_monthly: { name: "Premium Monthly", amount: 9.99, frequency: "monthly" },
-  premium_annual: { name: "Premium Annual", amount: 99, frequency: "yearly" },
-  professional_monthly: { name: "Professional Monthly", amount: 19.99, frequency: "monthly" },
-  professional_annual: { name: "Professional Annual", amount: 199, frequency: "yearly" },
-  institutional_monthly: { name: "Institutional Monthly", amount: 99, frequency: "monthly" },
-  institutional_annual: { name: "Institutional Annual", amount: 999, frequency: "yearly" },
+export const PLAN_DEFINITIONS: Record<PlanKey, { name: string; cents: number; period: PlanPeriod }> = {
+  premium_monthly: { name: "Premium Monthly", cents: 999, period: "monthly" },
+  premium_annual: { name: "Premium Annual", cents: 9900, period: "yearly" },
+  professional_monthly: { name: "Professional Monthly", cents: 1999, period: "monthly" },
+  professional_annual: { name: "Professional Annual", cents: 19900, period: "yearly" },
+  institutional_monthly: { name: "Institutional Monthly", cents: 9900, period: "monthly" },
+  institutional_annual: { name: "Institutional Annual", cents: 99900, period: "yearly" },
 };
+
+export function isTestModeKey(keyId: string | null | undefined): boolean {
+  return !!keyId && /^rzp_test_/.test(keyId);
+}
 
 // Real customer payments require PAYMENTS_ENABLED=true. Test Mode
 // subscriptions additionally require the explicit RAZORPAY_ALLOW_TEST_MODE
@@ -54,8 +60,9 @@ export function isPaymentProcessingEnabled(config: PaymentConfig): boolean {
   return config.testMode && config.allowTestMode;
 }
 
-export function isTestModeKey(keyId: string | null | undefined): boolean {
-  return !!keyId && /^rzp_test_/.test(keyId);
+// Format integer cents as a US dollar string. Never expose raw cents.
+export function formatUsd(cents: number): string {
+  return (cents / 100).toFixed(2);
 }
 
 export function loadPaymentConfig(env: Record<string, string | undefined> = process.env): PaymentConfig {
@@ -64,7 +71,7 @@ export function loadPaymentConfig(env: Record<string, string | undefined> = proc
     const id = env[PLAN_ENV_KEYS[key]];
     const definition = PLAN_DEFINITIONS[key];
     if (!id) continue;
-    plans[key] = { id, amount: definition.amount, frequency: definition.frequency };
+    plans[key] = { id, cents: definition.cents, period: definition.period };
   }
   return {
     paymentsEnabled: env.PAYMENTS_ENABLED === "true",

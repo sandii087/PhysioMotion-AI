@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { isPaymentProcessingEnabled, isTestModeKey, loadPaymentConfig, PLAN_ENV_KEYS } from "@/lib/payments/config";
+import {
+  formatUsd,
+  isPaymentProcessingEnabled,
+  isTestModeKey,
+  loadPaymentConfig,
+  PLAN_ENV_KEYS,
+} from "@/lib/payments/config";
 
 const baseEnv = {
   PAYMENTS_ENABLED: "true",
@@ -12,17 +18,17 @@ const baseEnv = {
 };
 
 describe("loadPaymentConfig", () => {
-  it("loads plans with owner-confirmed USD prices and intervals", () => {
+  it("loads plans with owner-confirmed USD cent amounts and periods", () => {
     const config = loadPaymentConfig(baseEnv);
     expect(config.paymentsEnabled).toBe(true);
     expect(config.testMode).toBe(true);
     expect(config.webhookSecret).toBe("whsec");
-    expect(config.plans.premium_monthly).toEqual({ id: "plan_premium_monthly", amount: 9.99, frequency: "monthly" });
-    expect(config.plans.premium_annual).toEqual({ id: "plan_premium_annual", amount: 99, frequency: "yearly" });
-    expect(config.plans.professional_monthly.amount).toBe(19.99);
-    expect(config.plans.professional_annual.amount).toBe(199);
-    expect(config.plans.institutional_monthly.amount).toBe(99);
-    expect(config.plans.institutional_annual.amount).toBe(999);
+    expect(config.plans.premium_monthly).toEqual({ id: "plan_premium_monthly", cents: 999, period: "monthly" });
+    expect(config.plans.premium_annual).toEqual({ id: "plan_premium_annual", cents: 9900, period: "yearly" });
+    expect(config.plans.professional_monthly).toEqual({ id: "plan_professional_monthly", cents: 1999, period: "monthly" });
+    expect(config.plans.professional_annual).toEqual({ id: "plan_professional_annual", cents: 19900, period: "yearly" });
+    expect(config.plans.institutional_monthly).toEqual({ id: "plan_institutional_monthly", cents: 9900, period: "monthly" });
+    expect(config.plans.institutional_annual).toEqual({ id: "plan_institutional_annual", cents: 99900, period: "yearly" });
   });
 
   it("treats live keys as non-test mode", () => {
@@ -43,14 +49,6 @@ describe("loadPaymentConfig", () => {
   });
 });
 
-describe("isTestModeKey", () => {
-  it("matches rzp_test_ ids only", () => {
-    expect(isTestModeKey("rzp_test_abc")).toBe(true);
-    expect(isTestModeKey("rzp_live_abc")).toBe(false);
-    expect(isTestModeKey(null)).toBe(false);
-  });
-});
-
 describe("isPaymentProcessingEnabled", () => {
   it("requires PAYMENTS_ENABLED=true for real payments", () => {
     expect(isPaymentProcessingEnabled(loadPaymentConfig({ PAYMENTS_ENABLED: "false" }))).toBe(false);
@@ -62,5 +60,24 @@ describe("isPaymentProcessingEnabled", () => {
     expect(isPaymentProcessingEnabled(config)).toBe(false);
     const optedIn = loadPaymentConfig({ ...baseEnv, RAZORPAY_KEY_ID: "rzp_test_keyid", RAZORPAY_ALLOW_TEST_MODE: "true" });
     expect(isPaymentProcessingEnabled(optedIn)).toBe(true);
+  });
+});
+
+describe("formatUsd", () => {
+  it("formats integer cents as dollar strings only", () => {
+    expect(formatUsd(999)).toBe("9.99");
+    expect(formatUsd(9900)).toBe("99.00");
+    expect(formatUsd(1999)).toBe("19.99");
+    expect(formatUsd(19900)).toBe("199.00");
+    expect(formatUsd(99900)).toBe("999.00");
+    expect(formatUsd(0)).toBe("0.00");
+  });
+});
+
+describe("isTestModeKey", () => {
+  it("matches rzp_test_ ids only", () => {
+    expect(isTestModeKey("rzp_test_abc")).toBe(true);
+    expect(isTestModeKey("rzp_live_abc")).toBe(false);
+    expect(isTestModeKey(null)).toBe(false);
   });
 });

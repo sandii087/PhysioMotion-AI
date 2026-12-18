@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { isPaymentProcessingEnabled, loadPaymentConfig, type PlanKey } from "@/lib/payments/config";
-import { createSubscription } from "@/lib/payments/razorpay";
+import { formatUsd, isPaymentProcessingEnabled, loadPaymentConfig, type PlanKey } from "@/lib/payments/config";
+import { createSubscription, getPlan } from "@/lib/payments/razorpay";
 import { registerSubscription } from "@/lib/payments/subscriptions";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -13,10 +13,22 @@ function jsonError(message: string, status: number) {
   return NextResponse.json({ error: message }, { status, headers: { "cache-control": "no-store", "x-content-type-options": "nosniff" } });
 }
 
+// Verify the Razorpay plan matches the server-controlled configuration
+// (id, integer cents amount, USD currency, interval 1, matching period).
+function planMatchesConfig(planData: Record<string, unknown>, plan: { cents: number; period: string }): boolean {
+  const item = planData.item as Record<string, unknown> | undefined;
+  return (
+    item?.amount === plan.cents &&
+    item?.currency === "USD" &&
+    planData.interval === 1 &&
+    planData.period === plan.period
+  );
+}
+
 export async function POST(request: NextRequest) {
   const config = loadPaymentConfig();
   if (!isPaymentProcessingEnabled(config)) {
-    return jsonError("Payments are disabled on this deployment (PAYMENTS_ENABLED is not 'true').", 503);
+    return jsonError("Payments are disabled on this deployment.", 503);
   }
   if (!config.razorpayKeyId || !config.razorpayKeySecret) {
     return jsonError("Razorpay credentials are not configured.", 503);
@@ -55,6 +67,19 @@ export async function POST(request: NextRequest) {
   if (!config.plans[planKey]) return jsonError(`Unknown plan '${String(requestedPlan)}'.`, 400);
 
   const plan = config.plans[planKey];
+
+  // Verify the Razorpay plan before creating a subscription: server
+  // controls pricing and plan selection; the customer never chooses a
+  // plan id directly.
+  try {
+    const planData = await getPlan(config, plan.id);
+    if (!planMatchesConfig(planData as Record<string, unknown>, plan)) {
+      return jsonError("The Razorpay plan does not match the configured USD price, interval or currency.", 502);
+    }
+  } catch (error) {
+    return jsonError(error instanceof Error ? error.message : "Razorpay plan lookup failed.", 502);
+  }
+
   try {
     const { data } = await createSubscription(config, {
       planId: plan.id,
@@ -62,11 +87,14 @@ export async function POST(request: NextRequest) {
     });
     const subscriptionId = typeof data.id === "string" ? data.id : null;
     if (!subscriptionId) return jsonError("Razorpay did not return a subscription id.", 502);
+    // Register as pending: access is granted only after a verified
+    // activation event (subscription.active or payment.captured).
     registerSubscription({
       id: subscriptionId,
       userId: user.id,
       planId: plan.id,
-      status: "active",
+      cents: plan.cents,
+      status: "pending",
       createdAt: new Date().toISOString(),
     });
     const checkoutUrl = typeof data.checkout_url === "string" ? data.checkout_url : null;
@@ -74,7 +102,7 @@ export async function POST(request: NextRequest) {
       url: checkoutUrl,
       subscriptionId,
       planId: plan.id,
-      plan: { id: plan.id, amount: plan.amount, frequency: plan.frequency },
+      plan: { id: plan.id, cents: plan.cents, period: plan.period, price: formatUsd(plan.cents) },
     });
   } catch (error) {
     return jsonError(error instanceof Error ? error.message : "Razorpay subscription creation failed.", 502);

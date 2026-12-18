@@ -9,7 +9,7 @@ verified locally, and **live in Production** at
 <https://physiomotion-ai-nine.vercel.app> via deployment
 `dpl_24cWPNay3mLCdeyEGjAbbvF4yweL` (Vercel metadata commit `6840de8`,
 containing upgrade code from `a8d38ae`). Local checks all passed: lint,
-typecheck, 63 unit tests (12 files), 36 Playwright e2e cases (35 passed, 1
+typecheck, 71 unit tests (14 files), 36 Playwright e2e cases (35 passed, 1
 intentional desktop skip), production build, `npm audit`, PGlite migration
 validation and Supabase integration probes. Post-deploy live smoke checks
 passed; details are recorded in `DEPLOYMENT.md` and `TEST_REPORT.md`.
@@ -86,7 +86,7 @@ account/inbox exists. The prototype remains an educational draft product with
 - AI providers live-verified with minimal probes (earlier on 2026-12-18): **2** (Gemini, CortexOne Rival).
 - Authenticated AI chat route verified with a signed-in session: **0**.
 - Hosted database migrations applied: **4**; hosted public tables with RLS: **31 of 31**; hosted rows of application/auth data: **0**.
-- Automated tests: **63 unit tests / 12 files passed**; **35 e2e passed + 1 intentional skip (36 cases across desktop Chromium + Pixel 7 mobile)**.
+- Automated tests: **71 unit tests / 14 files passed**; **35 e2e passed + 1 intentional skip (36 cases across desktop Chromium + Pixel 7 mobile)**.
 - Browser visual inspection: local screenshots reviewed for home (desktop light/dark, mobile, tablet), library (desktop, mobile with drawer), movement detail (desktop, tablet, mobile, mobile compare), anatomy lab (desktop, mobile, mobile compare), login (desktop), register (desktop/mobile), forgot-password (mobile), quiz-viva (desktop), 404 (desktop).
 - Production smoke checks: **passed** for public routes/content, guest redirects (including `/progress`), 401 API gates, GLB/manifest/license integrity (GLB SHA-256 matched), and 0 secret matches across 17 live static assets; signed-in flows and authenticated AI requests remain unverified.
 
@@ -143,12 +143,16 @@ remain disabled):
   (local validation: 4 migrations, 31 RLS-protected tables). Adds
   `public.payment_plans`, `public.user_subscriptions`,
   `public.payment_transactions`, `public.webhook_events`.
-- New unit tests: 23 payment tests (config, webhook signature/event
-  handling, dedupe, subscription registry, Razorpay client with injected
-  fetch).
-- `npm run verify:razorpay` structural checks pass except Razorpay API
-  plan lookup, which is blocked because the stored
-  `RAZORPAY_KEY_ID` does not match the `rzp_test_` format.
+- New payment tests: 31 across config/plan registry/integer-cent pricing,
+  formatUsd display, isPaymentProcessingEnabled gate, webhook signature
+  verification (valid/tampered/missing/stale), event extraction/classification,
+  dedupe, subscription registry (pending-until-verified activation with
+  plan/amount/currency match checks), Razorpay client with injected fetch,
+  webhook route and persistent dedupe store.
+- `npm run verify:razorpay` passes 51/51 checks: environment separation,
+  plan list, and all six plans against the official schema
+  (`interval=1`, `period` monthly/yearly, `item.amount` in integer cents,
+  `item.currency=USD`).
 
 Blockers / owner actions:
 
