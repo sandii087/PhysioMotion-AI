@@ -40,6 +40,10 @@ const ANIMATED_PIPELINE_SLUGS = new Set([
   "hip-extension",
   "knee-flexion",
   "ankle-plantarflexion",
+  "shoulder-external-rotation",
+  "shoulder-internal-rotation",
+  "hip-internal-rotation",
+  "hip-external-rotation",
 ]);
 
 const pipelineMovementRecords: MovementRecord[] = (pipelineRecords as PipelineRecord[]).map((r, i) => ({

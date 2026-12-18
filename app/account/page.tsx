@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
-import { BookOpen, Layers, ListChecks, LogOut, ShieldCheck, Sparkles } from "lucide-react";
+import { BookOpen, CreditCard, Layers, ListChecks, LogOut, ShieldCheck, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { signOutAction } from "@/app/auth/actions";
 import { AccountSettingsForm } from "@/components/account-settings-form";
 import { requireUser } from "@/lib/auth";
+import { getEntitlements } from "@/lib/entitlements";
+import { getSubscriptionForUser } from "@/lib/payments/subscriptions";
+import { formatUsd, PLAN_DEFINITIONS, type PlanKey } from "@/lib/payments/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Account | PhysioMotion AI" };
@@ -25,7 +28,7 @@ export default async function AccountPage() {
   const user = await requireUser("/account");
   const supabase = await createSupabaseServerClient();
 
-  const [profileResult, eventsCount, cardsCount, plansCount, recentResult] = await Promise.all([
+  const [profileResult, eventsCount, cardsCount, plansCount, recentResult, entitlements, subscription] = await Promise.all([
     supabase.from("profiles").select("display_name,education_stage,preferred_language,created_at").eq("id", user.id).maybeSingle(),
     supabase.from("learning_events").select("id", { count: "exact", head: true }).eq("user_id", user.id),
     supabase.from("flashcards").select("id", { count: "exact", head: true }).eq("user_id", user.id),
@@ -36,6 +39,8 @@ export default async function AccountPage() {
       .eq("user_id", user.id)
       .order("created_at", { ascending: false })
       .limit(5),
+    getEntitlements(user),
+    getSubscriptionForUser(user.id).catch(() => null),
   ]);
 
   const profile = profileResult.data;
@@ -102,6 +107,22 @@ export default async function AccountPage() {
               <strong>Open</strong>
               <span>AI study partner</span>
             </Link>
+          </div>
+        </section>
+
+        <section className="panel-card">
+          <div className="panel-title-row">
+            <div>
+              <h2><CreditCard size={18} style={{display:'inline', verticalAlign:'-3px'}} /> Subscription</h2>
+              <p>Plan status is based on verified server-side records. Real payments remain disabled.</p>
+            </div>
+            <Link className="button-secondary button-compact" href="/pricing">View plans</Link>
+          </div>
+          <div className="account-subscription">
+            <p><strong>Current tier:</strong> {entitlements.tier.charAt(0).toUpperCase() + entitlements.tier.slice(1)}</p>
+            <p><strong>Status:</strong> {subscription ? subscription.status : "No active paid subscription"}</p>
+            {subscription?.planId ? <p><strong>Plan ID:</strong> {subscription.planId}</p> : null}
+            <p className="field-hint">Upgrades use Razorpay Test Mode only when explicitly enabled on the server. Live payments are disabled.</p>
           </div>
         </section>
 

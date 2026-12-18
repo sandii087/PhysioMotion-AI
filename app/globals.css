@@ -1406,9 +1406,10 @@ p {
   margin: 0 -30px;
   padding: 0 30px;
   border-bottom: 1px solid var(--line);
-  background: color-mix(in srgb, var(--canvas) 95%, transparent);
+  background: color-mix(in srgb, var(--canvas) 97%, white 3%);
   backdrop-filter: blur(22px) saturate(140%);
   -webkit-backdrop-filter: blur(22px) saturate(140%);
+  box-shadow: 0 1px 0 var(--line);
 }
 
 .topbar-left,
@@ -7212,4 +7213,57 @@ p {
     width: 100% !important;
     margin: 0 !important;
   }
+}
+
+/* --- beta UI fixes: upgrade CTA, status chips, nav --- */
+.dock-upgrade {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--teal) 28%, var(--line));
+  border-radius: 16px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--teal) 12%, transparent), color-mix(in srgb, var(--surface) 92%, transparent));
+  color: var(--ink-strong);
+  text-decoration: none;
+  transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease;
+}
+.dock-upgrade:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--teal) 45%, var(--line)); }
+.dock-upgrade-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--teal) 16%, var(--surface));
+  color: var(--teal);
+  flex-shrink: 0;
+}
+.dock-upgrade-copy { display: flex; flex-direction: column; min-width: 0; }
+.dock-upgrade-copy strong { font-size: 13px; font-weight: 650; color: var(--ink-strong); }
+.dock-upgrade-copy small { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.nav-collapsed .dock-upgrade-copy { display: none; }
+.nav-collapsed .dock-upgrade { justify-content: center; padding: 10px; }
+
+.movement-card-badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  border: 1px solid transparent;
+}
+.status-chip-animated {
+  color: #0f766e;
+  background: rgba(20, 184, 166, 0.1);
+  border-color: rgba(20, 184, 166, 0.22);
+}
+.status-chip-pending {
+  color: var(--muted);
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  border-color: var(--line);
 }

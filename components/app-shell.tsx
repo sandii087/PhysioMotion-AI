@@ -20,6 +20,8 @@ import {
   Sparkles,
   Sun,
   X,
+  CreditCard,
+  Crown,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -56,7 +58,7 @@ const navigation: NavSection[] = [
     items: [
       { label: "AI study partner", href: "/tutor", icon: Sparkles, requiresAuth: true },
       { label: "Flashcards", href: "/flashcards", icon: Layers, requiresAuth: true },
-      { label: "Quizzes & viva practice", href: "/quiz-viva", icon: CircleHelp, soon: true },
+      { label: "Quizzes & viva practice", href: "/quiz-viva", icon: CircleHelp },
     ],
   },
   {
@@ -64,6 +66,7 @@ const navigation: NavSection[] = [
     items: [
       { label: "Study planner", href: "/study", icon: CalendarDays, requiresAuth: true },
       { label: "Learning progress", href: "/progress", icon: ListChecks, requiresAuth: true },
+      { label: "Plans & pricing", href: "/pricing", icon: CreditCard },
       { label: "Account settings", href: "/account", icon: Settings2, requiresAuth: true },
     ],
   },
@@ -77,6 +80,7 @@ const routeLabels: Array<[string, string]> = [
   ["/flashcards", "Flashcards"],
   ["/study", "Study planner"],
   ["/progress", "Learning progress"],
+  ["/pricing", "Plans & pricing"],
   ["/account", "Account settings"],
   ["/quiz-viva", "Quizzes & viva practice"],
   ["/", "Overview"],
@@ -363,6 +367,13 @@ export function AppShell({
         </div>
         {renderNav()}
         <div className="dock-bottom">
+          <Link className="dock-upgrade" href="/pricing" onClick={undefined}>
+            <span className="dock-upgrade-icon" aria-hidden="true"><Crown size={16} /></span>
+            <span className="dock-upgrade-copy">
+              <strong>Upgrade to Premium</strong>
+              <small>Plans from $9.99 USD/mo</small>
+            </span>
+          </Link>
           <div className="sidebar-note">
             <div className="sidebar-note-icon">
               <CircleHelp size={17} />
@@ -405,7 +416,25 @@ export function AppShell({
               </span>
             </div>
             {renderNav(() => setMobileOpen(false))}
-            <div className="dock-bottom">{renderProfile(() => setMobileOpen(false))}</div>
+            <div className="dock-bottom">
+              <Link className="dock-upgrade" href="/pricing" onClick={() => setMobileOpen(false)}>
+                <span className="dock-upgrade-icon" aria-hidden="true"><Crown size={16} /></span>
+                <span className="dock-upgrade-copy">
+                  <strong>Upgrade to Premium</strong>
+                  <small>Plans from $9.99 USD/mo</small>
+                </span>
+              </Link>
+              <div className="sidebar-note">
+                <div className="sidebar-note-icon">
+                  <CircleHelp size={17} />
+                </div>
+                <div>
+                  <strong>Learning, not diagnosis</strong>
+                  <p>Educational draft content only.</p>
+                </div>
+              </div>
+              {renderProfile(() => setMobileOpen(false))}
+            </div>
           </aside>
         </>
       )}

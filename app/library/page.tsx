@@ -24,8 +24,9 @@ export default function LibraryPage() {
             of movement.
           </h1>
           <p className="library-lede">
-            Browse {movements.length} foundational draft terms, each paired with a movement-specific anatomical
-            illustration built on licensed 3D anatomy. Search by technical name, region, joint or everyday phrase.
+            Browse {movements.length} draft movement records. {movements.filter((m) => m.animationStatus === "anatomical-draft").length} include a draft 3D
+            anatomical illustration on the licensed Z-Anatomy rig; the rest are sourced draft records without 3D animation yet.
+            Search by technical name, region, joint or everyday phrase.
           </p>
           <div className="hero-actions">
             <Link className="button-secondary button-compact" href="/anatomy">
@@ -52,8 +53,8 @@ export default function LibraryPage() {
               <dd>Pending for every term</dd>
             </div>
             <div>
-              <dt>Motion style</dt>
-              <dd>Draft rigid-segment rig</dd>
+              <dt>3D animations</dt>
+              <dd>{movements.filter((m) => m.animationStatus === "anatomical-draft").length} draft / {movements.length} records</dd>
             </div>
           </dl>
         </InteractiveCard>
@@ -62,7 +63,8 @@ export default function LibraryPage() {
         <span className="draft-notice-dot" />
         <p>
           <strong>Educational draft.</strong> Entries are unreviewed vocabulary for study. Anatomy geometry is sourced
-          from Z-Anatomy / BodyParts3D (CC BY-SA 4.0); motion arcs and muscle-role mappings are draft illustrations, not
+          from Z-Anatomy / BodyParts3D (CC BY-SA 4.0). Records marked “3D illustration” have a draft rigid-segment animation;
+          records marked “No 3D animation yet” are sourced text records only. Motion arcs and muscle-role mappings are not
           measured ranges or clinical guidance.
         </p>
       </div>

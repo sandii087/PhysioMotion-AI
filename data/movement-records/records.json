@@ -47,7 +47,7 @@
     "region": "Shoulder",
     "shortDescription": "Rotation of the humerus away from the midline at the glenohumeral joint.",
     "contentStatus": "draft",
-    "animationStatus": "unreviewed",
+    "animationStatus": "anatomical-draft",
     "plane": "Transverse plane",
     "axis": "Longitudinal (vertical) axis of humerus",
     "primaryMuscles": [
@@ -68,7 +68,7 @@
     "region": "Shoulder",
     "shortDescription": "Rotation of the humerus toward the midline at the glenohumeral joint.",
     "contentStatus": "draft",
-    "animationStatus": "unreviewed",
+    "animationStatus": "anatomical-draft",
     "plane": "Transverse plane",
     "axis": "Longitudinal (vertical) axis of humerus",
     "primaryMuscles": [
@@ -318,6 +318,306 @@
     "axis": "Complex",
     "primaryMuscles": [
       "Opponens pollicis"
+    ],
+    "source": {
+      "title": "Types of Body Movements - Anatomy and Physiology 2e (OpenStax)",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/9-5-types-of-body-movements",
+      "license": "CC BY 4.0",
+      "note": "Unreviewed draft. General anatomy reference; not a clinical ROM or treatment source."
+    }
+  },
+  {
+    "slug": "hip-internal-rotation",
+    "name": "Hip Internal Rotation",
+    "region": "Hip",
+    "shortDescription": "Rotation of the thigh inward around the femur's long axis.",
+    "contentStatus": "draft",
+    "animationStatus": "anatomical-draft",
+    "plane": "Transverse plane",
+    "axis": "Longitudinal axis of femur (approx.)",
+    "primaryMuscles": [
+      "Gluteus medius",
+      "Tensor fasciae latae"
+    ],
+    "source": {
+      "title": "Types of Body Movements - Anatomy and Physiology 2e (OpenStax)",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/9-5-types-of-body-movements",
+      "license": "CC BY 4.0",
+      "note": "Unreviewed draft. General anatomy reference; not a clinical ROM or treatment source."
+    }
+  },
+  {
+    "slug": "hip-external-rotation",
+    "name": "Hip External Rotation",
+    "region": "Hip",
+    "shortDescription": "Rotation of the thigh outward around the femur's long axis.",
+    "contentStatus": "draft",
+    "animationStatus": "anatomical-draft",
+    "plane": "Transverse plane",
+    "axis": "Longitudinal axis of femur (approx.)",
+    "primaryMuscles": [
+      "Gluteus maximus",
+      "Deep external rotators (not all modeled)"
+    ],
+    "source": {
+      "title": "Types of Body Movements - Anatomy and Physiology 2e (OpenStax)",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/9-5-types-of-body-movements",
+      "license": "CC BY 4.0",
+      "note": "Unreviewed draft. General anatomy reference; not a clinical ROM or treatment source."
+    }
+  },
+  {
+    "slug": "trunk-extension",
+    "name": "Trunk Extension",
+    "region": "Trunk",
+    "shortDescription": "Straightening or bending the trunk backward from a flexed or neutral position.",
+    "contentStatus": "draft",
+    "animationStatus": "unreviewed",
+    "plane": "Sagittal plane",
+    "axis": "Mediolateral axis",
+    "primaryMuscles": [
+      "Erector spinae",
+      "Multifidus"
+    ],
+    "source": {
+      "title": "Types of Body Movements - Anatomy and Physiology 2e (OpenStax)",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/9-5-types-of-body-movements",
+      "license": "CC BY 4.0",
+      "note": "Unreviewed draft. General anatomy reference; not a clinical ROM or treatment source."
+    }
+  },
+  {
+    "slug": "trunk-lateral-flexion",
+    "name": "Trunk Lateral Flexion",
+    "region": "Trunk",
+    "shortDescription": "Bending the trunk to the side.",
+    "contentStatus": "draft",
+    "animationStatus": "unreviewed",
+    "plane": "Frontal (coronal) plane",
+    "axis": "Anteroposterior axis",
+    "primaryMuscles": [
+      "External oblique",
+      "Internal oblique",
+      "Quadratus lumborum"
+    ],
+    "source": {
+      "title": "Types of Body Movements - Anatomy and Physiology 2e (OpenStax)",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/9-5-types-of-body-movements",
+      "license": "CC BY 4.0",
+      "note": "Unreviewed draft. General anatomy reference; not a clinical ROM or treatment source."
+    }
+  },
+  {
+    "slug": "neck-rotation",
+    "name": "Neck Rotation",
+    "region": "Neck",
+    "shortDescription": "Turning the head to the left or right around the vertical axis of the cervical spine.",
+    "contentStatus": "draft",
+    "animationStatus": "unreviewed",
+    "plane": "Transverse plane",
+    "axis": "Vertical axis",
+    "primaryMuscles": [
+      "Sternocleidomastoid",
+      "Splenius capitis"
+    ],
+    "source": {
+      "title": "Types of Body Movements - Anatomy and Physiology 2e (OpenStax)",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/9-5-types-of-body-movements",
+      "license": "CC BY 4.0",
+      "note": "Unreviewed draft. General anatomy reference; not a clinical ROM or treatment source."
+    }
+  },
+  {
+    "slug": "wrist-flexion",
+    "name": "Wrist Flexion",
+    "region": "Wrist",
+    "shortDescription": "Bending the wrist so the palm moves toward the anterior forearm.",
+    "contentStatus": "draft",
+    "animationStatus": "unreviewed",
+    "plane": "Sagittal plane",
+    "axis": "Mediolateral axis",
+    "primaryMuscles": [
+      "Flexor carpi radialis",
+      "Flexor carpi ulnaris"
+    ],
+    "source": {
+      "title": "Types of Body Movements - Anatomy and Physiology 2e (OpenStax)",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/9-5-types-of-body-movements",
+      "license": "CC BY 4.0",
+      "note": "Unreviewed draft. General anatomy reference; not a clinical ROM or treatment source."
+    }
+  },
+  {
+    "slug": "wrist-extension",
+    "name": "Wrist Extension",
+    "region": "Wrist",
+    "shortDescription": "Bending the wrist so the back of the hand moves toward the posterior forearm.",
+    "contentStatus": "draft",
+    "animationStatus": "unreviewed",
+    "plane": "Sagittal plane",
+    "axis": "Mediolateral axis",
+    "primaryMuscles": [
+      "Extensor carpi radialis longus",
+      "Extensor carpi ulnaris"
+    ],
+    "source": {
+      "title": "Types of Body Movements - Anatomy and Physiology 2e (OpenStax)",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/9-5-types-of-body-movements",
+      "license": "CC BY 4.0",
+      "note": "Unreviewed draft. General anatomy reference; not a clinical ROM or treatment source."
+    }
+  },
+  {
+    "slug": "radial-deviation",
+    "name": "Radial Deviation (Wrist Abduction)",
+    "region": "Wrist",
+    "shortDescription": "Moving the hand toward the thumb/radial side in the frontal plane.",
+    "contentStatus": "draft",
+    "animationStatus": "unreviewed",
+    "plane": "Frontal (coronal) plane",
+    "axis": "Anteroposterior axis",
+    "primaryMuscles": [
+      "Flexor carpi radialis",
+      "Extensor carpi radialis longus"
+    ],
+    "source": {
+      "title": "Types of Body Movements - Anatomy and Physiology 2e (OpenStax)",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/9-5-types-of-body-movements",
+      "license": "CC BY 4.0",
+      "note": "Unreviewed draft. General anatomy reference; not a clinical ROM or treatment source."
+    }
+  },
+  {
+    "slug": "ulnar-deviation",
+    "name": "Ulnar Deviation (Wrist Adduction)",
+    "region": "Wrist",
+    "shortDescription": "Moving the hand toward the little-finger/ulnar side in the frontal plane.",
+    "contentStatus": "draft",
+    "animationStatus": "unreviewed",
+    "plane": "Frontal (coronal) plane",
+    "axis": "Anteroposterior axis",
+    "primaryMuscles": [
+      "Flexor carpi ulnaris",
+      "Extensor carpi ulnaris"
+    ],
+    "source": {
+      "title": "Types of Body Movements - Anatomy and Physiology 2e (OpenStax)",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/9-5-types-of-body-movements",
+      "license": "CC BY 4.0",
+      "note": "Unreviewed draft. General anatomy reference; not a clinical ROM or treatment source."
+    }
+  },
+  {
+    "slug": "finger-flexion",
+    "name": "Finger Flexion",
+    "region": "Hand",
+    "shortDescription": "Bending the fingers toward the palm.",
+    "contentStatus": "draft",
+    "animationStatus": "unreviewed",
+    "plane": "Sagittal plane",
+    "axis": "Mediolateral axis",
+    "primaryMuscles": [
+      "Flexor digitorum superficialis",
+      "Flexor digitorum profundus"
+    ],
+    "source": {
+      "title": "Types of Body Movements - Anatomy and Physiology 2e (OpenStax)",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/9-5-types-of-body-movements",
+      "license": "CC BY 4.0",
+      "note": "Unreviewed draft. General anatomy reference; not a clinical ROM or treatment source."
+    }
+  },
+  {
+    "slug": "finger-extension",
+    "name": "Finger Extension",
+    "region": "Hand",
+    "shortDescription": "Straightening the fingers away from the palm.",
+    "contentStatus": "draft",
+    "animationStatus": "unreviewed",
+    "plane": "Sagittal plane",
+    "axis": "Mediolateral axis",
+    "primaryMuscles": [
+      "Extensor digitorum"
+    ],
+    "source": {
+      "title": "Types of Body Movements - Anatomy and Physiology 2e (OpenStax)",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/9-5-types-of-body-movements",
+      "license": "CC BY 4.0",
+      "note": "Unreviewed draft. General anatomy reference; not a clinical ROM or treatment source."
+    }
+  },
+  {
+    "slug": "thumb-abduction",
+    "name": "Thumb Abduction",
+    "region": "Hand",
+    "shortDescription": "Moving the thumb anteriorly away from the palm (perpendicular to palm plane).",
+    "contentStatus": "draft",
+    "animationStatus": "unreviewed",
+    "plane": "Sagittal plane (relative to thumb)",
+    "axis": "Mediolateral axis (relative to thumb)",
+    "primaryMuscles": [
+      "Abductor pollicis longus",
+      "Abductor pollicis brevis"
+    ],
+    "source": {
+      "title": "Types of Body Movements - Anatomy and Physiology 2e (OpenStax)",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/9-5-types-of-body-movements",
+      "license": "CC BY 4.0",
+      "note": "Unreviewed draft. General anatomy reference; not a clinical ROM or treatment source."
+    }
+  },
+  {
+    "slug": "scapular-protraction",
+    "name": "Scapular Protraction",
+    "region": "Shoulder",
+    "shortDescription": "Moving the scapula forward and laterally around the thorax.",
+    "contentStatus": "draft",
+    "animationStatus": "unreviewed",
+    "plane": "Transverse plane (scapular motion)",
+    "axis": "Vertical axis (complex)",
+    "primaryMuscles": [
+      "Serratus anterior"
+    ],
+    "source": {
+      "title": "Types of Body Movements - Anatomy and Physiology 2e (OpenStax)",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/9-5-types-of-body-movements",
+      "license": "CC BY 4.0",
+      "note": "Unreviewed draft. General anatomy reference; not a clinical ROM or treatment source."
+    }
+  },
+  {
+    "slug": "scapular-retraction",
+    "name": "Scapular Retraction",
+    "region": "Shoulder",
+    "shortDescription": "Moving the scapula posteriorly and medially toward the spine.",
+    "contentStatus": "draft",
+    "animationStatus": "unreviewed",
+    "plane": "Transverse plane (scapular motion)",
+    "axis": "Vertical axis (complex)",
+    "primaryMuscles": [
+      "Rhomboids",
+      "Middle trapezius"
+    ],
+    "source": {
+      "title": "Types of Body Movements - Anatomy and Physiology 2e (OpenStax)",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/9-5-types-of-body-movements",
+      "license": "CC BY 4.0",
+      "note": "Unreviewed draft. General anatomy reference; not a clinical ROM or treatment source."
+    }
+  },
+  {
+    "slug": "mandibular-depression",
+    "name": "Mandibular Depression",
+    "region": "Jaw",
+    "shortDescription": "Opening the mouth by lowering the mandible.",
+    "contentStatus": "draft",
+    "animationStatus": "unreviewed",
+    "plane": "Sagittal plane",
+    "axis": "Mediolateral axis (TMJ)",
+    "primaryMuscles": [
+      "Lateral pterygoid",
+      "Digastric",
+      "Suprahyoid muscles"
     ],
     "source": {
       "title": "Types of Body Movements - Anatomy and Physiology 2e (OpenStax)",

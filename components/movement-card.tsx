@@ -35,7 +35,12 @@ export function MovementCard({ movement, index = 0 }: { movement: MovementRecord
         </Link>
         <p>{movement.shortDescription}</p>
         <div className="movement-card-footer">
-          <span className="draft-chip">Draft · review pending</span>
+          <div className="movement-card-badges">
+            <span className="draft-chip">Draft · review pending</span>
+            <span className={`status-chip ${movement.animationStatus === "anatomical-draft" ? "status-chip-animated" : "status-chip-pending"}`}>
+              {movement.animationStatus === "anatomical-draft" ? "3D illustration" : "No 3D animation yet"}
+            </span>
+          </div>
           <span className="movement-card-cta">
             View movement <ArrowUpRight size={14} aria-hidden="true" />
           </span>

@@ -11,7 +11,11 @@ export type MotionKind =
   | "hip-abduction"
   | "hip-extension"
   | "knee-flexion"
-  | "ankle-plantarflexion";
+  | "ankle-plantarflexion"
+  | "shoulder-external-rotation"
+  | "shoulder-internal-rotation"
+  | "hip-internal-rotation"
+  | "hip-external-rotation";
 
 export type MotionCameraView = "front" | "posterior" | "side" | "threeQuarter";
 
@@ -435,6 +439,86 @@ export const anatomyMotions: Record<MotionKind, AnatomyMotion> = {
     limitation: "Simplified hinge; no subtalar motion or toe contribution modeled.",
     compare: { opposingSlug: "ankle-dorsiflexion", opposingName: "Ankle dorsiflexion", label: "Dorsiflexion", mode: "opposite-arc", description: "Opposing sagittal arc compared with dorsiflexion." },
   },
+  "shoulder-external-rotation": {
+    kind: "shoulder-external-rotation",
+    slug: "shoulder-external-rotation",
+    label: "Arm rotates outward",
+    shortLabel: "Shoulder external rotation",
+    description: "The right upper arm rotates outward (laterally) around the humerus long axis at the shoulder.",
+    movementNote: "Draft simplified axial rotation of the upper-arm segment; scapula and elbow position are fixed.",
+    preferredView: "front",
+    activeJoint: "shoulder",
+    jointLabel: "Right glenohumeral (shoulder) joint",
+    plane: "Transverse plane",
+    axis: "Longitudinal axis of humerus (approx.)",
+    primaryMuscles: ["infraspinatus", "teres-minor"],
+    highlightStructureIds: [rightMuscle("infraspinatus"), rightMuscle("teres-minor")],
+    startLabel: "Neutral rotation",
+    endLabel: "Externally rotated",
+    draftRangeLabel: "Draft visual arc ≈ 60° (not a measured norm)",
+    limitation: "Simplified single-segment rotation; glenohumeral arthrokinematics and scapular motion not modeled.",
+    compare: { opposingSlug: "shoulder-internal-rotation", opposingName: "Shoulder internal rotation", label: "Internal rotation", mode: "opposing", description: "Opposing axial rotation direction (draft)." },
+  },
+  "shoulder-internal-rotation": {
+    kind: "shoulder-internal-rotation",
+    slug: "shoulder-internal-rotation",
+    label: "Arm rotates inward",
+    shortLabel: "Shoulder internal rotation",
+    description: "The right upper arm rotates inward (medially) around the humerus long axis at the shoulder.",
+    movementNote: "Draft simplified axial rotation of the upper-arm segment; scapula and elbow position are fixed.",
+    preferredView: "front",
+    activeJoint: "shoulder",
+    jointLabel: "Right glenohumeral (shoulder) joint",
+    plane: "Transverse plane",
+    axis: "Longitudinal axis of humerus (approx.)",
+    primaryMuscles: ["subscapularis", "pectoralis-major", "latissimus-dorsi"],
+    highlightStructureIds: [rightMuscle("subscapularis"), rightMuscle("pectoralis-major"), rightMuscle("latissimus-dorsi")],
+    startLabel: "Neutral rotation",
+    endLabel: "Internally rotated",
+    draftRangeLabel: "Draft visual arc ≈ 60° (not a measured norm)",
+    limitation: "Simplified single-segment rotation; glenohumeral arthrokinematics and scapular motion not modeled.",
+    compare: { opposingSlug: "shoulder-external-rotation", opposingName: "Shoulder external rotation", label: "External rotation", mode: "opposing", description: "Opposing axial rotation direction (draft)." },
+  },
+  "hip-internal-rotation": {
+    kind: "hip-internal-rotation",
+    slug: "hip-internal-rotation",
+    label: "Thigh rotates inward",
+    shortLabel: "Hip internal rotation",
+    description: "The right thigh rotates inward around the femur long axis at the hip (draft approximation).",
+    movementNote: "Draft simplified axial rotation of the thigh segment; pelvis fixed.",
+    preferredView: "front",
+    activeJoint: "hip",
+    jointLabel: "Right hip joint",
+    plane: "Transverse plane",
+    axis: "Longitudinal axis of femur (approx.)",
+    primaryMuscles: ["gluteus-medius", "tensor-fasciae-latae"],
+    highlightStructureIds: [rightMuscle("gluteus-medius"), rightMuscle("tensor-fasciae-latae")],
+    startLabel: "Neutral rotation",
+    endLabel: "Internally rotated",
+    draftRangeLabel: "Draft visual arc ≈ 30° (not a measured norm)",
+    limitation: "Simplified single-segment rotation; pelvic motion and deep rotators not modeled.",
+    compare: { opposingSlug: "hip-external-rotation", opposingName: "Hip external rotation", label: "External rotation", mode: "opposing", description: "Opposing axial rotation direction (draft)." },
+  },
+  "hip-external-rotation": {
+    kind: "hip-external-rotation",
+    slug: "hip-external-rotation",
+    label: "Thigh rotates outward",
+    shortLabel: "Hip external rotation",
+    description: "The right thigh rotates outward around the femur long axis at the hip (draft approximation).",
+    movementNote: "Draft simplified axial rotation of the thigh segment; pelvis fixed.",
+    preferredView: "front",
+    activeJoint: "hip",
+    jointLabel: "Right hip joint",
+    plane: "Transverse plane",
+    axis: "Longitudinal axis of femur (approx.)",
+    primaryMuscles: ["gluteus-maximus"],
+    highlightStructureIds: [rightMuscle("gluteus-maximus")],
+    startLabel: "Neutral rotation",
+    endLabel: "Externally rotated",
+    draftRangeLabel: "Draft visual arc ≈ 35° (not a measured norm)",
+    limitation: "Simplified single-segment rotation; deep external rotators not in curated highlight set.",
+    compare: { opposingSlug: "hip-internal-rotation", opposingName: "Hip internal rotation", label: "Internal rotation", mode: "opposing", description: "Opposing axial rotation direction (draft)." },
+  },
 };
 
 export const anatomyMotionList: AnatomyMotion[] = Object.values(anatomyMotions);
@@ -511,6 +595,18 @@ export function poseForMotion(kind: MotionKind, rawProgress: number): RigPose {
     case "ankle-plantarflexion":
       pose.ankle = [p * 0.5, 0, 0];
       break;
+    case "shoulder-external-rotation":
+      pose.shoulder = [0, -p * 1.05, 0];
+      break;
+    case "shoulder-internal-rotation":
+      pose.shoulder = [0, p * 1.05, 0];
+      break;
+    case "hip-internal-rotation":
+      pose.hip = [0, p * 0.52, 0];
+      break;
+    case "hip-external-rotation":
+      pose.hip = [0, -p * 0.62, 0];
+      break;
   }
 
   return pose;
@@ -526,6 +622,10 @@ export function poseForComparison(kind: MotionKind, rawProgress: number): RigPos
   if (compare.mode === "opposing") {
     if (kind === "forearm-pronation") return poseForMotion("forearm-supination", p);
     if (kind === "forearm-supination") return poseForMotion("forearm-pronation", p);
+    if (kind === "shoulder-external-rotation") return poseForMotion("shoulder-internal-rotation", p);
+    if (kind === "shoulder-internal-rotation") return poseForMotion("shoulder-external-rotation", p);
+    if (kind === "hip-internal-rotation") return poseForMotion("hip-external-rotation", p);
+    if (kind === "hip-external-rotation") return poseForMotion("hip-internal-rotation", p);
     return poseForMotion(kind, p);
   }
   // Explicit opposing sagittal / plantar arcs.
