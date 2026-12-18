@@ -55,8 +55,9 @@ try {
   await database.exec(`
     insert into auth.users (id) values
       ('${ids.studentA}'), ('${ids.studentB}'), ('${ids.admin}');
-    insert into public.profiles (id, display_name) values
-      ('${ids.studentA}', 'Student A'), ('${ids.studentB}', 'Student B'), ('${ids.admin}', 'Content admin');
+    update public.profiles set display_name = 'Student A' where id = '${ids.studentA}';
+    update public.profiles set display_name = 'Student B' where id = '${ids.studentB}';
+    update public.profiles set display_name = 'Content admin' where id = '${ids.admin}';
     insert into public.user_roles (user_id, role) values ('${ids.admin}', 'content_admin');
     insert into public.body_regions (slug, name, content_status) values ('upper-limb', 'Upper limb', 'published');
     insert into public.movements (id, slug, anatomical_name, short_description, category, content_status)
@@ -77,6 +78,8 @@ try {
       ('${ids.conversationA}', '${ids.studentA}', 'A conversation'),
       ('${ids.conversationB}', '${ids.studentB}', 'B conversation');
   `);
+  assert.equal((await database.query("select count(*)::int as count from public.profiles")).rows[0].count, 3, "the Auth trigger creates profiles");
+  assert.equal((await database.query("select count(*)::int as count from public.user_roles where role = 'student'")).rows[0].count, 3, "new accounts receive only the student role by default");
 
   await database.exec("set role anon;");
   const publicMovements = await database.query("select slug from public.movements order by slug");

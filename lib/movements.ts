@@ -15,7 +15,9 @@ export type MovementRecord = {
 };
 
 // Starter vocabulary only. These records are drafts pending source review.
-// Do not treat the descriptions or the conceptual viewer as clinical validation.
+// Conceptual motion mappings live in lib/movement-motion.ts as schematic
+// joint diagrams only. Neither the descriptions nor the viewer are clinical
+// validation, measured ranges of motion, or reviewed animations.
 export const movements: MovementRecord[] = [
   {
     id: "movement-001",
@@ -43,7 +45,7 @@ export const movements: MovementRecord[] = [
     plane: "Sagittal plane (introductory description; review pending)",
     synonyms: ["forward arm raise"],
     contentStatus: "draft",
-    animationStatus: "none",
+    animationStatus: "conceptual-only",
     muscles: [],
     sources: [],
   },
@@ -58,7 +60,7 @@ export const movements: MovementRecord[] = [
     plane: "Sagittal plane (introductory description; review pending)",
     synonyms: ["bend the elbow"],
     contentStatus: "draft",
-    animationStatus: "none",
+    animationStatus: "conceptual-only",
     muscles: [],
     sources: [],
   },
@@ -73,7 +75,7 @@ export const movements: MovementRecord[] = [
     plane: null,
     synonyms: ["palm down rotation"],
     contentStatus: "draft",
-    animationStatus: "none",
+    animationStatus: "conceptual-only",
     muscles: [],
     sources: [],
   },
@@ -88,7 +90,7 @@ export const movements: MovementRecord[] = [
     plane: null,
     synonyms: ["palm up rotation"],
     contentStatus: "draft",
-    animationStatus: "none",
+    animationStatus: "conceptual-only",
     muscles: [],
     sources: [],
   },
@@ -103,7 +105,7 @@ export const movements: MovementRecord[] = [
     plane: "Sagittal plane (introductory description; review pending)",
     synonyms: ["raise the thigh", "hip bend"],
     contentStatus: "draft",
-    animationStatus: "none",
+    animationStatus: "conceptual-only",
     muscles: [],
     sources: [],
   },
@@ -118,7 +120,7 @@ export const movements: MovementRecord[] = [
     plane: "Sagittal plane (introductory description; review pending)",
     synonyms: ["straighten the knee"],
     contentStatus: "draft",
-    animationStatus: "none",
+    animationStatus: "conceptual-only",
     muscles: [],
     sources: [],
   },
@@ -133,7 +135,7 @@ export const movements: MovementRecord[] = [
     plane: "Sagittal plane (introductory description; review pending)",
     synonyms: ["toes toward shin", "ankle flexion"],
     contentStatus: "draft",
-    animationStatus: "none",
+    animationStatus: "conceptual-only",
     muscles: [],
     sources: [],
   },

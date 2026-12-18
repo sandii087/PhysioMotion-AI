@@ -1,0 +1,117 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { AiProviderError } from "@/lib/ai/errors";
+import { streamGemini } from "@/lib/ai/gemini";
+import { buildSystemPrompt } from "@/lib/ai/prompt";
+import { askRival } from "@/lib/ai/rival";
+import { parseAiChatRequest } from "@/lib/ai/validate";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const maxDuration = 60;
+
+const MAX_BODY_BYTES = 64 * 1024;
+const RATE_LIMIT = 12;
+const RATE_WINDOW_MS = 60_000;
+
+function jsonError(message: string, status: number, extraHeaders?: HeadersInit) {
+  return NextResponse.json(
+    { error: message },
+    {
+      status,
+      headers: {
+        "cache-control": "no-store",
+        "x-content-type-options": "nosniff",
+        ...extraHeaders,
+      },
+    },
+  );
+}
+
+function rateHeaders(result: { limit: number; remaining: number; resetAt: number }) {
+  return {
+    "x-ratelimit-limit": String(result.limit),
+    "x-ratelimit-remaining": String(result.remaining),
+    "x-ratelimit-reset": String(Math.ceil(result.resetAt / 1000)),
+  };
+}
+
+export async function POST(request: NextRequest) {
+  if (!isSupabaseConfigured()) {
+    return jsonError("Sign-in is not configured on this deployment yet.", 503);
+  }
+
+  const contentLength = Number(request.headers.get("content-length") ?? "0");
+  if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
+    return jsonError("The request is too large.", 413);
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+
+  if (authError || !user) {
+    return jsonError("Sign in to use the AI study partner.", 401);
+  }
+
+  const limit = checkRateLimit(`ai-chat:${user.id}`, { limit: RATE_LIMIT, windowMs: RATE_WINDOW_MS });
+  const limiterHeaders = rateHeaders(limit);
+
+  if (!limit.allowed) {
+    return jsonError("You're sending messages quickly. Wait a moment and try again.", 429, {
+      ...limiterHeaders,
+      "retry-after": String(limit.retryAfterSeconds),
+    });
+  }
+
+  let rawBody: unknown;
+  try {
+    const text = await request.text();
+    if (new TextEncoder().encode(text).byteLength > MAX_BODY_BYTES) {
+      return jsonError("The request is too large.", 413, limiterHeaders);
+    }
+    rawBody = JSON.parse(text);
+  } catch {
+    return jsonError("Send a valid JSON request body.", 400, limiterHeaders);
+  }
+
+  const parsed = parseAiChatRequest(rawBody);
+  if (!parsed.ok) {
+    return jsonError(parsed.error, 400, limiterHeaders);
+  }
+
+  const system = buildSystemPrompt(parsed.value.movementSlug);
+  const baseHeaders = {
+    "content-type": "text/plain; charset=utf-8",
+    "cache-control": "no-store",
+    "x-content-type-options": "nosniff",
+    ...limiterHeaders,
+  };
+
+  try {
+    if (parsed.value.provider === "rival") {
+      const reply = await askRival({
+        messages: parsed.value.messages,
+        system,
+        signal: request.signal,
+      });
+      return new Response(reply, { status: 200, headers: baseHeaders });
+    }
+
+    const stream = await streamGemini({
+      messages: parsed.value.messages,
+      system,
+      signal: request.signal,
+    });
+    return new Response(stream, { status: 200, headers: baseHeaders });
+  } catch (error) {
+    if (error instanceof AiProviderError) {
+      return jsonError(error.publicMessage, error.status, limiterHeaders);
+    }
+    return jsonError("The AI study partner is temporarily unavailable. Try again shortly.", 502, limiterHeaders);
+  }
+}

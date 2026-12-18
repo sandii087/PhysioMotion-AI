@@ -375,7 +375,35 @@ create index ai_messages_user_conversation_created_idx on public.ai_messages (us
 create index feedback_user_created_idx on public.feedback (user_id, created_at desc);
 
 -- Lock down client grants explicitly. RLS policies below provide row-level rules.
-revoke all on all tables in schema public from PUBLIC, anon, authenticated;
+revoke all on table
+  public.profiles,
+  public.user_roles,
+  public.body_regions,
+  public.bones,
+  public.joints,
+  public.muscles,
+  public.movements,
+  public.movement_synonyms,
+  public.movement_bones,
+  public.movement_muscles,
+  public.movement_sources,
+  public.movement_rom_values,
+  public.movement_assets,
+  public.bookmarks,
+  public.learning_events,
+  public.flashcards,
+  public.flashcard_reviews,
+  public.quizzes,
+  public.quiz_questions,
+  public.quiz_question_keys,
+  public.quiz_attempts,
+  public.quiz_answers,
+  public.study_plans,
+  public.study_tasks,
+  public.ai_conversations,
+  public.ai_messages,
+  public.feedback
+from PUBLIC, anon, authenticated;
 grant usage on schema public to anon, authenticated;
 
 grant select on

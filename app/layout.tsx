@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AppShell } from "@/components/app-shell";
+import { getSessionUser } from "@/lib/auth";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -7,10 +8,14 @@ export const metadata: Metadata = {
   description: "An interactive learning space for understanding physiotherapy movement terminology.",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const user = await getSessionUser();
+
   return (
     <html lang="en" data-theme="light" data-scroll-behavior="smooth">
-      <body><AppShell>{children}</AppShell></body>
+      <body>
+        <AppShell user={user}>{children}</AppShell>
+      </body>
     </html>
   );
 }
