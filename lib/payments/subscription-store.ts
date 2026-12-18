@@ -9,12 +9,6 @@
 
 import { createSupabaseAdminClient, getSupabaseSecretKey, getSupabaseUrl } from "@/lib/supabase/admin";
 
-export function parseAmountUsdToCents(amountUsd: unknown): number {
-  const parsed = typeof amountUsd === "number" ? amountUsd : typeof amountUsd === "string" ? Number(amountUsd) : NaN;
-  if (!Number.isFinite(parsed)) return 0;
-  return Math.round(parsed * 100);
-}
-
 export interface SubscriptionRecord {
   id: string;
   userId: string;
@@ -27,10 +21,10 @@ export interface SubscriptionRecord {
   lastPaymentId?: string | null;
 }
 
-export interface SubscriptionStore {
-  save(record: SubscriptionRecord): Promise<void>;
-  getById(id: string): Promise<SubscriptionRecord | null>;
-  getForUser(userId: string): Promise<SubscriptionRecord | null>;
+export function parseAmountUsdToCents(amountUsd: unknown): number {
+  const parsed = typeof amountUsd === "number" ? amountUsd : typeof amountUsd === "string" ? Number(amountUsd) : NaN;
+  if (!Number.isFinite(parsed)) return 0;
+  return Math.round(parsed * 100);
 }
 
 export function pickBestSubscriptionForUser(records: SubscriptionRecord[], now = Date.now()): SubscriptionRecord | null {
@@ -39,8 +33,6 @@ export function pickBestSubscriptionForUser(records: SubscriptionRecord[], now =
     const paidThroughMs = r.paidThroughAt ? Date.parse(r.paidThroughAt) : NaN;
     const hasValidPaidThrough = Number.isFinite(paidThroughMs) && paidThroughMs > now;
     const isActivePaid = r.status === "active" && hasValidPaidThrough;
-    // Only prefer a subscription that is actually entitled. Otherwise do not let
-    // stale active/pending rows shadow a newer record.
     return isActivePaid ? 1 : 0;
   };
   const sorted = [...records].sort((a, b) => {
@@ -51,6 +43,12 @@ export function pickBestSubscriptionForUser(records: SubscriptionRecord[], now =
     return tb - ta;
   });
   return sorted[0] ?? null;
+}
+
+export interface SubscriptionStore {
+  save(record: SubscriptionRecord): Promise<void>;
+  getById(id: string): Promise<SubscriptionRecord | null>;
+  getForUser(userId: string): Promise<SubscriptionRecord | null>;
 }
 
 export class InMemorySubscriptionStore implements SubscriptionStore {
