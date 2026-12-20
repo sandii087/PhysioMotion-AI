@@ -32,7 +32,7 @@ describe("loadPaymentConfig", () => {
   });
 
   it("treats live keys as non-test mode", () => {
-    const config = loadPaymentConfig({ ...baseEnv, RAZORPAY_KEY_ID: "rzp_live_16charkeyid" });
+    const config = loadPaymentConfig({ ...baseEnv, RAZORPAY_KEY_ID: "rzp_live_testfixture" });
     expect(config.testMode).toBe(false);
   });
 
@@ -77,7 +77,7 @@ describe("formatUsd", () => {
 describe("isTestModeKey", () => {
   it("matches rzp_test_ ids only", () => {
     expect(isTestModeKey("rzp_test_abc")).toBe(true);
-    expect(isTestModeKey("rzp_live_abc")).toBe(false);
+    expect(isTestModeKey("rzp_live_testfixture")).toBe(false);
     expect(isTestModeKey(null)).toBe(false);
   });
 });

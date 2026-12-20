@@ -16,6 +16,31 @@ and honest placeholder pages for planned quizzes/viva practice.
 > are unreviewed drafts. Motion arcs are rigid-segment illustrations, not
 > measured ranges of motion or clinically validated animations.
 
+## Preview
+
+![PhysioMotion AI home screen](docs/screenshot-home.png)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Browser
+    UI[Next.js App Router UI] --> V[3D viewer - React Three Fiber]
+    UI --> LIB[Movement library and study tools]
+    UI --> SB[(Supabase Auth + RLS)]
+  end
+  UI -->|/api/ai/chat| AI[AI study partner route]
+  AI -->|allowlisted tools| V
+  AI --> G[Gemini API]
+  AI -. optional .-> R[Rival A2A agent]
+  subgraph Server
+    AI
+    WH[Payment webhook - test mode only]
+  end
+  WH --> DB[(Supabase Postgres)]
+  SB --> DB
+```
+
 ## What is in the app
 
 - **Premium liquid-glass design system:** full-app light and coordinated

@@ -13,9 +13,9 @@ afterEach(() => {
 
 describe("supabase admin key compatibility", () => {
   it("prefers SUPABASE_SECRET_KEY over legacy service role key", () => {
-    process.env.SUPABASE_SECRET_KEY = "sb_secret_new";
+    process.env.SUPABASE_SECRET_KEY = "sb_secret_test_fixture_not_a_real_key";
     process.env.SUPABASE_SERVICE_ROLE_KEY = "legacy-service-role";
-    expect(getSupabaseSecretKey()).toBe("sb_secret_new");
+    expect(getSupabaseSecretKey()).toBe("sb_secret_test_fixture_not_a_real_key");
   });
 
   it("falls back to SUPABASE_SERVICE_ROLE_KEY for backward compatibility", () => {
@@ -31,7 +31,7 @@ describe("supabase admin key compatibility", () => {
   });
 
   it("hasSupabaseSecretKey requires URL and key", () => {
-    process.env.SUPABASE_SECRET_KEY = "sb_secret_new";
+    process.env.SUPABASE_SECRET_KEY = "sb_secret_test_fixture_not_a_real_key";
     process.env.NEXT_PUBLIC_SUPABASE_URL = "https://example.supabase.co";
     expect(hasSupabaseSecretKey()).toBe(true);
 
