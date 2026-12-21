@@ -306,9 +306,20 @@ as before.
 
 ## Deployment status
 
-Deployment decision and evidence are recorded at the end of this session in
-`PROJECT_STATUS.md` / `TEST_REPORT.md`. Only verified, noncommercial-beta
-improvements are deployed; live payments stay disabled.
+- Committed and pushed: `0057664` ("feat: add deterministic multi-agent
+  specialists, tools, RAG and traces") on `main`, rebased cleanly onto the
+  then-current remote head `10ed9f9` (no file overlap); post-rebase lint,
+  typecheck and 121 unit tests re-passed before push.
+- Deployed to Vercel Production via CLI
+  (`physiomotion-3b0z5e8f4-keeponn87-7349.vercel.app`), aliased to
+  <https://physiomotion-ai-nine.vercel.app>. Noncommercial beta only;
+  `PAYMENTS_ENABLED` remains `false`.
+- Post-deploy live smoke checks passed: `/`, `/library`, `/anatomy` → 200;
+  `/tutor` guest → 307; unauthenticated `POST /api/ai/tools` → 401
+  "Sign in to use agent tools."; unauthenticated `POST /api/ai/chat` → 401.
+- Not deployed/applied: hosted Supabase migration for `agent_traces`
+  (local file only, pending approval/history reconciliation); Rival function
+  attachments; ritual schedules; any paid Rival runs.
 
 ## Limitations and remaining work
 

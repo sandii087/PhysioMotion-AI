@@ -215,3 +215,8 @@ Full details in `AGENTIC_UPGRADE_REPORT.md`. Summary:
 - **Open:** signed-in Rival-selected chat verification, Rival function
   attachment (needs a server-to-server tool credential), functional Rival
   workflow graphs, hosted trace-table application, AgentLens live wiring.
+- **Deployed 2026-12-21:** commit `0057664` pushed to `main` and deployed to
+  Vercel Production (`physiomotion-3b0z5e8f4-keeponn87-7349.vercel.app` →
+  <https://physiomotion-ai-nine.vercel.app>). Live smoke: public pages 200,
+  `/tutor` guest 307, unauthenticated `/api/ai/tools` and `/api/ai/chat` 401.
+  Payments remain disabled; hosted `agent_traces` migration not applied.

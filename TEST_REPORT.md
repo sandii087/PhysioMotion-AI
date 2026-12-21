@@ -246,3 +246,8 @@ Manual/blocked:
 | Supabase MCP reads | Tables/migrations/issues verified; aggregates confirm 2 Gemini-only AI usage events and 0 hosted movement rows |
 
 Not run: Playwright e2e (previous 35 passed + 1 skip baseline stands; UI change is copy-only), live Gemini/Rival probes (quota/balance), hosted migrations. Signed-in Rival-selected chat remains unverified. Details: `AGENTIC_UPGRADE_REPORT.md`.
+
+Deployment (2026-12-21): commit `0057664` deployed to Vercel Production
+(`physiomotion-3b0z5e8f4-keeponn87-7349.vercel.app`). Live smoke passed:
+`/` `/library` `/anatomy` 200, `/tutor` guest 307, unauthenticated
+`POST /api/ai/tools` + `/api/ai/chat` 401 JSON.
