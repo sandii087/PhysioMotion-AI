@@ -231,3 +231,5 @@ Full details in `AGENTIC_UPGRADE_REPORT.md`. Summary:
 - **Activity panel + Gemini fallback:** tutor now renders per-reply agent activity (specialist, tools, sources, completion) from the `x-agent-activity` header; Rival provider failures fall back to Gemini streaming with trace/panel annotation.
 - **Movements:** 51 total draft records (+12 sourced, each with draft motion). 200-goal remains future work.
 - **Tests:** 126 unit tests pass; lint/typecheck/build pass. Details in `AGENTIC_UPGRADE_REPORT.md`.
+
+- **Deployed 2026-12-21 (second session):** commit `0fa2279` pushed and deployed to Vercel Production (`physiomotion-6yd63lt1y-keeponn87-7349.vercel.app` -> https://physiomotion-ai-nine.vercel.app). Note: `PHYSIOMOTION_TOOL_API_KEY` is not yet set in Vercel — machine auth activates when the owner creates the key (generate locally, set in Vercel + Rival function env, never commit). Payments remain disabled; hosted `agent_traces` migration still not applied.

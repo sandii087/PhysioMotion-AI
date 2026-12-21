@@ -485,3 +485,17 @@ labelled draft, with a draft rigid-segment motion following the existing
 pattern (curated highlights, "not a measured norm" arc labels, limitations).
 Preview-coverage and motion tests updated to 51 and passing. Goal of 200
 remains future work; every added record is traceable to the named source page.
+
+### Deployment (second session)
+
+- Committed/pushed `0fa2279`; deployed to Vercel Production
+  (`physiomotion-6yd63lt1y-keeponn87-7349.vercel.app` ->
+  <https://physiomotion-ai-nine.vercel.app>). Payments remain disabled.
+- Live smoke passed: `/` 200, `/library` 200 (contains "Shoulder Extension"),
+  `/anatomy` 200, `/tutor` guest 307, `/movements/shoulder-extension` 200,
+  unauthenticated `POST /api/ai/tools` 401.
+- Owner action pending: create `PHYSIOMOTION_TOOL_API_KEY` (generate a long
+  random value; set it server-side in Vercel and as the Rival function's env
+  var — never commit it) to activate machine auth; upload
+  `rival-functions/physiomotion_tools.py` in the Rival dashboard to create
+  the function, then attach via `{function_id, org_slug, func_slug}`.

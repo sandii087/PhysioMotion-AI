@@ -268,3 +268,7 @@ Deployment (2026-12-21): commit `0057664` deployed to Vercel Production
 | Supabase MCP hosted check | `agent_traces` absent (32 tables); no hosted writes made |
 
 Not done: runs/publishes for the other four workflows (need per-workflow approval), Rival function creation (MCP multipart blocker), signed-in deployed-site Rival chat (no test session).
+
+Deployment (2026-12-21, second session): commit `0fa2279` -> Vercel Production
+`physiomotion-6yd63lt1y-keeponn87-7349.vercel.app`. Live smoke recorded in
+`AGENTIC_UPGRADE_REPORT.md` continuation section.
