@@ -176,3 +176,42 @@ Implemented (server-side, no fabricated analytics):
 - Anatomy lab viewer: added side-panel show/hide toggle (PanelRight control) so the 3D canvas can use full space when panels compete.
 
 Remaining blockers (unchanged): no service-role Supabase credential configured for durable payment/user-count/webhook analytics; hosted migration not applied; webhook secret/delivery not verified; commercial hosting eligibility unresolved; live payments remain disabled.
+
+## Agentic upgrade checkpoint (2026-12-21)
+
+Full details in `AGENTIC_UPGRADE_REPORT.md`. Summary:
+
+- **Audit:** Both MCPs verified read-only. Rival: 1 existing orchestrator agent
+  (7 runs incl. 5 A2A probes Dec 17–18), 0 workflows initially, free plan,
+  ~$1 run balance, both `PhysioMotion-AI-Runtime*` keys at **0 usage**. Supabase:
+  32 RLS tables; hosted `ai_usage_events` shows only 2 chats, both Gemini.
+  **Root cause of zero Rival usage:** tutor defaults to Gemini and no learner
+  has ever selected Rival; the deployed Rival path remains unverified with a
+  signed-in session (see report).
+- **Rival resources created (private, not run, not published):** 5 specialist
+  sub-agents attached to the existing orchestrator (anatomy/biomechanics,
+  educational research, examination/revision, study planning, movement
+  visualization), 1 sourced knowledge entry added, and 5 draft workflows
+  (`active: false`, `graph: null` — node schema unpublished, so functional
+  Rival workflow graphs are **not** claimed). No ritual schedule was created;
+  recurring execution awaits owner cost/permission approval. No run balance
+  was consumed.
+- **App-side multi-agent implementation:** deterministic specialist router
+  (`lib/agents/`), 10 structured tools (`lib/tools/catalog.ts`,
+  `POST /api/ai/tools`, session-auth + rate-limited), local RAG with
+  attribution/dedup/draft labelling (`lib/knowledge/retrieve.ts`), chat-route
+  integration (tools run before the model call, `x-agent-*` headers), and
+  redacted structured traces with deterministic evaluation + AgentLens-v1
+  export (`lib/agents/trace.ts`). New local-only migration
+  `20261221120000_agent_traces.sql` validated in PGlite, **not applied hosted**.
+- **Corpus honestly unchanged at 39 draft movements** (8 core + 31 sourced
+  pipeline) and 151 structures; 0 reviewed/published. One candidate record
+  was prepared and reverted for lack of a draft motion; the 200-movement goal
+  remains future sourced-import work.
+- **Verified:** lint, typecheck, 121 unit tests (23 files), PGlite migration
+  validation, movement-record validation, production build, integration
+  probes 6/6, local 401 smoke checks for new/changed APIs.
+- **Preserved:** liquid-glass UI, auth, viewer, payments (`PAYMENTS_ENABLED=false`), USD prices, owner dashboard.
+- **Open:** signed-in Rival-selected chat verification, Rival function
+  attachment (needs a server-to-server tool credential), functional Rival
+  workflow graphs, hosted trace-table application, AgentLens live wiring.

@@ -375,7 +375,7 @@ export function AiTutor({
               </div>
               <h2>Start with a question about movement.</h2>
               <p>
-                Replies are generated live from the 8 draft terms in this prototype and can control the 3D anatomy
+                Replies are generated live from the {movements.length} draft terms in this prototype and can control the 3D anatomy
                 viewer. This is not a clinician and cannot give personal medical advice.
               </p>
               <div className="chat-suggestions">
@@ -558,7 +558,7 @@ export function AiTutor({
               </div>
               <div>
                 <dt>Grounding</dt>
-                <dd>8 local draft terms + 151 curated structures</dd>
+                <dd>{movements.length} local draft terms + 151 curated structures</dd>
               </div>
               <div>
                 <dt>Transcript</dt>

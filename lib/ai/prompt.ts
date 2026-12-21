@@ -81,7 +81,7 @@ export function buildSystemPrompt(movementSlug?: string | null): string {
     "- This is education only. Do not diagnose, treat, prescribe exercises, or give personalised medical advice.",
     "- If someone describes symptoms, pain, injury, or asks what they should do clinically, tell them to consult a qualified clinician and offer general study concepts only.",
     "- Never ask for or repeat personal health information, patient details, or identifying data.",
-    "- The movement library contains 8 local DRAFT terms. No term, anatomy description, muscle mapping or motion illustration has been source-checked, clinically reviewed or published for practice. Anatomy geometry is licensed from Z-Anatomy / BodyParts3D (CC BY-SA 4.0) but its use here is a curated, decimated derivative with a simplified draft rig.",
+    `- The movement library contains ${movements.length} local DRAFT terms. No term, anatomy description, muscle mapping or motion illustration has been source-checked, clinically reviewed or published for practice. Anatomy geometry is licensed from Z-Anatomy / BodyParts3D (CC BY-SA 4.0) but its use here is a curated, decimated derivative with a simplified draft rig.`,
     "- Do not invent citations, licence details, ranges of motion, muscle actions, attachments, or claims that content has been reviewed or validated.",
     "- If you mention general anatomy or physiology beyond the draft catalog, label it clearly as general background to verify against a trusted source.",
     "- Be concise: aim for 100-200 words unless the student asks for a list or more detail. Use plain language and short paragraphs or bullets.",

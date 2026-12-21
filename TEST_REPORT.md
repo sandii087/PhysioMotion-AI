@@ -229,3 +229,20 @@ Manual/blocked:
 - `/owner` dashboard verified by code inspection only (requires authenticated owner session).
 - Pricing checkout CTA requires `PAYMENTS_ENABLED=true` or explicit Test Mode opt-in + configured webhook/storage for full flow; in current config it returns the server's disabled/not-configured error as designed.
 - No browser E2E added for owner dashboard (no confirmed owner session).
+
+## Agentic upgrade checkpoint (2026-12-21)
+
+| Check | Result |
+|---|---|
+| `eslint .` | Pass (0 errors) |
+| `tsc --noEmit` | Pass |
+| `vitest run` | Pass — 121 tests / 23 files (14 new: router, workflow, tools API validation, knowledge retrieval/dedup, viewer allowlist boundary, trace redaction/evaluation/export) |
+| `node scripts/validate-migrations.mjs` | Pass — 6 local migrations (incl. new `agent_traces`), 33 RLS-protected tables, PGlite |
+| `node scripts/validate-movement-records.mjs` | Pass — 31 records, 0 errors |
+| `next build` | Pass — new `/api/ai/tools` route present; 27 routes total |
+| `node scripts/verify-integrations.mjs` | Pass — 6/6 read-only probes |
+| Local `next start` smoke | `POST /api/ai/tools` and `/api/ai/chat` unauthenticated → 401 JSON |
+| Rival MCP reads/writes | Sub-agent creation (5), knowledge add (1), workflow draft creation (5, `graph: null`, inactive) verified by re-read; **no agent/workflow runs executed** |
+| Supabase MCP reads | Tables/migrations/issues verified; aggregates confirm 2 Gemini-only AI usage events and 0 hosted movement rows |
+
+Not run: Playwright e2e (previous 35 passed + 1 skip baseline stands; UI change is copy-only), live Gemini/Rival probes (quota/balance), hosted migrations. Signed-in Rival-selected chat remains unverified. Details: `AGENTIC_UPGRADE_REPORT.md`.

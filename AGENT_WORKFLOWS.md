@@ -99,6 +99,15 @@ All tools must be server-validated. The app already validates viewer commands.
 5. Test with: "Show shoulder abduction and highlight deltoid" and confirm app executes only validated commands.
 6. Record agent IDs/URLs in env (server-only) only after verification.
 
-## Status
-- App-side validated viewer tool protocol: implemented.
-- Rival-side specialist agent/workflow creation: **not verified/created** in this session.
+## Status (updated 2026-12-21)
+- App-side validated viewer tool protocol: implemented (unchanged).
+- App-side deterministic specialists/tools/workflows: implemented in
+  `lib/agents/`, `lib/tools/catalog.ts`, `lib/knowledge/retrieve.ts` and
+  exercised by unit tests + the `/api/ai/chat` and `/api/ai/tools` routes.
+- Rival-side specialist sub-agents: **created and verified** on the existing
+  orchestrator (5 sub-agents; IDs in `AGENTIC_UPGRADE_REPORT.md`). Not run.
+- Rival-side workflows: 5 draft records created (`active: false`,
+  `graph: null`). Functional Rival workflow graphs are **not** claimed — the
+  API publishes no node/edge schema via `describe_endpoint` in this session.
+- Rival-side functions attachment and ritual schedules: **not created**
+  (needs a server-to-server tool credential and owner cost/permission approval).

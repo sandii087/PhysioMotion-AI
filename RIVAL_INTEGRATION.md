@@ -44,3 +44,25 @@ The script reports only status/state/reply preview and never prints the API key.
 1. Confirm the Rival account's plan quotas, rate limits, data-retention/privacy terms, and billing status in the owner dashboard. No paid service or plan change has been enabled.
 2. Verify provider `rival` through `/api/ai/chat` with a confirmed signed-in account once available.
 3. If streaming or richer artifacts are desired, confirm whether Rival supports them under the current account contract before implementing.
+
+## Agentic upgrade audit addendum (2026-12-21)
+
+Verified via the Rival Account MCP (read-only calls; no credential values exposed):
+
+- Exactly one pre-existing agent (the orchestrator above); 7 recorded runs
+  (5 A2A probes on 2026-12-17/18 + 2 chat). Zero workflows existed before this
+  upgrade.
+- Both saved runtime keys (`PhysioMotion-AI-Runtime`, `...-Runtime-v2`) show
+  **usage_count 0 / never used**. Root cause: the tutor UI defaults to Gemini
+  (`components/ai-tutor.tsx`), and hosted `ai_usage_events` contains only two
+  Gemini chats — no learner chat has ever selected Rival. The A2A successes
+  were direct verification probes, not app traffic.
+- Account is on the Free plan with ~$0.99999 run balance remaining. This
+  session created **no paid runs**: 5 specialist sub-agents were attached to
+  the orchestrator, 1 knowledge entry was added, and 5 draft workflows were
+  created (`active: false`, `graph: null`). The management (build/read) key
+  used for these calls is separate from application runtime keys and was not
+  deployed to Vercel or written into app configuration.
+- Deterministic specialist routing/tools now run app-side before any provider
+  call (`lib/agents/`, `lib/tools/`); see `AGENTIC_UPGRADE_REPORT.md`. The
+  signed-in Rival-selected chat path remains unverified.

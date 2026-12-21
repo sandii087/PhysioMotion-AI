@@ -1,4 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { routeIntent } from "@/lib/agents/router";
+import { createTrace, evaluateTrace, finalizeTrace, type ToolCallRecord } from "@/lib/agents/trace";
+import { recordAgentTrace } from "@/lib/agents/trace-store";
+import { runSpecialistWorkflow } from "@/lib/agents/workflow";
 import { AiProviderError } from "@/lib/ai/errors";
 import { streamGemini } from "@/lib/ai/gemini";
 import { buildSystemPrompt } from "@/lib/ai/prompt";
@@ -9,6 +13,7 @@ import { recordAiUsageEvent, reserveAiUsage } from "@/lib/ai/usage";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import type { LearningEventRow } from "@/lib/tools/catalog";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -111,11 +116,47 @@ export async function POST(request: NextRequest) {
     return jsonError(parsed.error, 400, limiterHeaders);
   }
 
-  const system = buildSystemPrompt(parsed.value.movementSlug);
+  const startedAt = Date.now();
+  const latestUserMessage = [...parsed.value.messages].reverse().find((m) => m.role === "user")?.content ?? "";
+  const preRouting = routeIntent(latestUserMessage, parsed.value.movementSlug);
+
+  // Progress rows are fetched only for the progress intent and are scoped
+  // server-side to the session user (RLS + explicit user filter). Clients
+  // can never supply another user's rows.
+  let progressRows: LearningEventRow[] | undefined;
+  if (preRouting.intent === "progress") {
+    const { data } = await supabase
+      .from("learning_events")
+      .select("event_type, movement_slug, created_at")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(500);
+    progressRows = (data ?? []) as LearningEventRow[];
+  }
+
+  const workflow = runSpecialistWorkflow({
+    latestUserMessage,
+    movementSlug: parsed.value.movementSlug,
+    progressRows,
+  });
+  const trace = createTrace({
+    userIntent: latestUserMessage,
+    selectedAgent: workflow.specialistId,
+    provider: parsed.value.provider,
+  });
+  const toolCallRecords: ToolCallRecord[] = workflow.toolResults.map((row) => ({
+    tool: row.tool,
+    ok: row.ok,
+    latencyMs: 0,
+  }));
+
+  const system = `${buildSystemPrompt(parsed.value.movementSlug)}\n\n${workflow.promptSection}`;
   const baseHeaders = {
     "content-type": "text/plain; charset=utf-8",
     "cache-control": "no-store",
     "x-content-type-options": "nosniff",
+    "x-agent-specialist": workflow.specialistId,
+    "x-agent-intent": workflow.routing.intent,
     ...limiterHeaders,
   };
 
@@ -144,6 +185,24 @@ export async function POST(request: NextRequest) {
         signal: request.signal,
       });
       if (!reservation) void recordAiUsageEvent({ userId: user.id, provider: "rival", tier: entitlements.tier });
+      const evaluation = evaluateTrace({
+        intent: workflow.routing.intent,
+        toolCalls: toolCallRecords,
+        finalResponse: reply,
+        errored: false,
+        expectedTools: workflow.routing.tools,
+      });
+      await recordAgentTrace(
+        finalizeTrace(trace, {
+          toolCalls: toolCallRecords,
+          toolResultsSummary: workflow.toolResults.map((row) => row.summary),
+          errors: [],
+          latencyMs: Date.now() - startedAt,
+          finalResponse: reply,
+          evaluation,
+        }),
+        user.id,
+      );
       return new Response(reply, { status: 200, headers: baseHeaders });
     }
 
@@ -153,6 +212,26 @@ export async function POST(request: NextRequest) {
       signal: request.signal,
     });
     if (!reservation) void recordAiUsageEvent({ userId: user.id, provider: "gemini", tier: entitlements.tier });
+    // Streaming responses are not buffered server-side, so the trace stores
+    // tool/evaluation metadata without a final-response preview.
+    const evaluation = evaluateTrace({
+      intent: workflow.routing.intent,
+      toolCalls: toolCallRecords,
+      finalResponse: null,
+      errored: false,
+      expectedTools: workflow.routing.tools,
+    });
+    void recordAgentTrace(
+      finalizeTrace(trace, {
+        toolCalls: toolCallRecords,
+        toolResultsSummary: workflow.toolResults.map((row) => row.summary),
+        errors: [],
+        latencyMs: Date.now() - startedAt,
+        finalResponse: null,
+        evaluation: { ...evaluation, taskCompleted: false, notes: [...evaluation.notes, "streaming_response_not_buffered"] },
+      }),
+      user.id,
+    );
     return new Response(stream, { status: 200, headers: baseHeaders });
   } catch (error) {
     if (error instanceof AiProviderError) {
