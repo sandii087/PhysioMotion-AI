@@ -220,3 +220,14 @@ Full details in `AGENTIC_UPGRADE_REPORT.md`. Summary:
   <https://physiomotion-ai-nine.vercel.app>). Live smoke: public pages 200,
   `/tutor` guest 307, unauthenticated `/api/ai/tools` and `/api/ai/chat` 401.
   Payments remain disabled; hosted `agent_traces` migration not applied.
+
+## Functional Rival continuation (2026-12-21, second session)
+
+- **Rival runtime verified:** one approved minimal A2A probe succeeded (HTTP 200; run recorded `a2a/success`, 48 tokens). Both saved user runtime keys were granted A2A access to the orchestrator via the official a2a/keys endpoint. Caveat: the working local credential is not either listed user key (both still show 0 usage), so the Vercel-held credential identity remains unconfirmed; signed-in Rival chat in the deployed site is still the final proof. Measured balance change across all approved runs: $0.00.
+- **Workflows genuinely functional (1 of 5 published):** all five drafts now carry accepted graphs (Manual Trigger -> orchestrator agent -> Result). Movement Learning was run end-to-end successfully (cost $0) and **published v0.1.0** (org-private, validation passed). The other four await their own successful run before publishing (separate billable actions, not executed beyond the approved three).
+- **Delegation validated:** one orchestrator chat used 5 sub-agent tool calls (anatomy, research, examination, study-planning visible in run record), 0 tool errors.
+- **Server-to-server tool auth implemented app-side:** `/api/ai/tools` accepts `x-physiomotion-tool-key` (constant-time, env `PHYSIOMOTION_TOOL_API_KEY`, progress tool forbidden for machine auth, verified 401/403/200 locally). Rival function creation via MCP is blocked by multipart-vs-JSON mismatch (evidence in report); bridge source is committed at `rival-functions/physiomotion_tools.py` for dashboard upload + documented attach contract.
+- **agent_traces migration reviewed:** hosted table still absent (32 tables); local file comment corrected to match service-role-only policy, retention index added; PGlite passes. Still not applied hosted.
+- **Activity panel + Gemini fallback:** tutor now renders per-reply agent activity (specialist, tools, sources, completion) from the `x-agent-activity` header; Rival provider failures fall back to Gemini streaming with trace/panel annotation.
+- **Movements:** 51 total draft records (+12 sourced, each with draft motion). 200-goal remains future work.
+- **Tests:** 126 unit tests pass; lint/typecheck/build pass. Details in `AGENTIC_UPGRADE_REPORT.md`.

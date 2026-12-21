@@ -1,6 +1,6 @@
 # CortexOne Rival agent workflows (implementation-ready spec)
 
-_Last updated: 2026-12-18_
+_Last updated: 2026-12-21_
 
 This document is an implementation-ready specification for CortexOne Rival. It does **not** claim agents/workflows were created in the Rival dashboard/API. No Rival endpoints or capabilities are invented; configure only features confirmed in official Rival docs/UI.
 
@@ -106,8 +106,15 @@ All tools must be server-validated. The app already validates viewer commands.
   exercised by unit tests + the `/api/ai/chat` and `/api/ai/tools` routes.
 - Rival-side specialist sub-agents: **created and verified** on the existing
   orchestrator (5 sub-agents; IDs in `AGENTIC_UPGRADE_REPORT.md`). Not run.
-- Rival-side workflows: 5 draft records created (`active: false`,
-  `graph: null`). Functional Rival workflow graphs are **not** claimed — the
-  API publishes no node/edge schema via `describe_endpoint` in this session.
-- Rival-side functions attachment and ritual schedules: **not created**
-  (needs a server-to-server tool credential and owner cost/permission approval).
+- Rival-side workflows: all 5 drafts now carry accepted graphs
+  (Manual Trigger -> agent with `params:{agentId}` -> Result), learned from
+  official public listings + validator-guided probes. **Movement Learning &
+  Visualization was run end-to-end successfully and published (v0.1.0,
+  org-private).** The other four await a successful run before publishing.
+- Server-to-server tool auth: implemented app-side
+  (`PHYSIOMOTION_TOOL_API_KEY`, machine auth forbidden from progress tools);
+  bridge source at `rival-functions/physiomotion_tools.py`. Rival function
+  *creation* via MCP is blocked (multipart formData vs JSON transport —
+  evidence in `AGENTIC_UPGRADE_REPORT.md`); create via dashboard, then attach
+  with `{function_id, org_slug, func_slug}`.
+- Ritual schedules: still **not created** (owner cost/permission approval).

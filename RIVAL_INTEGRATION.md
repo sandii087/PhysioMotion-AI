@@ -66,3 +66,23 @@ Verified via the Rival Account MCP (read-only calls; no credential values expose
 - Deterministic specialist routing/tools now run app-side before any provider
   call (`lib/agents/`, `lib/tools/`); see `AGENTIC_UPGRADE_REPORT.md`. The
   signed-in Rival-selected chat path remains unverified.
+
+## Functional continuation (2026-12-21, second session)
+
+- A minimal A2A probe with the existing local runtime credential succeeded
+  (HTTP 200; recorded run `a2a/success`). Both saved user runtime keys were
+  granted A2A access to the orchestrator via
+  `POST /api/v1/rival-agents/:agentId/a2a/keys` (`manage:false`). Neither user
+  key's usage counter moved, so the working credential is a different
+  agent-bound key; the identity of the Vercel-held `RIVAL_API_KEY` remains
+  unconfirmed without reading the secret. Signed-in Rival-selected chat in
+  the deployed site is still the final end-to-end verification.
+- The Movement Learning workflow (Manual Trigger -> agent -> Result) was run
+  successfully end-to-end at $0 measured cost and published v0.1.0
+  (org-private). The other four workflow drafts have accepted graphs and
+  await a successful run before publishing.
+- One orchestrator chat validated delegation: 5 sub-agent tool calls
+  (anatomy/research/examination/study-planning visible), 0 tool errors.
+- App `/api/ai/chat` now falls back to Gemini streaming if Rival fails
+  (recorded in traces + `x-agent-fallback` header). Details:
+  `AGENTIC_UPGRADE_REPORT.md`.

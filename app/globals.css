@@ -5135,6 +5135,83 @@ p {
   text-align: right;
 }
 
+/* Agent activity panel (per-reply specialist/tool/source summary) */
+.agent-activity {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+  font-size: 11px;
+}
+
+.agent-activity-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.agent-activity-intent {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 650;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.agent-activity-tools,
+.agent-activity-sources {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  color: var(--ink-soft);
+}
+
+.agent-tool-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.agent-tool-chip.is-failed {
+  border-color: var(--warning);
+  color: var(--warning);
+}
+
+.agent-activity-foot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.agent-completion {
+  color: var(--muted);
+  font-weight: 650;
+}
+
+.agent-completion.is-done {
+  color: var(--teal);
+}
+
+.agent-warning {
+  color: var(--warning);
+  font-weight: 650;
+}
+
 /* ==========================================================================
    Progress
    ========================================================================== */

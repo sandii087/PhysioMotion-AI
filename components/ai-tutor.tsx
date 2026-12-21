@@ -1,7 +1,10 @@
 "use client";
 
 import {
+  Activity,
+  BookOpen,
   Bot,
+  Check,
   Eraser,
   ExternalLink,
   LoaderCircle,
@@ -11,6 +14,8 @@ import {
   Sparkles,
   Square,
   User,
+  Wrench,
+  X,
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -22,6 +27,7 @@ import {
   stripViewerCommands,
   type ViewerTool,
 } from "@/lib/anatomy-tools";
+import { decodeAgentActivity, type AgentActivity } from "@/lib/agents/activity";
 import type { AiProvider } from "@/lib/ai/validate";
 import { movements } from "@/lib/movements";
 
@@ -29,6 +35,7 @@ type UiMessage = {
   id: string;
   role: "user" | "assistant";
   content: string;
+  activity?: AgentActivity | null;
 };
 
 type RequestMessage = {
@@ -82,6 +89,60 @@ function createId() {
     return crypto.randomUUID();
   }
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+function AgentActivityPanel({ activity, pending }: { activity: AgentActivity; pending: boolean }) {
+  const evaluation = activity.evaluation;
+  const completionLabel = evaluation
+    ? evaluation.taskCompleted === null
+      ? activity.streamed
+        ? pending
+          ? "Answer streaming…"
+          : "Streamed answer"
+        : "Completed"
+      : evaluation.taskCompleted
+        ? "Task completed"
+        : "Task incomplete"
+    : "—";
+  return (
+    <div className="agent-activity" aria-label="Agent activity for this reply">
+      <div className="agent-activity-head">
+        <Activity size={12} aria-hidden="true" />
+        <span>
+          {activity.specialistName} · {activity.provider}
+          {activity.fallbackProvider ? ` · ${activity.fallbackProvider} fallback` : ""}
+        </span>
+        <span className="agent-activity-intent">{activity.intent.replaceAll("_", " ")}</span>
+      </div>
+      {activity.tools.length > 0 && (
+        <div className="agent-activity-tools" role="list" aria-label="Tool calls">
+          <Wrench size={11} aria-hidden="true" />
+          {activity.tools.map((tool, index) => (
+            <span key={`${tool.tool}-${index}`} className={`agent-tool-chip${tool.ok ? "" : " is-failed"}`} role="listitem">
+              {tool.ok ? <Check size={10} aria-hidden="true" /> : <X size={10} aria-hidden="true" />}
+              {tool.tool.replaceAll("_", " ")}
+            </span>
+          ))}
+        </div>
+      )}
+      {activity.sources.length > 0 && (
+        <div className="agent-activity-sources">
+          <BookOpen size={11} aria-hidden="true" />
+          <span>
+            Sources: {activity.sources.length} draft reference{activity.sources.length === 1 ? "" : "s"}
+            <span className="sr-only"> — {activity.sources.join("; ")}</span>
+          </span>
+        </div>
+      )}
+      <div className="agent-activity-foot">
+        <span className={`agent-completion${evaluation?.taskCompleted ? " is-done" : ""}`}>{completionLabel}</span>
+        {evaluation?.falseSuccessClaim && (
+          <span className="agent-warning">Unverified action claim in reply</span>
+        )}
+        {evaluation && evaluation.toolCorrectness === "tool_error" && <span className="agent-warning">A tool failed</span>}
+      </div>
+    </div>
+  );
 }
 
 export function AiTutor({
@@ -151,6 +212,13 @@ export function AiTutor({
     );
   }
 
+  function setAssistantActivity(id: string, activity: AgentActivity | null) {
+    if (!activity) return;
+    setMessages((current) =>
+      current.map((message) => (message.id === id ? { ...message, activity } : message)),
+    );
+  }
+
   async function requestResponse(requestMessages: RequestMessage[], assistantId: string) {
     setPending(true);
     setError(null);
@@ -199,6 +267,8 @@ export function AiTutor({
         setRetryMessages(requestMessages);
         return;
       }
+
+      setAssistantActivity(assistantId, decodeAgentActivity(response.headers.get("x-agent-activity")));
 
       if (!response.body) {
         updateStream(await response.text());
@@ -407,6 +477,9 @@ export function AiTutor({
                       </p>
                     ) : (
                       <p className="chat-text">{message.content}</p>
+                    )}
+                    {message.role === "assistant" && message.activity && (
+                      <AgentActivityPanel activity={message.activity} pending={pending} />
                     )}
                   </div>
                 </li>

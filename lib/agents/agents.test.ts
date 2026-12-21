@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 import { routeIntent } from "@/lib/agents/router";
 import { runSpecialistWorkflow } from "@/lib/agents/workflow";
 import { createTrace, evaluateTrace, finalizeTrace, redactText, toAgentLensExport } from "@/lib/agents/trace";
-import { executeToolRequest, parseToolsApiRequest } from "@/lib/agents/tools-api";
+import { decodeAgentActivity, encodeAgentActivity } from "@/lib/agents/activity";
+import { MACHINE_AUTH_FORBIDDEN_TOOLS, executeToolRequest, isValidToolApiKey, parseToolsApiRequest } from "@/lib/agents/tools-api";
+import { parseViewerTool } from "@/lib/anatomy-tools";
 import { findKnowledgeDuplicate, retrieveKnowledge, validateKnowledgeCandidate, KNOWLEDGE_STATS } from "@/lib/knowledge/retrieve";
-import { compareMovementsTool, viewerToolsForMovement } from "@/lib/tools/catalog";
+import { compareMovementsTool, getMovementTool, listAnimationsTool, viewerToolsForMovement } from "@/lib/tools/catalog";
 
 describe("agent router", () => {
   it("routes quiz intent to examination specialist", () => {
@@ -130,5 +132,75 @@ describe("traces", () => {
     const exported = toAgentLensExport(trace);
     expect(exported.schema).toBe("agentlens.trace/v1");
     expect(exported.trace_id).toBe(trace.traceId);
+  });
+});
+
+describe("server-to-server tool key", () => {
+  it("accepts only the exact configured key", () => {
+    expect(isValidToolApiKey("s3cretbridge", "s3cretbridge")).toBe(true);
+    expect(isValidToolApiKey("wrong", "s3cretbridge")).toBe(false);
+    expect(isValidToolApiKey("", "s3cretbridge")).toBe(false);
+    expect(isValidToolApiKey("s3cretbridge", "")).toBe(false);
+    expect(isValidToolApiKey(null, "s3cretbridge")).toBe(false);
+    expect(isValidToolApiKey("s3cretbridge", undefined)).toBe(false);
+  });
+
+  it("never allows machine auth to read student progress", () => {
+    expect(MACHINE_AUTH_FORBIDDEN_TOOLS.has("get_student_progress")).toBe(true);
+    expect(MACHINE_AUTH_FORBIDDEN_TOOLS.has("search_movements")).toBe(false);
+  });
+});
+
+describe("agent activity header payload", () => {
+  it("round-trips specialist, tools, sources and evaluation (incl. unicode)", () => {
+    const activity = {
+      specialistId: "examination-revision",
+      specialistName: "Examination & Revision — draft",
+      intent: "quiz",
+      provider: "rival",
+      fallbackProvider: null,
+      streamed: false,
+      tools: [{ tool: "generate_quiz", ok: true }],
+      sources: ["Z-Anatomy / BodyParts3D (CC BY-SA 4.0)"],
+      evaluation: { taskCompleted: true, sourceAccuracy: "not_applicable", toolCorrectness: "correct", falseSuccessClaim: false },
+    };
+    const decoded = decodeAgentActivity(encodeAgentActivity(activity));
+    expect(decoded).toEqual(activity);
+    expect(decodeAgentActivity("not-base64-json")).toBeNull();
+    expect(decodeAgentActivity(null)).toBeNull();
+  });
+});
+
+describe("complete student learning journey (deterministic, app-side)", () => {
+  it("visualize -> retrieve -> validated viewer action -> quiz, all draft-labelled", () => {
+    // Step 1: visualization specialist + knowledge retrieval + viewer tool.
+    const show = runSpecialistWorkflow({ latestUserMessage: "Show me shoulder abduction in 3D" });
+    expect(show.specialistId).toBe("movement-visualization");
+    expect(show.toolResults.every((row) => row.ok)).toBe(true);
+    expect(show.sources.length).toBeGreaterThan(0);
+    const viewerTools = viewerToolsForMovement("shoulder-abduction", true);
+    expect(viewerTools).toHaveLength(1);
+    expect(parseViewerTool(viewerTools[0]).ok).toBe(true);
+
+    // Step 2: examination specialist generates a grounded draft quiz.
+    const quiz = runSpecialistWorkflow({ latestUserMessage: "Quiz me on shoulder abduction" });
+    expect(quiz.specialistId).toBe("examination-revision");
+    expect(quiz.toolResults[0]?.ok).toBe(true);
+    expect(quiz.promptSection).toContain("generate_quiz");
+    expect(quiz.promptSection.toLowerCase()).toContain("draft");
+    expect(quiz.sources.length).toBeGreaterThan(0);
+  });
+
+  it("serves the newly sourced movements through catalog tools", () => {
+    expect(getMovementTool({ slug: "shoulder-extension" }).ok).toBe(true);
+    expect(getMovementTool({ slug: "elbow-extension" }).ok).toBe(true);
+    const animations = listAnimationsTool({});
+    expect(animations.ok).toBe(true);
+    if (animations.ok) {
+      const slugs = animations.data.animations.map((a) => a.slug);
+      expect(slugs).toContain("shoulder-extension");
+      expect(slugs).toContain("toe-flexion");
+      expect(animations.data.totalMovements).toBe(51);
+    }
   });
 });

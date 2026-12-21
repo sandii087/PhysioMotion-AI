@@ -29,6 +29,8 @@ export type WorkflowExecution = {
   promptSection: string;
   /** Raw structured results (bounded) for trace/API use. */
   structuredResults: unknown[];
+  /** Short attributed source labels (tool sources + retrieved docs), capped. */
+  sources: string[];
 };
 
 function summarize(result: AnyToolResult<unknown>): string {
@@ -145,11 +147,21 @@ export function runSpecialistWorkflow(input: {
     .filter(Boolean)
     .join("\n\n");
 
+  const sourceLabels = [
+    ...results.filter((r) => r.ok).flatMap((r) => r.sources),
+    ...hits.map((hit) => hit.sourceLabel),
+  ]
+    .map((label) => label.replace(/\s+/g, " ").trim().slice(0, 140))
+    .filter(Boolean)
+    .filter((label, index, all) => all.indexOf(label) === index)
+    .slice(0, 5);
+
   return {
     routing,
     specialistId: routing.specialistId,
     toolResults: results.map((result) => ({ tool: result.tool, ok: result.ok, summary: summarize(result) })),
     promptSection,
     structuredResults: results.filter((r) => r.ok).map((r) => r.data),
+    sources: sourceLabels,
   };
 }

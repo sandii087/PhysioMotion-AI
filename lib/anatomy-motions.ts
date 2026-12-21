@@ -37,7 +37,19 @@ export type MotionKind =
   | "scapular-depression"
   | "scapular-protraction"
   | "scapular-retraction"
-  | "mandibular-depression";
+  | "mandibular-depression"
+  | "shoulder-extension"
+  | "elbow-extension"
+  | "trunk-rotation"
+  | "finger-abduction"
+  | "finger-adduction"
+  | "thumb-flexion"
+  | "thumb-extension"
+  | "thumb-adduction"
+  | "toe-flexion"
+  | "toe-extension"
+  | "scapular-upward-rotation"
+  | "scapular-downward-rotation";
 
 export type MotionCameraView = "front" | "posterior" | "side" | "threeQuarter";
 
@@ -990,6 +1002,245 @@ export const anatomyMotions: Record<MotionKind, AnatomyMotion> = {
     draftRangeLabel: "Draft visual arc ≈ 15° (not a measured norm)",
     limitation: "Simplified hinge rotation only; TMJ translation/condylar motion not modeled.",
     compare: { opposingSlug: "mandibular-depression", opposingName: "Mouth closing", label: "Close", mode: "reverse", description: "Reverse-phase return (draft)." },
+  },  "shoulder-extension": {
+    kind: "shoulder-extension",
+    slug: "shoulder-extension",
+    label: "Arm moves backward",
+    shortLabel: "Shoulder extension",
+    description: "The arm moves backward at the shoulder from the anatomical position (draft).",
+    movementNote: "Draft simplified shoulder segment rotation; scapulothoracic contribution not modeled.",
+    preferredView: "side",
+    activeJoint: "shoulder",
+    jointLabel: "Right shoulder (draft)",
+    plane: "Sagittal plane",
+    axis: "Mediolateral axis",
+    primaryMuscles: ["latissimus-dorsi"],
+    highlightStructureIds: [rightMuscle("latissimus-dorsi")],
+    startLabel: "Arm at side",
+    endLabel: "Arm extended backward",
+    draftRangeLabel: "Draft visual arc ≈ 40 (not a measured norm)",
+    limitation: "Simplified single-segment arc; scapular rhythm and soft-tissue motion not modeled.",
+    compare: { opposingSlug: "shoulder-flexion", opposingName: "Shoulder flexion", label: "Flexion", mode: "reverse", description: "Opposing motion shown as reverse arc (draft)." },
+  },
+  "elbow-extension": {
+    kind: "elbow-extension",
+    slug: "elbow-extension",
+    label: "Elbow straightens",
+    shortLabel: "Elbow extension",
+    description: "The elbow straightens from a flexed position (draft).",
+    movementNote: "Draft simplified elbow hinge rotation; forearm rotation fixed in this illustration.",
+    preferredView: "side",
+    activeJoint: "elbow",
+    jointLabel: "Right elbow (draft)",
+    plane: "Sagittal plane",
+    axis: "Mediolateral axis",
+    primaryMuscles: ["triceps-brachii"],
+    highlightStructureIds: [rightMuscle("triceps-brachii")],
+    startLabel: "Elbow flexed",
+    endLabel: "Elbow extended",
+    draftRangeLabel: "Draft visual arc ≈ 120 (not a measured norm)",
+    limitation: "Simplified hinge segment only; carrying angle and forearm rotation not modeled.",
+    compare: { opposingSlug: "elbow-flexion", opposingName: "Elbow flexion", label: "Flexion", mode: "reverse", description: "Opposing motion shown as reverse arc (draft)." },
+  },
+  "trunk-rotation": {
+    kind: "trunk-rotation",
+    slug: "trunk-rotation",
+    label: "Trunk turns",
+    shortLabel: "Trunk rotation",
+    description: "The trunk turns around a vertical axis (draft).",
+    movementNote: "Draft simplified spine segment rotation; individual vertebral motion not modeled.",
+    preferredView: "threeQuarter",
+    activeJoint: "spine",
+    jointLabel: "Spine (draft)",
+    plane: "Transverse plane",
+    axis: "Vertical axis",
+    primaryMuscles: ["external-oblique"],
+    highlightStructureIds: [rightMuscle("external-oblique")],
+    startLabel: "Trunk facing forward",
+    endLabel: "Trunk rotated",
+    draftRangeLabel: "Draft visual arc ≈ 30 (not a measured norm)",
+    limitation: "Pelvis held fixed in this draft; coupled spinal motion not modeled.",
+    compare: { opposingSlug: "trunk-rotation", opposingName: "Trunk rotation (return)", label: "Return", mode: "reverse", description: "Opposing motion shown as reverse arc (draft)." },
+  },
+  "finger-abduction": {
+    kind: "finger-abduction",
+    slug: "finger-abduction",
+    label: "Fingers spread",
+    shortLabel: "Finger abduction",
+    description: "The fingers spread apart at the knuckle joints (draft grouped motion).",
+    movementNote: "Draft simplified grouped finger segment spread cue; individual MCP joints not modeled.",
+    preferredView: "front",
+    activeJoint: "wrist",
+    jointLabel: "Right hand/fingers (draft)",
+    plane: "Frontal plane",
+    axis: "Anteroposterior axis",
+    primaryMuscles: ["pronator-teres"],
+    highlightStructureIds: [rightMuscle("pronator-teres")],
+    startLabel: "Fingers together",
+    endLabel: "Fingers spread",
+    draftRangeLabel: "Draft visual arc ≈ 15 (not a measured norm)",
+    limitation: "Grouped segment cue only; intrinsic hand muscles are not in the curated atlas.",
+    compare: { opposingSlug: "finger-adduction", opposingName: "Finger adduction", label: "Adduction", mode: "reverse", description: "Opposing motion shown as reverse arc (draft)." },
+  },
+  "finger-adduction": {
+    kind: "finger-adduction",
+    slug: "finger-adduction",
+    label: "Fingers come together",
+    shortLabel: "Finger adduction",
+    description: "The fingers come back together at the knuckle joints (draft grouped motion).",
+    movementNote: "Draft simplified grouped finger segment cue; individual MCP joints not modeled.",
+    preferredView: "front",
+    activeJoint: "wrist",
+    jointLabel: "Right hand/fingers (draft)",
+    plane: "Frontal plane",
+    axis: "Anteroposterior axis",
+    primaryMuscles: ["supinator"],
+    highlightStructureIds: [rightMuscle("supinator")],
+    startLabel: "Fingers spread",
+    endLabel: "Fingers together",
+    draftRangeLabel: "Draft visual arc ≈ 15 (not a measured norm)",
+    limitation: "Grouped segment cue only; intrinsic hand muscles are not in the curated atlas.",
+    compare: { opposingSlug: "finger-abduction", opposingName: "Finger abduction", label: "Abduction", mode: "reverse", description: "Opposing motion shown as reverse arc (draft)." },
+  },
+  "thumb-flexion": {
+    kind: "thumb-flexion",
+    slug: "thumb-flexion",
+    label: "Thumb bends",
+    shortLabel: "Thumb flexion",
+    description: "The thumb bends toward the palm (draft approximation).",
+    movementNote: "Draft approximation using hand/finger segment; thumb joints not modeled separately.",
+    preferredView: "side",
+    activeJoint: "wrist",
+    jointLabel: "Right thumb/hand (draft approximation)",
+    plane: "Sagittal plane relative to thumb (approx.)",
+    axis: "Mediolateral axis (approx.)",
+    primaryMuscles: ["pronator-teres"],
+    highlightStructureIds: [rightMuscle("pronator-teres")],
+    startLabel: "Thumb neutral",
+    endLabel: "Thumb flexed",
+    draftRangeLabel: "Draft visual arc ≈ 25 (not a measured norm)",
+    limitation: "Thumb-specific CMC/MCP joints not modeled; coarse hand-segment approximation.",
+    compare: { opposingSlug: "thumb-extension", opposingName: "Thumb extension", label: "Extension", mode: "reverse", description: "Opposing motion shown as reverse arc (draft)." },
+  },
+  "thumb-extension": {
+    kind: "thumb-extension",
+    slug: "thumb-extension",
+    label: "Thumb straightens",
+    shortLabel: "Thumb extension",
+    description: "The thumb straightens from a flexed position (draft approximation).",
+    movementNote: "Draft approximation using hand/finger segment; thumb joints not modeled separately.",
+    preferredView: "side",
+    activeJoint: "wrist",
+    jointLabel: "Right thumb/hand (draft approximation)",
+    plane: "Sagittal plane relative to thumb (approx.)",
+    axis: "Mediolateral axis (approx.)",
+    primaryMuscles: ["supinator"],
+    highlightStructureIds: [rightMuscle("supinator")],
+    startLabel: "Thumb flexed",
+    endLabel: "Thumb extended",
+    draftRangeLabel: "Draft visual arc ≈ 25 (not a measured norm)",
+    limitation: "Thumb-specific CMC/MCP joints not modeled; coarse hand-segment approximation.",
+    compare: { opposingSlug: "thumb-flexion", opposingName: "Thumb flexion", label: "Flexion", mode: "reverse", description: "Opposing motion shown as reverse arc (draft)." },
+  },
+  "thumb-adduction": {
+    kind: "thumb-adduction",
+    slug: "thumb-adduction",
+    label: "Thumb moves toward palm",
+    shortLabel: "Thumb adduction",
+    description: "The thumb moves toward the index-finger side of the palm (draft approximation).",
+    movementNote: "Draft approximation using hand/finger segment; thumb joints not modeled separately.",
+    preferredView: "front",
+    activeJoint: "wrist",
+    jointLabel: "Right thumb/hand (draft approximation)",
+    plane: "Frontal plane relative to thumb (approx.)",
+    axis: "Anteroposterior axis (approx.)",
+    primaryMuscles: ["pronator-teres"],
+    highlightStructureIds: [rightMuscle("pronator-teres")],
+    startLabel: "Thumb abducted",
+    endLabel: "Thumb adducted",
+    draftRangeLabel: "Draft visual arc ≈ 15 (not a measured norm)",
+    limitation: "Thumb-specific joints not modeled; coarse hand-segment approximation.",
+    compare: { opposingSlug: "thumb-abduction", opposingName: "Thumb abduction", label: "Abduction", mode: "reverse", description: "Opposing motion shown as reverse arc (draft)." },
+  },
+  "toe-flexion": {
+    kind: "toe-flexion",
+    slug: "toe-flexion",
+    label: "Toes bend down",
+    shortLabel: "Toe flexion",
+    description: "The toes bend downward at the toe joints (draft approximation).",
+    movementNote: "Draft approximation using the ankle/foot segment; individual toe joints not modeled.",
+    preferredView: "side",
+    activeJoint: "ankle",
+    jointLabel: "Right foot/toes (draft approximation)",
+    plane: "Sagittal plane",
+    axis: "Mediolateral axis",
+    primaryMuscles: ["gastrocnemius"],
+    highlightStructureIds: [rightMuscle("gastrocnemius")],
+    startLabel: "Toes neutral",
+    endLabel: "Toes flexed",
+    draftRangeLabel: "Draft visual arc ≈ 20 (not a measured norm)",
+    limitation: "Toe segments are not individually rigged; shown as a small foot-segment cue.",
+    compare: { opposingSlug: "toe-extension", opposingName: "Toe extension", label: "Extension", mode: "reverse", description: "Opposing motion shown as reverse arc (draft)." },
+  },
+  "toe-extension": {
+    kind: "toe-extension",
+    slug: "toe-extension",
+    label: "Toes bend up",
+    shortLabel: "Toe extension",
+    description: "The toes straighten upward at the toe joints (draft approximation).",
+    movementNote: "Draft approximation using the ankle/foot segment; individual toe joints not modeled.",
+    preferredView: "side",
+    activeJoint: "ankle",
+    jointLabel: "Right foot/toes (draft approximation)",
+    plane: "Sagittal plane",
+    axis: "Mediolateral axis",
+    primaryMuscles: ["tibialis-anterior"],
+    highlightStructureIds: [rightMuscle("tibialis-anterior")],
+    startLabel: "Toes neutral",
+    endLabel: "Toes extended",
+    draftRangeLabel: "Draft visual arc ≈ 20 (not a measured norm)",
+    limitation: "Toe segments are not individually rigged; shown as a small foot-segment cue.",
+    compare: { opposingSlug: "toe-flexion", opposingName: "Toe flexion", label: "Flexion", mode: "reverse", description: "Opposing motion shown as reverse arc (draft)." },
+  },
+  "scapular-upward-rotation": {
+    kind: "scapular-upward-rotation",
+    slug: "scapular-upward-rotation",
+    label: "Shoulder blade rotates up",
+    shortLabel: "Scapular upward rotation",
+    description: "The scapula rotates so its lower angle moves laterally and upward (draft).",
+    movementNote: "Draft simplified scapula segment rotation cue; scapulothoracic motion is complex.",
+    preferredView: "posterior",
+    activeJoint: "shoulder",
+    jointLabel: "Right scapula (draft)",
+    plane: "Frontal plane (approx.)",
+    axis: "Anteroposterior axis (approx.)",
+    primaryMuscles: ["serratus-anterior"],
+    highlightStructureIds: [rightMuscle("serratus-anterior")],
+    startLabel: "Neutral scapula",
+    endLabel: "Upward rotation",
+    draftRangeLabel: "Draft visual arc ≈ 20 (not a measured norm)",
+    limitation: "Scapulothoracic glide approximated with simple segment motion; not anatomically complete.",
+    compare: { opposingSlug: "scapular-downward-rotation", opposingName: "Scapular downward rotation", label: "Downward rotation", mode: "reverse", description: "Opposing motion shown as reverse arc (draft)." },
+  },
+  "scapular-downward-rotation": {
+    kind: "scapular-downward-rotation",
+    slug: "scapular-downward-rotation",
+    label: "Shoulder blade rotates down",
+    shortLabel: "Scapular downward rotation",
+    description: "The scapula rotates so its lower angle moves medially and downward (draft).",
+    movementNote: "Draft simplified scapula segment rotation cue; scapulothoracic motion is complex.",
+    preferredView: "posterior",
+    activeJoint: "shoulder",
+    jointLabel: "Right scapula (draft)",
+    plane: "Frontal plane (approx.)",
+    axis: "Anteroposterior axis (approx.)",
+    primaryMuscles: ["rhomboid-major"],
+    highlightStructureIds: [rightMuscle("rhomboid-major")],
+    startLabel: "Neutral scapula",
+    endLabel: "Downward rotation",
+    draftRangeLabel: "Draft visual arc ≈ 15 (not a measured norm)",
+    limitation: "Scapulothoracic glide approximated with simple segment motion; not anatomically complete.",
+    compare: { opposingSlug: "scapular-upward-rotation", opposingName: "Scapular upward rotation", label: "Upward rotation", mode: "reverse", description: "Opposing motion shown as reverse arc (draft)." },
   },
 };
 
@@ -1152,6 +1403,46 @@ export function poseForMotion(kind: MotionKind, rawProgress: number): RigPose {
       break;
     case "scapular-retraction":
       pose.scapula = [0, -p * 0.18, 0];
+      break;
+    case "shoulder-extension":
+      pose.shoulder = [p * 0.65, 0, 0];
+      break;
+    case "elbow-extension":
+      pose.shoulder = [-0.12, 0, 0];
+      pose.elbow = [-(1 - p) * 2.0, 0, 0];
+      break;
+    case "trunk-rotation":
+      pose.spine = [0, p * 0.5, 0];
+      break;
+    case "finger-abduction":
+      pose.fingers = [0, 0, -p * 0.2];
+      break;
+    case "finger-adduction":
+      pose.fingers = [0, 0, (1 - p) * 0.2];
+      break;
+    case "thumb-flexion":
+      pose.hand = [-p * 0.25, 0, 0];
+      pose.fingers = [-p * 0.3, 0, 0];
+      break;
+    case "thumb-extension":
+      pose.hand = [(1 - p) * 0.2, 0, 0];
+      pose.fingers = [(1 - p) * 0.3, 0, 0];
+      break;
+    case "thumb-adduction":
+      pose.hand = [0, 0, p * 0.15];
+      pose.fingers = [0, 0, p * 0.1];
+      break;
+    case "toe-flexion":
+      pose.ankle = [p * 0.15, 0, 0];
+      break;
+    case "toe-extension":
+      pose.ankle = [-p * 0.12, 0, 0];
+      break;
+    case "scapular-upward-rotation":
+      pose.scapula = [p * 0.1, 0, p * 0.18];
+      break;
+    case "scapular-downward-rotation":
+      pose.scapula = [-p * 0.08, 0, -p * 0.15];
       break;
     case "mandibular-depression":
       pose.jaw = [p * 0.28, 0, 0];

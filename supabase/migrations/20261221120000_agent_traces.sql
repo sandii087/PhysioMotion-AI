@@ -1,9 +1,12 @@
--- Structured agent execution traces (Phase 7).
--- LOCAL FILE ONLY in this change: do not apply to hosted without reconciling
--- hosted migration history and explicit approval (per AGENTS.md).
--- Inserts are service-role only; authenticated users may read only rows whose
--- user_id_hash matches their own hashed id. Raw user ids and secrets are
--- never stored: user_id_hash is a truncated SHA-256 hex digest.
+-- Structured agent execution traces (Phase 7). Reviewed 2026-12-21.
+-- LOCAL FILE ONLY: do not apply to hosted without reconciling hosted
+-- migration history and explicit approval (per AGENTS.md). Hosted check on
+-- 2026-12-21 confirmed this table does not exist yet (32 public tables).
+-- Access is service-role only (no anon/authenticated grants, no policies);
+-- RLS stays enabled so anon/authenticated access is denied by default
+-- (expect the same informational "RLS enabled, no policy" advisor note as
+-- public.webhook_events). Raw user ids and secrets are never stored:
+-- user_id_hash is a truncated SHA-256 hex digest computed in app code.
 
 create table if not exists public.agent_traces (
   id bigint generated always as identity primary key,
@@ -24,6 +27,9 @@ create table if not exists public.agent_traces (
 
 create index if not exists agent_traces_user_created_idx
   on public.agent_traces (user_id_hash, created_at desc);
+
+create index if not exists agent_traces_created_idx
+  on public.agent_traces (created_at desc);
 
 alter table public.agent_traces enable row level security;
 

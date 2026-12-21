@@ -12,8 +12,8 @@ import { movements } from "./movements";
 
 describe("draft anatomical motion definitions", () => {
   it("maps every animated movement term to a movement-specific draft illustration", () => {
-    expect(movements.length).toBe(39);
-    expect(anatomyMotionList.length).toBe(39);
+    expect(movements.length).toBe(51);
+    expect(anatomyMotionList.length).toBe(51);
     const animated = movements.filter((movement) => movement.animationStatus === "anatomical-draft");
     expect(animated.length).toBe(anatomyMotionList.length);
     for (const movement of animated) {

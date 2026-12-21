@@ -347,3 +347,141 @@ as before.
    with a single least-privilege A2A runtime key bound to the orchestrator,
    and record which credential Vercel holds (name/suffix only, never the secret).
 9. Shared (non-in-memory) rate limiting before broader traffic.
+
+## Continuation — functional Rival agents/workflows (2026-12-21, second session)
+
+### Authenticated Rival runtime — verified working (with one identity caveat)
+
+- With owner approval (estimated cost reported first: < $0.0001 total based on
+  measured per-run deductions; actual measured balance change: **$0.00** —
+  balance remained $0.9999918937 after all runs), a minimal A2A `message/send`
+  probe ("Reply with the single word READY") using the existing local runtime
+  credential returned **HTTP 200**, and `list_agent_runs` shows the new run:
+  `trigger_kind: "a2a"`, `status: "success"`, 1,462 ms, 48 billable tokens.
+- Both saved user runtime keys (`PhysioMotion-AI-Runtime`,
+  `PhysioMotion-AI-Runtime-v2`) were granted A2A access to the orchestrator via
+  the official `POST /api/v1/rival-agents/:agentId/a2a/keys`
+  (`{api_key_id, manage:false}`) — response: "API key granted A2A access to
+  this agent" for both.
+- Caveat recorded honestly: after the successful probe, both user keys still
+  show `usage_count: 0`. The credential that works (held in local `.env.local`)
+  is therefore a different/agent-bound key than the two listed `kind: "user"`
+  keys, and the identity of the credential configured in Vercel
+  (`RIVAL_API_KEY`) cannot be confirmed without reading the secret (not done).
+  A signed-in Rival-selected chat in the deployed site remains the final
+  end-to-end proof and is still outstanding.
+
+### Executable workflow graphs — 1 published, 4 graph-ready
+
+Graph schema was learned from the official API itself: public workflow
+listings exposed node types (`trigger.manual`, `agent`, `output.result`, …)
+and error-guided probes found the agent binding (`params: {agentId}` —
+validator message: 'agent "PhysioMotion Agent" needs either a saved agent to
+run or a name of its own').
+
+- All 5 draft workflows now carry the accepted graph
+  Manual Trigger → PhysioMotion Agent (`params.agentId` = orchestrator) →
+  Result. PUT responses: HTTP 200 for all five.
+- Publishing initially failed with `Please provide valid listing details`,
+  then (with listing body) with the platform rule: *"run this workflow
+  end-to-end before publishing it"*. The Movement Learning workflow was run
+  (**succeeded**, run `7a3e465e-9e46-46af-83b8-223ef47bd0b8`, `total_cost: 0`)
+  and then **published**: version `0.1.0`, visibility `org` (owner's
+  organization only, not public), `validation_state: "passed"`, price 0.
+- The other four workflows have accepted graphs but no successful run yet, so
+  they remain unpublished drafts. Running each is a separate billable action;
+  measured cost of the approved runs was $0.00, but no further runs were
+  executed beyond the approved three in this session.
+
+### Specialist delegation — validated
+
+One tiny orchestrator chat ("Quiz me with ONE very short multiple-choice
+question about shoulder abduction") returned a correct-format MCQ
+(supraspinatus as options). The run record proves real delegation:
+`tool_call_count: 5`, `tool_names` includes
+`subagent_..._physiomotion_anatomy_and_biomechanics_specialist`,
+`..._educational_research_specialist`,
+`..._examination_and_revision_specialist`, `..._study_planning_specialist`
+(and one more, truncated in the listing), 0 tool errors, 24.6 s duration.
+The workflow run's agent step also contains `steps` with `kind: "sub_agent"`.
+
+### Server-to-server tool attachment — app side ready, Rival side blocked with evidence
+
+- Implemented: `POST /api/ai/tools` now also accepts a server-to-server key
+  (`x-physiomotion-tool-key` vs server-only `PHYSIOMOTION_TOOL_API_KEY`,
+  constant-time compare in `lib/agents/tools-api.ts`). Machine auth is
+  forbidden from `get_student_progress` (403). Verified locally against a
+  started server: no auth → 401, wrong key → 401, valid key catalog tool →
+  200, valid key progress tool → 403.
+- Rival function bridge source committed at
+  `rival-functions/physiomotion_tools.py` (reads base URL + key from function
+  env vars; allowlisted tools only; never leaks credential details).
+- **Blocker (evidence):** creating the Rival function via the Account MCP
+  fails because `POST /api/v1/functions` expects multipart formData and the
+  MCP transport sends JSON — three body-shape attempts (flat fields,
+  `data` JSON-string, query params, array IDs) all returned
+  `400 Missing fields: function_name, short_description, category_ids, sector_ids`.
+  Direct REST calls with the builder key were rejected (401 on
+  `cortexone-api.rival.io/api/v1/functions/categories`); the MCP proxy at
+  `/api/v1/account/mcp` is the sanctioned path. Workaround available to the
+  owner: create the function in the Rival dashboard uploading
+  `physiomotion_tools.py`, set its env vars, publish, then attach with
+  `POST /api/v1/rival-agents/:agentId/functions`
+  `{function_id, org_slug, func_slug}` (contract discovered by probe) and set
+  sub-agent tool env keys via the documented env-keys endpoint. No Rival
+  function was attached in this session; the orchestrator's function list is
+  still empty, and no unrelated (Sandy) function was touched.
+
+### agent_traces migration review (hosted still not applied)
+
+- Hosted check (Supabase MCP, read-only): `agent_traces` **absent** (32 public
+  tables) — unchanged from the prior session; no hosted writes were made.
+- Review fixes applied to the local file: corrected the stale header comment
+  (it claimed an authenticated read policy that does not exist; actual policy
+  is service-role-only, matching `ai_usage_events`), and added a
+  `created_at` index for retention cleanup. RLS remains enabled with no
+  policies (service-role bypasses RLS); the informational advisor note
+  ("RLS enabled, no policy", same as `webhook_events`) is expected and
+  acceptable. Provider check constraint matches app values; hashed user id
+  only. PGlite validation passes (6 migrations, 33 RLS tables).
+- Compatibility note: hosted migration versions differ from local filenames;
+  reconcile before any `supabase db push`. Recommended path remains owner-
+  approved application via Supabase CLI/dashboard SQL.
+
+### Agent activity panel + Gemini fallback (deployed site)
+
+- New `x-agent-activity` response header (base64url JSON, no secrets/ids)
+  carries specialist, intent, provider/fallback, tool names with ok flags,
+  attributed source labels, and evaluation flags. The tutor UI renders a
+  per-reply **Agent activity panel** (liquid-glass) showing the selected
+  specialist, tool chips (✓/✗), source count, and task-completion status
+  (including an "unverified action claim" warning when evaluation flags one).
+- **Gemini fallback preserved and strengthened:** if a Rival-selected chat
+  fails at the provider (and the client has not aborted) and Gemini is
+  configured, the route now streams the Gemini answer instead of erroring,
+  records `gemini_fallback_after_rival_error` in the trace, and surfaces
+  `x-agent-fallback: gemini` + panel badge. Gemini-default behavior is
+  otherwise unchanged.
+
+### Student learning journey — tested
+
+Deterministic app-side journey test (`lib/agents/agents.test.ts`): visualization
+specialist routes and runs tools → attributed sources present → allowlisted
+viewer command parses (`parseViewerTool` ok) → examination specialist generates
+a draft-labelled quiz. Full suite: 126 tests pass. The Rival-side equivalents
+were validated live (above) within the approved runs. A signed-in browser
+journey in the deployed site (Rival provider selected) remains unverified for
+lack of a confirmed test account session in this environment.
+
+### Movement library expansion
+
++12 sourced draft movements (43 pipeline records; **51 total** with the 8 core):
+shoulder-extension, elbow-extension, trunk-rotation, finger-abduction,
+finger-adduction, thumb-flexion, thumb-extension, thumb-adduction, toe-flexion,
+toe-extension, scapular-upward-rotation, scapular-downward-rotation. Each is
+sourced from the Wikipedia movement list already used by the pipeline
+(CC BY-SA 4.0; shoulder-extension muscles from that page's shoulder table),
+labelled draft, with a draft rigid-segment motion following the existing
+pattern (curated highlights, "not a measured norm" arc labels, limitations).
+Preview-coverage and motion tests updated to 51 and passing. Goal of 200
+remains future work; every added record is traceable to the named source page.

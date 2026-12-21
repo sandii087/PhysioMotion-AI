@@ -17,7 +17,24 @@ import {
   type LearningEventRow,
   type ToolName,
 } from "@/lib/tools/catalog";
+import { createHash, timingSafeEqual } from "node:crypto";
 import type { StructureType } from "@/lib/anatomy";
+
+/**
+ * Constant-time comparison for the server-to-server tool key
+ * (`PHYSIOMOTION_TOOL_API_KEY`, sent as `x-physiomotion-tool-key` by the
+ * Rival function bridge). Hashing first keeps lengths equal for
+ * timingSafeEqual. Empty/missing values never match.
+ */
+export function isValidToolApiKey(provided: string | null | undefined, expected: string | null | undefined): boolean {
+  if (!provided || !expected) return false;
+  const a = createHash("sha256").update(provided).digest();
+  const b = createHash("sha256").update(expected).digest();
+  return timingSafeEqual(a, b);
+}
+
+/** Tools machine (server-to-server) auth may never call: student-scoped data. */
+export const MACHINE_AUTH_FORBIDDEN_TOOLS: ReadonlySet<ToolName> = new Set(["get_student_progress"]);
 
 export type ToolsApiRequest = { tool: ToolName; input: Record<string, unknown> };
 export type ParseToolsResult = { ok: true; value: ToolsApiRequest } | { ok: false; error: string };

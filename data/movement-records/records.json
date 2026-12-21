@@ -625,5 +625,238 @@
       "license": "CC BY 4.0",
       "note": "Unreviewed draft. General anatomy reference; not a clinical ROM or treatment source."
     }
+  },
+  {
+    "slug": "shoulder-extension",
+    "name": "Shoulder Extension",
+    "region": "Shoulder",
+    "shortDescription": "Moving the arm backward at the shoulder from the anatomical position.",
+    "contentStatus": "draft",
+    "animationStatus": "unreviewed",
+    "plane": "Sagittal plane",
+    "axis": "Mediolateral axis",
+    "primaryMuscles": [
+      "Posterior deltoid",
+      "Latissimus dorsi",
+      "Teres major"
+    ],
+    "source": {
+      "title": "List of movements of the human body - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_movements_of_the_human_body",
+      "license": "CC BY-SA 4.0",
+      "note": "Shoulder extension muscles are listed in the shoulder table on the source page (posterior deltoid, latissimus dorsi, teres major). Unreviewed draft added 2026-12-21. Basic movement definition only, from the movement list on this page; not a clinical ROM or treatment source."
+    }
+  },
+  {
+    "slug": "elbow-extension",
+    "name": "Elbow Extension",
+    "region": "Elbow",
+    "shortDescription": "Straightening the elbow from a flexed position.",
+    "contentStatus": "draft",
+    "animationStatus": "unreviewed",
+    "plane": "Sagittal plane",
+    "axis": "Mediolateral axis",
+    "primaryMuscles": [
+      "Triceps brachii"
+    ],
+    "source": {
+      "title": "List of movements of the human body - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_movements_of_the_human_body",
+      "license": "CC BY-SA 4.0",
+      "note": "Unreviewed draft added 2026-12-21. Basic movement definition only, from the movement list on this page; not a clinical ROM or treatment source."
+    }
+  },
+  {
+    "slug": "trunk-rotation",
+    "name": "Trunk Rotation",
+    "region": "Spine",
+    "shortDescription": "Turning the trunk around a vertical axis.",
+    "contentStatus": "draft",
+    "animationStatus": "unreviewed",
+    "plane": "Transverse plane",
+    "axis": "Vertical (longitudinal) axis",
+    "primaryMuscles": [
+      "External oblique",
+      "Rectus abdominis"
+    ],
+    "source": {
+      "title": "List of movements of the human body - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_movements_of_the_human_body",
+      "license": "CC BY-SA 4.0",
+      "note": "Unreviewed draft added 2026-12-21. Basic movement definition only, from the movement list on this page; not a clinical ROM or treatment source."
+    }
+  },
+  {
+    "slug": "finger-abduction",
+    "name": "Finger Abduction",
+    "region": "Hand",
+    "shortDescription": "Spreading the fingers apart at the knuckle joints.",
+    "contentStatus": "draft",
+    "animationStatus": "unreviewed",
+    "plane": "Frontal plane",
+    "axis": "Anteroposterior axis",
+    "primaryMuscles": [
+      "Dorsal interossei"
+    ],
+    "source": {
+      "title": "List of movements of the human body - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_movements_of_the_human_body",
+      "license": "CC BY-SA 4.0",
+      "note": "Unreviewed draft added 2026-12-21. Basic movement definition only, from the movement list on this page; not a clinical ROM or treatment source."
+    }
+  },
+  {
+    "slug": "finger-adduction",
+    "name": "Finger Adduction",
+    "region": "Hand",
+    "shortDescription": "Bringing the fingers back together at the knuckle joints.",
+    "contentStatus": "draft",
+    "animationStatus": "unreviewed",
+    "plane": "Frontal plane",
+    "axis": "Anteroposterior axis",
+    "primaryMuscles": [
+      "Palmar interossei"
+    ],
+    "source": {
+      "title": "List of movements of the human body - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_movements_of_the_human_body",
+      "license": "CC BY-SA 4.0",
+      "note": "Unreviewed draft added 2026-12-21. Basic movement definition only, from the movement list on this page; not a clinical ROM or treatment source."
+    }
+  },
+  {
+    "slug": "thumb-flexion",
+    "name": "Thumb Flexion",
+    "region": "Hand",
+    "shortDescription": "Bending the thumb toward the palm.",
+    "contentStatus": "draft",
+    "animationStatus": "unreviewed",
+    "plane": "Sagittal plane (approx.)",
+    "axis": "Mediolateral axis (approx.)",
+    "primaryMuscles": [
+      "Flexor pollicis longus"
+    ],
+    "source": {
+      "title": "List of movements of the human body - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_movements_of_the_human_body",
+      "license": "CC BY-SA 4.0",
+      "note": "Unreviewed draft added 2026-12-21. Basic movement definition only, from the movement list on this page; not a clinical ROM or treatment source."
+    }
+  },
+  {
+    "slug": "thumb-extension",
+    "name": "Thumb Extension",
+    "region": "Hand",
+    "shortDescription": "Straightening the thumb from a flexed position.",
+    "contentStatus": "draft",
+    "animationStatus": "unreviewed",
+    "plane": "Sagittal plane (approx.)",
+    "axis": "Mediolateral axis (approx.)",
+    "primaryMuscles": [
+      "Extensor pollicis longus"
+    ],
+    "source": {
+      "title": "List of movements of the human body - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_movements_of_the_human_body",
+      "license": "CC BY-SA 4.0",
+      "note": "Unreviewed draft added 2026-12-21. Basic movement definition only, from the movement list on this page; not a clinical ROM or treatment source."
+    }
+  },
+  {
+    "slug": "thumb-adduction",
+    "name": "Thumb Adduction",
+    "region": "Hand",
+    "shortDescription": "Moving the thumb toward the palm/index-finger side.",
+    "contentStatus": "draft",
+    "animationStatus": "unreviewed",
+    "plane": "Frontal plane (approx.)",
+    "axis": "Anteroposterior axis (approx.)",
+    "primaryMuscles": [
+      "Adductor pollicis"
+    ],
+    "source": {
+      "title": "List of movements of the human body - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_movements_of_the_human_body",
+      "license": "CC BY-SA 4.0",
+      "note": "Unreviewed draft added 2026-12-21. Basic movement definition only, from the movement list on this page; not a clinical ROM or treatment source."
+    }
+  },
+  {
+    "slug": "toe-flexion",
+    "name": "Toe Flexion",
+    "region": "Foot",
+    "shortDescription": "Bending the toes downward at the toe joints.",
+    "contentStatus": "draft",
+    "animationStatus": "unreviewed",
+    "plane": "Sagittal plane",
+    "axis": "Mediolateral axis",
+    "primaryMuscles": [
+      "Flexor digitorum longus"
+    ],
+    "source": {
+      "title": "List of movements of the human body - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_movements_of_the_human_body",
+      "license": "CC BY-SA 4.0",
+      "note": "Unreviewed draft added 2026-12-21. Basic movement definition only, from the movement list on this page; not a clinical ROM or treatment source."
+    }
+  },
+  {
+    "slug": "toe-extension",
+    "name": "Toe Extension",
+    "region": "Foot",
+    "shortDescription": "Straightening the toes upward at the toe joints.",
+    "contentStatus": "draft",
+    "animationStatus": "unreviewed",
+    "plane": "Sagittal plane",
+    "axis": "Mediolateral axis",
+    "primaryMuscles": [
+      "Extensor digitorum longus"
+    ],
+    "source": {
+      "title": "List of movements of the human body - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_movements_of_the_human_body",
+      "license": "CC BY-SA 4.0",
+      "note": "Unreviewed draft added 2026-12-21. Basic movement definition only, from the movement list on this page; not a clinical ROM or treatment source."
+    }
+  },
+  {
+    "slug": "scapular-upward-rotation",
+    "name": "Scapular Upward Rotation",
+    "region": "Shoulder",
+    "shortDescription": "Rotating the scapula so its lower angle moves laterally and upward.",
+    "contentStatus": "draft",
+    "animationStatus": "unreviewed",
+    "plane": "Frontal plane (approx.)",
+    "axis": "Anteroposterior axis (approx.)",
+    "primaryMuscles": [
+      "Serratus anterior",
+      "Trapezius"
+    ],
+    "source": {
+      "title": "List of movements of the human body - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_movements_of_the_human_body",
+      "license": "CC BY-SA 4.0",
+      "note": "Unreviewed draft added 2026-12-21. Basic movement definition only, from the movement list on this page; not a clinical ROM or treatment source."
+    }
+  },
+  {
+    "slug": "scapular-downward-rotation",
+    "name": "Scapular Downward Rotation",
+    "region": "Shoulder",
+    "shortDescription": "Rotating the scapula so its lower angle moves medially and downward.",
+    "contentStatus": "draft",
+    "animationStatus": "unreviewed",
+    "plane": "Frontal plane (approx.)",
+    "axis": "Anteroposterior axis (approx.)",
+    "primaryMuscles": [
+      "Rhomboid major",
+      "Levator scapulae"
+    ],
+    "source": {
+      "title": "List of movements of the human body - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_movements_of_the_human_body",
+      "license": "CC BY-SA 4.0",
+      "note": "Unreviewed draft added 2026-12-21. Basic movement definition only, from the movement list on this page; not a clinical ROM or treatment source."
+    }
   }
 ]

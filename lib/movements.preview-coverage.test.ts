@@ -7,8 +7,8 @@ const VALID_JOINTS = new Set(["shoulder-right", "elbow-right", "wrist-right", "h
 const VALID_VIEWS = new Set(["front", "side", "posterior", "threeQuarter"]);
 
 describe("movement visual preview coverage", () => {
-  it("has 39 total movement records", () => {
-    expect(movements.length).toBe(39);
+  it("has 51 total movement records", () => {
+    expect(movements.length).toBe(51);
   });
 
   it("every movement resolves to a valid preview view and joint mapping", () => {
@@ -37,9 +37,9 @@ describe("movement visual preview coverage", () => {
   it("reports coverage summary", () => {
     const withMotion = movements.filter((m) => Boolean(getAnatomyMotion(m.slug)));
     const withoutMotion = movements.filter((m) => !getAnatomyMotion(m.slug));
-    // All 39 movements now have draft motion definitions (rigid-segment, unreviewed).
-    expect(withMotion.length).toBe(39);
+    // All 51 movements now have draft motion definitions (rigid-segment, unreviewed).
+    expect(withMotion.length).toBe(51);
     expect(withoutMotion.length).toBe(0);
-    expect(withMotion.length + withoutMotion.length).toBe(39);
+    expect(withMotion.length + withoutMotion.length).toBe(51);
   });
 });

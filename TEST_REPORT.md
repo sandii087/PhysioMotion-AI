@@ -251,3 +251,20 @@ Deployment (2026-12-21): commit `0057664` deployed to Vercel Production
 (`physiomotion-3b0z5e8f4-keeponn87-7349.vercel.app`). Live smoke passed:
 `/` `/library` `/anatomy` 200, `/tutor` guest 307, unauthenticated
 `POST /api/ai/tools` + `/api/ai/chat` 401 JSON.
+
+## Functional Rival continuation checks (2026-12-21)
+
+| Check | Result |
+|---|---|
+| `eslint .` / `tsc --noEmit` | Pass |
+| `vitest run` | Pass — 126 tests / 23 files (new: tool-key validation, machine-auth exclusion, activity header round-trip, full deterministic student journey, 51-movement catalog) |
+| `next build` | Pass |
+| `validate-migrations` / record validation | Pass (6 migrations / 33 RLS tables; 43 pipeline records) |
+| Local machine-auth smoke (`next start` + env key) | no auth 401; wrong key 401; valid key catalog tool 200; valid key progress tool 403 |
+| Rival A2A probe (approved) | HTTP 200; run `a2a/success`, 48 tokens, 1,462 ms |
+| Rival workflow run (approved) | Movement Learning run `7a3e465e...` **succeeded**, total_cost 0; then **published v0.1.0** (org visibility, validation passed) |
+| Rival delegation chat (approved) | MCQ returned; run record: tool_call_count 5 (sub-agents), 0 errors |
+| Rival balance before/after | $0.9999918937 → $0.9999918937 (measured change $0.00) |
+| Supabase MCP hosted check | `agent_traces` absent (32 tables); no hosted writes made |
+
+Not done: runs/publishes for the other four workflows (need per-workflow approval), Rival function creation (MCP multipart blocker), signed-in deployed-site Rival chat (no test session).
